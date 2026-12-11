@@ -66,6 +66,7 @@ Japanese, Korean, Chinese fall back to system fonts.
 | `LanguageOption` | Flag + native name; sheet (80 px, highlighted cell) and menu (70 px) variants |
 | `InfoSheet` | Light dialog sliding up; title, message, optional extra, OK button, ✕ |
 | `BreakdownCard` | White rough-edged card of amounts |
-| `ScreenScaffold` (features/shared) | Screen template with per-step top bar and bottom buttons |
+| `ScrollIndicator` | 50 px "more below" circle with a down arrow (Figma `9767:2192`). Hides by shrinking to 24 px and fading; when it shows again, a fresh arrow rolls in from the top. Tap = scroll to the end |
+| `ScreenScaffold` (features/shared) | Screen template with per-step top bar and bottom buttons. Scrolling screens pass `topBar={{ blurred, condensed, subtitle }}`: progressive blur (5 layers, `--top-blur-max`), and when condensed the progress line moves up 24 px and the subtitle fades in (y 102 → 72), 400 ms |
 
 All components are in the **Component gallery** (demo panel → Component gallery), in the current language.

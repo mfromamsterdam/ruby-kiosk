@@ -1,6 +1,6 @@
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { useCanvas } from '../../app/canvasStore'
-import { Stepper } from '../../design-system/components'
+import { ScrollIndicator, Stepper } from '../../design-system/components'
 import { useT } from '../../i18n/useT'
 import { ScreenScaffold } from '../shared/ScreenScaffold'
 import styles from './FormScreen.module.css'
@@ -10,7 +10,7 @@ interface FormScreenProps {
   /** 0 = Billing, 1 = About you. */
   step: number
   children: ReactNode
-  /** The main button. Sits 100 px below the form, or at the bottom of the screen when the form is short. */
+  /** The main button. Sits 80 px below the form, or 50 px from the bottom of the screen when the form is short. */
   action: ReactNode
   /** Extra layers over the screen (dialogs, the signature sheet). */
   overlay?: ReactNode
@@ -28,6 +28,12 @@ const LIST_HEIGHT = 258
  * "02 — … Personal Details"): headline, Billing / About you stepper, a form that
  * scrolls when it's taller than the screen, and the button at the end.
  *
+ * Scrolling (Figma "Scroll up and down", 9767:2192) — only when the form doesn't fit:
+ * - progressive blur under the top bar;
+ * - once the stepper slides under the top bar, the progress line moves up and the
+ *   current step's name appears there as a subtitle;
+ * - a round arrow button while the main button is out of view; tapping it scrolls to the end.
+ *
  * Keyboard care:
  * - The focused field (and an open dropdown list) is scrolled clear of the keyboard.
  * - Return jumps to the next field; on the last one it closes the keyboard.
@@ -36,7 +42,17 @@ const LIST_HEIGHT = 258
 export function FormScreen({ title, step, children, action, overlay, testId }: FormScreenProps) {
   const t = useT()
   const scrollerRef = useRef<HTMLDivElement>(null)
+  const pageRef = useRef<HTMLDivElement>(null)
+  const stepperRef = useRef<HTMLDivElement>(null)
+  const actionRef = useRef<HTMLDivElement>(null)
   const keyboardOverlap = useCanvas((s) => s.keyboardOverlap)
+  const scroll = useScrollState(scrollerRef, pageRef, stepperRef, actionRef, keyboardOverlap)
+  const steps = [t('data.steps.billing'), t('data.steps.aboutYou')]
+
+  const scrollToEnd = useCallback(() => {
+    const scroller = scrollerRef.current
+    scroller?.scrollTo({ top: scroller.scrollHeight, behavior: 'smooth' })
+  }, [])
 
   // When the keyboard appears (it arrives after the focus), reveal the focused field again.
   useEffect(() => {
@@ -68,7 +84,10 @@ export function FormScreen({ title, step, children, action, overlay, testId }: F
   }
 
   return (
-    <ScreenScaffold testId={testId}>
+    <ScreenScaffold
+      testId={testId}
+      topBar={{ blurred: scroll.canScroll, condensed: scroll.canScroll && scroll.condensed, subtitle: steps[step] }}
+    >
       <div
         ref={scrollerRef}
         className={`${styles.scroller} scrollable`}
@@ -86,13 +105,27 @@ export function FormScreen({ title, step, children, action, overlay, testId }: F
         }}
         data-testid={`${testId}-scroller`}
       >
-        <div className={styles.page} style={{ paddingBottom: `calc(var(--inset-bottom) + ${keyboardOverlap}px)` }}>
+        <div ref={pageRef} className={styles.page} style={{ paddingBottom: `calc(var(--inset-bottom) + ${keyboardOverlap}px)` }}>
           <h1 className={styles.headline}>{title}</h1>
-          <Stepper className={styles.stepper} steps={[t('data.steps.billing'), t('data.steps.aboutYou')]} current={step} />
+          <div ref={stepperRef} className={styles.stepper}>
+            <Stepper steps={steps} current={step} />
+          </div>
           <div className={styles.form}>{children}</div>
-          <div className={styles.action}>{action}</div>
+          <div className={styles.action}>
+            <div ref={actionRef} className={styles.actionRow}>
+              {action}
+            </div>
+          </div>
         </div>
       </div>
+      <ScrollIndicator
+        visible={scroll.canScroll && scroll.actionHidden}
+        label={t('common.scrollDown')}
+        onPress={scrollToEnd}
+        className={styles.scrollIndicator}
+        style={{ bottom: keyboardOverlap > 0 ? `calc(${keyboardOverlap}px + var(--inset-bottom-keyboard))` : undefined }}
+        testId={`${testId}-scroll-indicator`}
+      />
       {overlay}
     </ScreenScaffold>
   )
@@ -118,4 +151,72 @@ export function revealFirstError(screenTestId: string) {
 /** "Main Guest", "Billing address"… */
 export function SectionTitle({ children }: { children: ReactNode }) {
   return <h2 className={styles.sectionTitle}>{children}</h2>
+}
+
+interface ScrollState {
+  /** The page is taller than the screen. */
+  canScroll: boolean
+  /** The main button isn't fully in view (above the keyboard, if it's up). */
+  actionHidden: boolean
+  /** The stepper's middle has passed under the top bar. */
+  condensed: boolean
+}
+
+/** Watches the scroller and works out what the top bar and the scroll indicator should do. */
+function useScrollState(
+  scrollerRef: RefObject<HTMLDivElement | null>,
+  pageRef: RefObject<HTMLDivElement | null>,
+  stepperRef: RefObject<HTMLDivElement | null>,
+  actionRef: RefObject<HTMLDivElement | null>,
+  keyboardOverlap: number,
+): ScrollState {
+  const [state, setState] = useState<ScrollState>({ canScroll: false, actionHidden: false, condensed: false })
+
+  const measure = useCallback(() => {
+    const scroller = scrollerRef.current
+    if (!scroller) return
+    const { scale } = useCanvas.getState()
+    const box = scroller.getBoundingClientRect()
+    const canScroll = scroller.scrollHeight - scroller.clientHeight > 1
+
+    const action = actionRef.current
+    const visibleBottom = scroller.clientHeight - keyboardOverlap
+    const actionHidden = action ? (action.getBoundingClientRect().bottom - box.top) / scale > visibleBottom + 1 : false
+
+    const stepper = stepperRef.current
+    const topBarHeight = parseFloat(getComputedStyle(scroller).getPropertyValue('--top-fade-height')) || 150
+    const condensed = stepper
+      ? (stepper.getBoundingClientRect().top + stepper.getBoundingClientRect().height / 2 - box.top) / scale < topBarHeight
+      : false
+
+    setState((previous) =>
+      previous.canScroll === canScroll && previous.actionHidden === actionHidden && previous.condensed === condensed
+        ? previous
+        : { canScroll, actionHidden, condensed },
+    )
+  }, [scrollerRef, stepperRef, actionRef, keyboardOverlap])
+
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current
+    const page = pageRef.current
+    if (!scroller || !page) return
+    let frame = 0
+    const schedule = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(measure)
+    }
+    measure()
+    scroller.addEventListener('scroll', schedule, { passive: true })
+    const observer = new ResizeObserver(schedule)
+    observer.observe(scroller)
+    observer.observe(page)
+    void document.fonts?.ready.then(schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      scroller.removeEventListener('scroll', schedule)
+      observer.disconnect()
+    }
+  }, [scrollerRef, pageRef, measure])
+
+  return state
 }

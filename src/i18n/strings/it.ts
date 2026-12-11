@@ -8,6 +8,7 @@ export const it: Partial<Record<StringKey, Entry>> = {
   'common.close': 'Chiudi',
   'common.retry': 'Riprova',
   'common.done': 'Fine',
+  'common.scrollDown': 'Scorri in basso',
 
   'language.title': 'Scegli la lingua',
   'language.other': 'Altro',

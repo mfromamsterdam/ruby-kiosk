@@ -27,18 +27,74 @@
   padding: var(--inset-top) var(--inset-side) 0;
   display: flex;
   align-items: flex-start;
-  background: linear-gradient(to bottom, rgb(35 31 31 / 0.7), rgb(35 31 31 / 0));
   pointer-events: none;
   z-index: 10;
 }
 
-.topBar > * {
+.topBar > button {
+  position: relative; /* above the blur and fade */
   pointer-events: auto;
+}
+
+.topFade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--color-top-fade), var(--color-top-fade-end));
+  pointer-events: none;
+}
+
+/*
+ * Progressive blur (scrolling screens only): five layers, each blurring half
+ * as much as the one above and masked to its own band, from the top edge down.
+ */
+.blur {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.blur > span {
+  position: absolute;
+  inset: 0;
+}
+
+.blur > span:nth-child(1) {
+  -webkit-backdrop-filter: blur(var(--top-blur-max));
+  backdrop-filter: blur(var(--top-blur-max));
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 20%, transparent 40%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 20%, transparent 40%);
+}
+
+.blur > span:nth-child(2) {
+  -webkit-backdrop-filter: blur(calc(var(--top-blur-max) / 2));
+  backdrop-filter: blur(calc(var(--top-blur-max) / 2));
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 40%, transparent 60%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 40%, transparent 60%);
+}
+
+.blur > span:nth-child(3) {
+  -webkit-backdrop-filter: blur(calc(var(--top-blur-max) / 4));
+  backdrop-filter: blur(calc(var(--top-blur-max) / 4));
+  -webkit-mask-image: linear-gradient(to bottom, transparent 20%, #000 40%, #000 60%, transparent 80%);
+  mask-image: linear-gradient(to bottom, transparent 20%, #000 40%, #000 60%, transparent 80%);
+}
+
+.blur > span:nth-child(4) {
+  -webkit-backdrop-filter: blur(calc(var(--top-blur-max) / 8));
+  backdrop-filter: blur(calc(var(--top-blur-max) / 8));
+  -webkit-mask-image: linear-gradient(to bottom, transparent 40%, #000 60%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 40%, #000 60%, #000 80%, transparent 100%);
+}
+
+.blur > span:nth-child(5) {
+  -webkit-backdrop-filter: blur(calc(var(--top-blur-max) / 16));
+  backdrop-filter: blur(calc(var(--top-blur-max) / 16));
+  -webkit-mask-image: linear-gradient(to bottom, transparent 60%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 60%, #000 80%, transparent 100%);
 }
 
 .spacer {
   flex: 1;
-  pointer-events: none;
 }
 
 .hidden {
@@ -78,4 +134,17 @@
 
 .progressTrack {
   opacity: 0.15;
+}
+
+/* Subtitle. Figma: Open Sans SemiBold 20, centred, y 102 → 72 when condensed. */
+.subtitle {
+  composes: bodyStrong from '../../design-system/typography.module.css';
+  position: absolute;
+  top: 102px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--color-text-primary);
+  pointer-events: none;
 }

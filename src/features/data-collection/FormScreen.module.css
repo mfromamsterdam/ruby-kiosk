@@ -1,7 +1,8 @@
 /*
  * Figma: "01 — Main Guest · Billing" and "02 — Main Guest · Personal Details".
  * Headline at 160, stepper at 282, form at 410 (x 121, 578 wide), button
- * 100 px under the form but never higher than 50 px from the screen bottom.
+ * 80 px under the form but never higher than 50 px from the screen bottom.
+ * Only when that doesn't fit does the page scroll (Figma "Scroll up and down").
  */
 .scroller {
   position: absolute;
@@ -40,7 +41,22 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding-top: 100px;
+  padding-top: var(--gap-content-to-button);
+}
+
+.actionRow {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-20);
+}
+
+/* "More below": centred, 50 px from the bottom; 30 px above the keyboard when it's up (set inline). */
+.scrollIndicator {
+  position: absolute;
+  left: 50%;
+  bottom: var(--inset-bottom);
+  margin-left: calc(var(--icon-button-size) / -2);
+  z-index: 6;
 }
 
 .sectionTitle {

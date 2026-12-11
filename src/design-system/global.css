@@ -26,6 +26,19 @@ body,
   background: var(--color-letterbox);
 }
 
+/*
+ * Home-screen app: the canvas fills the screen, so there is no letterbox.
+ * iPadOS doesn't paint page content into the strip it leaves out of the window
+ * (behind the home indicator), only the page background: make that the screen colour.
+ */
+@media (display-mode: standalone) {
+  html,
+  body,
+  #root {
+    background: var(--color-background);
+  }
+}
+
 body {
   font-family: var(--font-body);
   color: var(--color-text-primary);

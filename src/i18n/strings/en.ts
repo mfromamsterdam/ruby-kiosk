@@ -15,6 +15,7 @@ export const en = {
   'common.close': 'Close',
   'common.retry': 'Try again',
   'common.done': 'Done',
+  'common.scrollDown': 'Scroll down',
 
   'language.title': 'Choose your language',
   'language.other': 'Other',

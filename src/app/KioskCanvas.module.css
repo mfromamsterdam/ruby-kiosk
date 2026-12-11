@@ -21,3 +21,10 @@
   transform-origin: center;
   isolation: isolate;
 }
+
+/* Home-screen app: no letterbox to show (see global.css). */
+@media (display-mode: standalone) {
+  .viewport {
+    background: var(--color-background);
+  }
+}

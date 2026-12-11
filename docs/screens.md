@@ -24,10 +24,12 @@ Status: **placeholder** → **built** (matches Figma) → **reviewed** (Mark che
 
 | 3D bell (Bell lab only) | `features/intro/bell3d/` + `lab/BellLab.tsx` (bell-lab.html) | style: the Intro bell images | experiment |
 
-Shared layout for Billing and About you: `features/data-collection/FormScreen.tsx` (headline, stepper, scrolling form,
-button 100 px below the form or at the bottom).
+Shared layout for Billing and About you: `features/data-collection/FormScreen.tsx` (headline, stepper, form, button
+80 px below the form or 50 px from the bottom). Scrolling follows Figma "Scroll up and down" (`9767:2192`): only when
+the form doesn't fit; then progressive blur under the top bar, step name in the top bar once the stepper scrolls under
+it, and a scroll indicator while the button is out of view.
 
 Not yet assigned on Page 34: `9767:5947` (Intro variant), `9765:1238`, `9765:1220` / `9767:2119` (Nav bar with progress
-line), `9767:2192` (Scroll up and down), `9767:5102` / `9767:5174` (older About you).
+line), `9767:5102` / `9767:5174` (older About you).
 Ignored (older versions): `9765:2403`, `9765:1974` (Kenan Karaman frames).
 Progress line in the top bar: shown on Billing and About you (as in their frames), not yet elsewhere.

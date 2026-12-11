@@ -295,3 +295,40 @@ test('signature: required, recolour and rethicken after drawing, reset', async (
   await page.getByTestId('signature-submit').click()
   await expect(page.getByTestId('screen-green-option')).toBeVisible()
 })
+
+test('long forms scroll: indicator, condensed top bar, button 80 px below the form', async ({ page }) => {
+  await startCheckIn(page)
+  await findBooking(page, 'Toonen')
+  await page.getByTestId('booking-continue').click()
+
+  const screen = page.getByTestId('screen-billing')
+  const scroller = page.getByTestId('screen-billing-scroller')
+  const indicator = page.getByTestId('screen-billing-scroll-indicator')
+  const topBar = screen.getByTestId('top-bar')
+
+  // "Myself": the form fits, so nothing scrolls and there's no indicator or blur.
+  await expect(indicator).toHaveAttribute('data-visible', 'false')
+  await expect(screen.getByTestId('top-bar-blur')).toHaveCount(0)
+
+  // "A company" makes it taller than the screen.
+  await page.getByTestId('billing-invoice-company').click()
+  await scroller.evaluate((element) => element.scrollTo(0, 0))
+  await expect(indicator).toHaveAttribute('data-visible', 'true')
+  await expect(screen.getByTestId('top-bar-blur')).toHaveCount(1)
+  await expect(topBar).toHaveAttribute('data-condensed', 'false')
+
+  // The stepper slides under the top bar → the subtitle appears.
+  await scroller.evaluate((element) => element.scrollTo(0, 200))
+  await expect(topBar).toHaveAttribute('data-condensed', 'true')
+  await expect(screen.getByTestId('top-bar-subtitle')).toHaveText('Billing')
+
+  // Tapping the indicator scrolls to the end: the button sits 50 px from the bottom.
+  await indicator.click()
+  await expect(indicator).toHaveAttribute('data-visible', 'false')
+  await expect
+    .poll(async () => {
+      const button = await page.getByTestId('billing-continue').boundingBox()
+      return Math.round((button?.y ?? 0) + (button?.height ?? 0))
+    })
+    .toBe(1180 - 50)
+})

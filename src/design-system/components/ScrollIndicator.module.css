@@ -1,0 +1,44 @@
+/* "More below" button: 50 × 50 circle with a down arrow. Figma: "Scroll up and down". */
+.indicator {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
+  border-radius: 50%;
+  color: var(--neutral-0);
+  transition: transform var(--duration-quick) var(--ease-out);
+}
+
+.indicator:active {
+  transform: scale(0.94);
+}
+
+.circle {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+}
+
+/* 24 × 24 window the arrow rolls through */
+.arrowClip {
+  position: relative;
+  width: var(--scroll-indicator-arrow);
+  height: var(--scroll-indicator-arrow);
+  overflow: hidden;
+}
+
+/* The back arrow from the top bar, turned to point down */
+.arrow {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.arrow svg {
+  transform: rotate(-90deg);
+}

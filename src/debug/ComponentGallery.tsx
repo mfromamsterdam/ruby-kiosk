@@ -10,6 +10,7 @@ import {
   IconButton,
   InfoSheet,
   LanguageOption,
+  ScrollIndicator,
   SegmentedControl,
   SignaturePad,
   Stepper,
@@ -45,6 +46,7 @@ export function ComponentGallery({ onClose }: { onClose: () => void }) {
   const [date, setDate] = useState<DateParts>({ day: '', month: '', year: '' })
   const [choice, setChoice] = useState<'a' | 'b' | null>(null)
   const [signature, setSignature] = useState(emptySignature())
+  const [isIndicatorShown, setIndicatorShown] = useState(true)
   const locale = useLocale()
 
   return (
@@ -93,6 +95,14 @@ export function ComponentGallery({ onClose }: { onClose: () => void }) {
             <IconButton icon="close" tone="light" label="Close" onPress={() => undefined} />
             <IconButton icon="thickness" tone="pad" label="Thickness" onPress={() => undefined} />
             <IconButton icon="reset" tone="pad" label="Reset" onPress={() => undefined} />
+          </div>
+        </section>
+
+        <section className={styles.gallerySection}>
+          <h3>Scroll indicator (tap it to hide, tap Show to bring it back)</h3>
+          <div className={styles.inline}>
+            <ScrollIndicator visible={isIndicatorShown} label="Scroll down" onPress={() => setIndicatorShown(false)} />
+            <Button variant="secondary" onPress={() => setIndicatorShown(true)}>Show</Button>
           </div>
         </section>
 
