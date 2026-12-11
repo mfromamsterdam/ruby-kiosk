@@ -9,6 +9,10 @@ browser. Reservations, the card terminal and the key-card encoder are simulated.
 It then opens full-screen like an app. Every change pushed to GitHub appears there automatically
 (close and reopen the app to load the newest version).
 
+**Bell lab** (playground for the 3D bell, separate from the check-in):
+**https://mfromamsterdam.github.io/ruby-kiosk/bell-lab.html**. Add it to the Home Screen too; it becomes its own app.
+"Tune" opens sliders; the values are saved in the link, so send the link to keep a version.
+
 The steps below are only needed to run it from your Mac with instant hot reload.
 
 ## First-time setup (Mac)

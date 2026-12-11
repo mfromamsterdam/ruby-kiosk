@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -20,5 +21,12 @@ export default defineConfig({
   build: {
     target: 'safari16',
     assetsInlineLimit: 0,
+    // Two pages: the kiosk (index.html) and the Bell lab playground (bell-lab.html).
+    rollupOptions: {
+      input: {
+        main: resolve(import.meta.dirname, 'index.html'),
+        bellLab: resolve(import.meta.dirname, 'bell-lab.html'),
+      },
+    },
   },
 })

@@ -1,0 +1,15 @@
+{
+  "name": "Ruby Bell lab",
+  "short_name": "Bell lab",
+  "description": "Playground for the 3D bell on the Intro screen",
+  "start_url": "./bell-lab.html",
+  "scope": "./bell-lab.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#231F1F",
+  "theme_color": "#231F1F",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

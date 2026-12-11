@@ -1,0 +1,94 @@
+/* Bell lab: the Intro layout (shared CSS) plus the developer tuning panel. */
+.screen {
+  position: absolute;
+  inset: 0;
+  background: var(--color-background);
+}
+
+/* The title sits under the 3D bell's drawing area, so taps on it still ring. */
+.title {
+  pointer-events: none;
+  z-index: 1;
+}
+
+.notice {
+  composes: bodyStrong from '../design-system/typography.module.css';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1000px;
+  text-align: center;
+  color: var(--color-accent);
+  pointer-events: none;
+}
+
+.tuneButton {
+  composes: label from '../design-system/typography.module.css';
+  position: absolute;
+  right: var(--inset-side);
+  bottom: var(--inset-bottom);
+  z-index: 6;
+  height: 50px;
+  padding: 0 var(--space-20);
+  border-radius: 25px;
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+
+.panel {
+  position: absolute;
+  left: var(--inset-side);
+  right: var(--inset-side);
+  top: var(--space-20); /* over the title, so the bell stays in view while tuning */
+  z-index: 6;
+  max-height: 360px;
+  padding: var(--space-24);
+  border-radius: 16px;
+  background: rgb(0 0 0 / 0.85);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-16) var(--space-32);
+}
+
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.settingName {
+  composes: caption from '../design-system/typography.module.css';
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-text-secondary);
+}
+
+.settingName strong {
+  color: var(--color-text-primary);
+}
+
+.setting input {
+  width: 100%;
+  accent-color: var(--yellow-500);
+  touch-action: pan-x;
+}
+
+.panelActions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--space-12);
+}
+
+.panelButton {
+  composes: caption from '../design-system/typography.module.css';
+  padding: var(--space-8) var(--space-16);
+  border-radius: 20px;
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+
+.panelNote {
+  composes: caption from '../design-system/typography.module.css';
+  grid-column: 1 / -1;
+  color: var(--color-text-secondary);
+}

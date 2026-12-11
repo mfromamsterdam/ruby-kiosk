@@ -59,7 +59,7 @@ Figma's, so text boxes have the same heights as in the frames.
 
 ## Animation: Motion
 
-`motion/react` for screen fades, sheets and dialogs, and the bell's press loop.
+`motion/react` for screen fades, sheets and dialogs, and the bell's press loop. three.js for the experimental 3D bell (Bell lab page only).
 Timings live next to the animations and mirror Figma's motion settings.
 
 ## Simulated hardware

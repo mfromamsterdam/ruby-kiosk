@@ -22,6 +22,8 @@ Status: **placeholder** → **built** (matches Figma) → **reviewed** (Mark che
 | End | same | — | placeholder (auto-return works) |
 | Idle warning | `features/shared/IdleWarning.tsx` | — | placeholder (behaviour works) |
 
+| 3D bell (Bell lab only) | `features/intro/bell3d/` + `lab/BellLab.tsx` (bell-lab.html) | style: the Intro bell images | experiment |
+
 Shared layout for Billing and About you: `features/data-collection/FormScreen.tsx` (headline, stepper, scrolling form,
 button 100 px below the form or at the bottom).
 
