@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useCanvas } from '../../app/canvasStore'
 import { Button, TextField } from '../../design-system/components'
+import { wiggleInvalidFields } from '../../design-system/wiggle'
 import { useT } from '../../i18n/useT'
 import { useJourney } from '../../journey/journeyStore'
 import { fullName, type Reservation } from '../../models/reservation'
@@ -38,6 +39,7 @@ export function FindBookingScreen() {
     const name = lastName.trim()
     if (!name) {
       setError(t('findBooking.emptyError'))
+      wiggleInvalidFields(screenElement())
       return
     }
     if (isSearching.current) return
@@ -47,8 +49,10 @@ export function FindBookingScreen() {
     const results = await services.reservations.search(name)
     isSearching.current = false
 
-    if (results.length === 0) setError(t('findBooking.notFound'))
-    else if (results.length === 1 && results[0]) choose(results[0])
+    if (results.length === 0) {
+      setError(t('findBooking.notFound'))
+      wiggleInvalidFields(screenElement())
+    } else if (results.length === 1 && results[0]) choose(results[0])
     else setMatches(results)
   }
 
@@ -97,4 +101,8 @@ export function FindBookingScreen() {
       </div>
     </ScreenScaffold>
   )
+}
+
+function screenElement(): HTMLElement | null {
+  return document.querySelector('[data-testid="screen-find-booking"]')
 }

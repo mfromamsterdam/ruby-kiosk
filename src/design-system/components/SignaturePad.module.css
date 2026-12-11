@@ -35,6 +35,16 @@
   color: var(--color-danger);
 }
 
+/* "Sign here…" fades out the moment the finger touches the pad. */
+.placeholder,
+.error {
+  transition: opacity var(--duration-quick) var(--ease-out);
+}
+
+.hiddenText {
+  opacity: 0;
+}
+
 .controls {
   position: absolute;
   left: 32px;

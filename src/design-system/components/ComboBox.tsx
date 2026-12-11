@@ -69,12 +69,12 @@ export function ComboBox({ label, options, value, onChange, hint, error, noResul
   const message = error
 
   return (
-    <div className={className_} data-field>
+    <div className={className_} data-field data-invalid={error ? '' : undefined}>
       <label className={field.label} htmlFor={id}>
         {label}
       </label>
       <div className={styles.anchor}>
-        <div className={`${field.box} ${styles.box}`} onClick={() => inputRef.current?.focus()}>
+        <div className={`${field.box} ${styles.box}`} data-wiggle onClick={() => inputRef.current?.focus()}>
           <input
             ref={inputRef}
             id={id}

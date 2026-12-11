@@ -443,11 +443,67 @@ test('Intro flags: British first; a language from the sheet replaces the third f
   await expect(page.getByTestId('language-menu')).not.toContainText('Italiano')
 })
 
-test('a field with an error wiggles its box once, not the label or message', async ({ page }) => {
+/** Counts wiggles per element: every element.animate() call is tallied on the element (data-wiggles). */
+async function countWiggles(page: Page) {
+  await page.addInitScript(() => {
+    const original = Element.prototype.animate
+    Element.prototype.animate = function (this: Element, ...args: Parameters<Element['animate']>) {
+      if (this instanceof HTMLElement && this.hasAttribute('data-wiggle')) {
+        this.dataset.wiggles = String(Number(this.dataset.wiggles ?? 0) + 1)
+      }
+      return original.apply(this, args)
+    }
+  })
+}
+
+test('error wiggle: only on Continue, on every tap, only the box', async ({ page }) => {
+  await countWiggles(page)
   await startCheckIn(page)
-  await page.getByTestId('find-booking-submit').click()
   const box = page.getByTestId('find-booking-last-name').locator('xpath=..')
-  await expect(box).toHaveCSS('animation-duration', '0.32s')
-  const label = page.getByText('Last name', { exact: true })
-  await expect(label).toHaveCSS('animation-name', 'none')
+  await page.getByTestId('find-booking-submit').click()
+  await expect(box).toHaveAttribute('data-wiggles', '1')
+  // Again on the next tap.
+  await page.getByTestId('find-booking-submit').click()
+  await expect(box).toHaveAttribute('data-wiggles', '2')
+  // Only the box moves: the label has no wiggle.
+  await expect(page.getByText('Last name', { exact: true })).not.toHaveAttribute('data-wiggles', /.*/)
+
+  // Billing: Continue wiggles the email box; a field that appears later with an error doesn't.
+  await findBooking(page, 'Toonen')
+  await page.getByTestId('booking-continue').click()
+  await page.getByTestId('billing-continue').click()
+  const emailBox = page.getByTestId('billing-email').locator('xpath=..')
+  await expect(emailBox).toHaveAttribute('data-wiggles', '1')
+  await page.getByTestId('billing-invoice-company').click()
+  const companyBox = page.getByTestId('billing-company-name').locator('xpath=..')
+  await expect(companyBox).toBeVisible()
+  await page.waitForTimeout(300)
+  await expect(companyBox).not.toHaveAttribute('data-wiggles', /.*/)
+  // The next Continue wiggles it too.
+  await page.getByTestId('billing-continue').click()
+  await expect(companyBox).toHaveAttribute('data-wiggles', '1')
+})
+
+test('signature: the placeholder fades out as soon as the finger touches the pad', async ({ page }) => {
+  await startCheckIn(page)
+  await findBooking(page, 'Toonen')
+  await page.getByTestId('booking-continue').click()
+  await fillBilling(page)
+  await page.getByTestId('about-you-nationality').click()
+  await page.keyboard.type('nether')
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('12041985')
+  await page.getByTestId('about-you-continue').click()
+
+  const canvas = page.getByTestId('signature-pad-canvas')
+  await expect(canvas).toBeVisible()
+  await page.waitForTimeout(600) // sheet slides up
+  const box = await canvas.boundingBox()
+  if (!box) throw new Error('no pad')
+  const placeholder = page.getByTestId('signature-pad').locator('p').first()
+  await expect(placeholder).toHaveCSS('opacity', '1')
+  await page.mouse.move(box.x + 200, box.y + 300)
+  await page.mouse.down()
+  await expect(placeholder).toHaveCSS('opacity', '0') // still pressing
+  await page.mouse.up()
 })

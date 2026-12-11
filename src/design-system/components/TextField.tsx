@@ -54,12 +54,12 @@ export function TextField({
   const className = [styles.field, error ? styles.error : '', disabled ? styles.disabled : '', extraClassName ?? ''].join(' ')
 
   return (
-    <div className={className} data-field>
+    <div className={className} data-field data-invalid={error ? '' : undefined}>
       <label className={styles.label} htmlFor={id}>
         <span>{label}</span>
         {labelSuffix && <span>{labelSuffix}</span>}
       </label>
-      <div className={styles.box}>
+      <div className={styles.box} data-wiggle>
         <input
           ref={inputRef}
           id={id}

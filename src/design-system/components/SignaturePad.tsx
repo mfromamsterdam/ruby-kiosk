@@ -50,7 +50,10 @@ export function SignaturePad({ value, onChange, placeholder, error, labels, test
   /** The line being drawn right now (not yet in `value`). */
   const live = useRef<{ pointerId: number; points: { x: number; y: number }[] } | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  /** A finger is drawing right now: the placeholder fades out as soon as it touches. */
+  const [isDrawing, setDrawing] = useState(false)
   const hasLines = value.strokes.length > 0
+  const isPlaceholderHidden = hasLines || isDrawing
 
   // Sharp on a Retina iPad, also when the canvas is scaled.
   const resolution = typeof window === 'undefined' ? 2 : Math.max(2, Math.ceil(window.devicePixelRatio || 1))
@@ -82,6 +85,7 @@ export function SignaturePad({ value, onChange, placeholder, error, labels, test
     setMenuOpen(false)
     event.currentTarget.setPointerCapture(event.pointerId)
     live.current = { pointerId: event.pointerId, points: [point(event)] }
+    setDrawing(true)
     redraw()
   }
 
@@ -107,6 +111,7 @@ export function SignaturePad({ value, onChange, placeholder, error, labels, test
     if (live.current?.pointerId !== event.pointerId) return
     const stroke = simplifyStroke(live.current.points)
     live.current = null
+    setDrawing(false)
     onChange({ ...value, strokes: [...value.strokes, stroke] })
   }
 
@@ -123,7 +128,12 @@ export function SignaturePad({ value, onChange, placeholder, error, labels, test
 
   return (
     <div className={styles.pad} data-testid={testId} data-strokes={value.strokes.length} data-ink={value.ink} data-width={value.width}>
-      {!hasLines && <p className={error ? styles.error : styles.placeholder}>{error ?? placeholder}</p>}
+      <p
+        className={`${error ? styles.error : styles.placeholder} ${isPlaceholderHidden ? styles.hiddenText : ''}`}
+        aria-hidden={isPlaceholderHidden}
+      >
+        {error ?? placeholder}
+      </p>
 
       <canvas
         ref={canvasRef}

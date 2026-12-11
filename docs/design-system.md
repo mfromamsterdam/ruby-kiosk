@@ -74,5 +74,11 @@ All components are in the **Component gallery** (demo panel → Component galler
 
 ### Error wiggle
 
-When a field gets an error, its box (TextField, ComboBox, DateField) or the SegmentedControl wiggles once, 320 ms
-(`--duration-wiggle`). The label and the error message stay still. Off with reduced motion.
+Only when the guest taps Continue (or another "go on" button such as Find booking) while fields have errors:
+each field box with an error (TextField, ComboBox, DateField, SegmentedControl) wiggles once, 320 ms
+(`--duration-wiggle`), again on every tap. The label and message stay still. A field that shows an error later for
+another reason (e.g. Company name appearing after "A company") doesn't wiggle. How: `design-system/wiggle.ts`
+(`wiggleInvalidFields`); fields mark their root `data-field` + `data-invalid` and the moving part `data-wiggle`.
+Off with reduced motion.
+
+Signature pad: the "Sign here" placeholder fades out the moment a finger touches the pad.

@@ -18,8 +18,8 @@ interface SegmentedControlProps<T extends string> {
  */
 export function SegmentedControl<T extends string>({ label, options, value, onChange, error, className, testId }: SegmentedControlProps<T>) {
   return (
-    <div className={`${styles.wrapper} ${className ?? ''}`} data-field>
-      <div className={`${styles.control} ${error ? styles.error : ''}`} role="radiogroup" aria-label={label} data-testid={testId}>
+    <div className={`${styles.wrapper} ${className ?? ''}`} data-field data-invalid={error ? '' : undefined}>
+      <div className={`${styles.control} ${error ? styles.error : ''}`} role="radiogroup" aria-label={label} data-testid={testId} data-wiggle>
         {options.map((option) => {
           const isSelected = option.value === value
           return (

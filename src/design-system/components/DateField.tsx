@@ -105,12 +105,13 @@ export function DateField({ label, value, onChange, placeholders, error, classNa
   const classNames = [field.field, error ? field.error : '', className ?? ''].join(' ')
 
   return (
-    <div className={classNames} role="group" aria-labelledby={`${id}-label`} data-field>
+    <div className={classNames} role="group" aria-labelledby={`${id}-label`} data-field data-invalid={error ? '' : undefined}>
       <span id={`${id}-label`} className={field.label}>
         {label}
       </span>
       <div
         className={`${field.box} ${styles.box}`}
+        data-wiggle
         onMouseDown={(event) => {
           // Don't let a tap beside the parts take focus away…
           if (!(event.target instanceof HTMLInputElement)) event.preventDefault()

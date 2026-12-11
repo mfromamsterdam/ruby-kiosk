@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { useCanvas } from '../../app/canvasStore'
 import { ScrollIndicator, Stepper } from '../../design-system/components'
+import { wiggleInvalidFields } from '../../design-system/wiggle'
 import { useT } from '../../i18n/useT'
 import { ScreenScaffold } from '../shared/ScreenScaffold'
 import styles from './FormScreen.module.css'
@@ -132,12 +133,14 @@ export function FormScreen({ title, step, children, action, overlay, testId }: F
 }
 
 /**
- * After a failed Continue: scroll so the first field with an error sits
- * just under the top bar. Waits a frame so the error messages are drawn.
+ * After a failed Continue: every field with an error wiggles, and the page
+ * scrolls so the first one sits just under the top bar. Waits a frame so the
+ * error messages are drawn.
  */
 export function revealFirstError(screenTestId: string) {
   requestAnimationFrame(() => {
     const scroller = document.querySelector<HTMLElement>(`[data-testid="${screenTestId}-scroller"]`)
+    wiggleInvalidFields(scroller)
     const field = scroller?.querySelector('[role="alert"]')?.closest<HTMLElement>('[data-field]')
     if (!scroller || !field) return
     const { scale } = useCanvas.getState()
