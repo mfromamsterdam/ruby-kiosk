@@ -12,13 +12,17 @@
   padding: 0;
 }
 
-/* Sized to the real window, which on iPad home-screen apps is taller than the page thinks (see canvasStore). */
+/*
+ * Sized to the real window (canvasStore sets --app-width / --app-height).
+ * Not position: fixed: since iOS 26, a home-screen app doesn't draw fixed
+ * elements in the bottom strip it leaves out of the window (as tall as the
+ * status bar). Normal, non-fixed elements are drawn there. Page scrolling is
+ * still blocked: overflow hidden here, and canvasStore snaps any scroll back.
+ */
 html,
 body,
 #root {
-  position: fixed;
-  top: 0;
-  left: 0;
+  position: relative;
   width: var(--app-width, 100%);
   height: var(--app-height, 100%);
   overflow: hidden;
@@ -26,11 +30,7 @@ body,
   background: var(--color-letterbox);
 }
 
-/*
- * Home-screen app: the canvas fills the screen, so there is no letterbox.
- * iPadOS doesn't paint page content into the strip it leaves out of the window
- * (behind the home indicator), only the page background: make that the screen colour.
- */
+/* Home-screen app: the canvas fills the screen, so there is no letterbox. */
 @media (display-mode: standalone) {
   html,
   body,

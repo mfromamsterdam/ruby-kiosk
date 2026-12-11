@@ -1,5 +1,6 @@
+/* Not position: fixed (see global.css): fixed layers aren't drawn in the bottom strip on iOS 26 home-screen apps. */
 .viewport {
-  position: fixed;
+  position: absolute;
   top: 0;
   left: 0;
   width: var(--app-width, 100%);

@@ -183,15 +183,24 @@ test.describe('home-screen app on iPad (status bar quirk)', () => {
   // iPadOS reports a window ~32 pt shorter than the screen in standalone mode.
   test.use({ viewport: { width: 820, height: 1148 }, screen: { width: 820, height: 1180 } })
 
-  test('the canvas stays 1:1 and ends where iPadOS stops drawing', async ({ page }) => {
+  test('the canvas still fills the whole screen 1:1, without fixed page layers', async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }))
     await page.goto('/')
-    // Full width at scale 1, no side bars; the bottom 32 px strip is left to the page background.
     const box = await page.getByTestId('canvas').boundingBox()
-    expect(box).toEqual({ x: 0, y: 0, width: 820, height: 1148 })
+    expect(box).toEqual({ x: 0, y: 0, width: 820, height: 1180 })
+    // iOS 26 doesn't draw position: fixed layers in the bottom strip, so none of the page layers may be fixed.
+    const fixed = await page.evaluate(() =>
+      ['html', 'body', '#root', '[data-testid="canvas"]'].map((selector) => {
+        const element = document.querySelector(selector)
+        const own = element ? getComputedStyle(element).position : ''
+        const parent = element?.parentElement ? getComputedStyle(element.parentElement).position : ''
+        return own === 'fixed' || (selector.includes('canvas') && parent === 'fixed')
+      }),
+    )
+    expect(fixed).toEqual([false, false, false, false])
   })
 
-  test('long forms: the button ends 50 px above the visible bottom, not under the strip', async ({ page }) => {
+  test('long forms: at the end, the button sits 50 px from the screen bottom', async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }))
     await startCheckIn(page)
     await findBooking(page, 'Toonen')
@@ -203,7 +212,7 @@ test.describe('home-screen app on iPad (status bar quirk)', () => {
         const button = await page.getByTestId('billing-continue').boundingBox()
         return Math.round((button?.y ?? 0) + (button?.height ?? 0))
       })
-      .toBe(1148 - 50)
+      .toBe(1180 - 50)
   })
 })
 
