@@ -183,11 +183,27 @@ test.describe('home-screen app on iPad (status bar quirk)', () => {
   // iPadOS reports a window ~32 pt shorter than the screen in standalone mode.
   test.use({ viewport: { width: 820, height: 1148 }, screen: { width: 820, height: 1180 } })
 
-  test('the canvas still fills the whole screen 1:1', async ({ page }) => {
+  test('the canvas stays 1:1 and ends where iPadOS stops drawing', async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }))
     await page.goto('/')
+    // Full width at scale 1, no side bars; the bottom 32 px strip is left to the page background.
     const box = await page.getByTestId('canvas').boundingBox()
-    expect(box).toEqual({ x: 0, y: 0, width: 820, height: 1180 })
+    expect(box).toEqual({ x: 0, y: 0, width: 820, height: 1148 })
+  })
+
+  test('long forms: the button ends 50 px above the visible bottom, not under the strip', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }))
+    await startCheckIn(page)
+    await findBooking(page, 'Toonen')
+    await page.getByTestId('booking-continue').click()
+    await page.getByTestId('billing-invoice-company').click()
+    await page.getByTestId('screen-billing-scroll-indicator').click()
+    await expect
+      .poll(async () => {
+        const button = await page.getByTestId('billing-continue').boundingBox()
+        return Math.round((button?.y ?? 0) + (button?.height ?? 0))
+      })
+      .toBe(1148 - 50)
   })
 })
 

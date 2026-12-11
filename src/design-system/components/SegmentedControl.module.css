@@ -33,6 +33,12 @@
   border-left-color: transparent;
 }
 
+/* No grey divider against the red option, whichever side it's on. */
+.option + .option.selected,
+.selected + .option {
+  border-left-color: transparent;
+}
+
 .option:active:not(.selected) {
   background: var(--color-field-fill);
 }

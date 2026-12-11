@@ -16,9 +16,10 @@ How the web app is made to feel like a native kiosk on iPadOS.
 Every screen is designed at 820 × 1180, the iPad Air's screen in CSS pixels. `KioskCanvas` scales that canvas to fit the
 window and centres it (scale 1 on the iPad Air in standalone; black bars elsewhere). Figma numbers are used 1:1.
 
-Home-screen mode: iPadOS reports a window ~32 pt shorter than the screen. `canvasStore` uses the screen size instead
-(`--app-width/height`), so the canvas is 1:1. iPadOS still leaves that bottom strip to the page background, so in
-standalone the page background is the screen colour instead of letterbox black (`global.css`, `KioskCanvas`).
+Home-screen mode: iPadOS reports a window ~32 pt shorter than the screen, and doesn't draw the page in that bottom
+strip (only the page background). So when the window is only a little short (≤ 60 px), the canvas stays 1:1 and full
+width but ends where the window ends (`--canvas-height`, e.g. 1148): everything placed from the top keeps its Figma
+position, bottom buttons sit 50 px above the visible edge. The strip shows the screen colour (`global.css`).
 
 ## Keyboard
 

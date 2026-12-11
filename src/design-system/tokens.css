@@ -93,7 +93,7 @@
   --content-margin: 60px;
   --top-fade-height: 150px;
   --gap-content-to-button: 80px; /* scrolling screens: min. space between content and the main button */
-  --inset-bottom-keyboard: 30px; /* scroll indicator above the keyboard (Figma "Scroll up and down") */
+  --scroll-indicator-bottom: 30px; /* from the screen bottom, or above the keyboard */
   --top-blur-max: 12px; /* progressive blur under the top bar, strongest at the top */
   --scroll-indicator-arrow: 24px;
   --icon-button-size: 50px;

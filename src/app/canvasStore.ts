@@ -4,46 +4,53 @@ import { CANVAS } from './kioskConfig'
 interface CanvasState {
   /** How much the 820 × 1180 canvas is scaled to fit the window (1 on the iPad Air). */
   scale: number
+  /** The canvas height actually shown, in canvas pixels (1180, or a little less on iPad home-screen apps). */
+  height: number
   /** Canvas pixels covered by the on-screen keyboard (0 when closed). */
   keyboardOverlap: number
   measure: () => void
 }
 
 /**
- * The real size of the app window.
- *
- * iPadOS quirk: a home-screen app that draws behind the status bar
- * (black-translucent) reports a window about 32 pt shorter than the screen.
- * In that mode we use the full screen size instead, so the 820 × 1180
- * canvas fills the iPad Air exactly.
+ * The largest shortfall (in canvas pixels) we absorb by making the canvas
+ * shorter instead of scaling it down. Covers the iPad home-screen quirk below.
  */
-export function appSize(): { width: number; height: number } {
-  if (typeof window === 'undefined') return { width: CANVAS.width, height: CANVAS.height }
-  let width = window.innerWidth
-  let height = window.innerHeight
-  const isStandalone =
+const MAX_SHORTFALL = 60
+
+function isStandalone(): boolean {
+  return (
     (navigator as Navigator & { standalone?: boolean }).standalone === true ||
     window.matchMedia?.('(display-mode: standalone)').matches === true
-  if (isStandalone) {
-    const short = Math.min(window.screen.width, window.screen.height)
-    const long = Math.max(window.screen.width, window.screen.height)
+  )
+}
+
+/**
+ * The window size, and how the canvas fits in it.
+ *
+ * iPadOS quirk: a home-screen app that draws behind the status bar
+ * (black-translucent) reports a window about 32 pt shorter than the screen,
+ * and it really doesn't draw the page in that bottom strip (it only fills it
+ * with the page background). Scaling the canvas down to fit gave black side
+ * bars; drawing it full height cut off whatever sat at the bottom.
+ * So when the window is only a little short, the canvas keeps scale 1 and
+ * full width, and just ends where the window ends. Everything placed from the
+ * top keeps its Figma position; bottom buttons sit 50 px above the real edge.
+ */
+export function canvasFit(): { width: number; height: number; scale: number; canvasHeight: number } {
+  if (typeof window === 'undefined') return { width: CANVAS.width, height: CANVAS.height, scale: 1, canvasHeight: CANVAS.height }
+  let width = window.innerWidth
+  const height = window.innerHeight
+  if (isStandalone()) {
     const isPortrait = height >= width
-    width = Math.max(width, isPortrait ? short : long)
-    height = Math.max(height, isPortrait ? long : short)
+    width = Math.max(width, isPortrait ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height))
   }
-  return { width, height }
-}
 
-function currentScale(): number {
-  const { width, height } = appSize()
-  return Math.min(width / CANVAS.width, height / CANVAS.height)
-}
-
-/** Expose the real window size to CSS (--app-width / --app-height). */
-function applyAppSize(): void {
-  const { width, height } = appSize()
-  document.documentElement.style.setProperty('--app-width', `${width}px`)
-  document.documentElement.style.setProperty('--app-height', `${height}px`)
+  const widthScale = width / CANVAS.width
+  const shortfall = CANVAS.height - height / widthScale
+  if (shortfall > 0 && shortfall <= MAX_SHORTFALL) {
+    return { width, height, scale: widthScale, canvasHeight: height / widthScale }
+  }
+  return { width, height, scale: Math.min(widthScale, height / CANVAS.height), canvasHeight: CANVAS.height }
 }
 
 /**
@@ -52,21 +59,27 @@ function applyAppSize(): void {
  * the "visual viewport". We read that and convert it to canvas pixels.
  */
 export const useCanvas = create<CanvasState>()((set) => ({
-  scale: currentScale(),
+  scale: 1,
+  height: CANVAS.height,
   keyboardOverlap: 0,
   measure: () => {
-    applyAppSize()
-    const scale = currentScale()
+    const { width, height, scale, canvasHeight } = canvasFit()
+    // Sizes the page (html, body, #root, canvas viewport) and the canvas itself.
+    const root = document.documentElement.style
+    root.setProperty('--app-width', `${width}px`)
+    root.setProperty('--app-height', `${height}px`)
+    root.setProperty('--canvas-height', `${canvasHeight}px`)
+
     const viewport = window.visualViewport
     let keyboardOverlap = 0
     if (viewport) {
       const keyboardTop = viewport.offsetTop + viewport.height
-      const canvasBottom = appSize().height / 2 + (CANVAS.height * scale) / 2
+      const canvasBottom = height / 2 + (canvasHeight * scale) / 2
       keyboardOverlap = Math.max(0, canvasBottom - keyboardTop) / scale
       // Ignore tiny differences (toolbars, rounding).
       if (keyboardOverlap < 40) keyboardOverlap = 0
     }
-    set({ scale, keyboardOverlap })
+    set({ scale, height: canvasHeight, keyboardOverlap })
   },
 }))
 

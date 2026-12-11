@@ -50,11 +50,11 @@
   gap: var(--space-20);
 }
 
-/* "More below": centred, 50 px from the bottom; 30 px above the keyboard when it's up (set inline). */
+/* "More below": centred, 30 px from the bottom, or 30 px above the keyboard when it's up (set inline). */
 .scrollIndicator {
   position: absolute;
   left: 50%;
-  bottom: var(--inset-bottom);
+  bottom: var(--scroll-indicator-bottom);
   margin-left: calc(var(--icon-button-size) / -2);
   z-index: 6;
 }

@@ -123,7 +123,7 @@ export function FormScreen({ title, step, children, action, overlay, testId }: F
         label={t('common.scrollDown')}
         onPress={scrollToEnd}
         className={styles.scrollIndicator}
-        style={{ bottom: keyboardOverlap > 0 ? `calc(${keyboardOverlap}px + var(--inset-bottom-keyboard))` : undefined }}
+        style={{ bottom: keyboardOverlap > 0 ? `calc(${keyboardOverlap}px + var(--scroll-indicator-bottom))` : undefined }}
         testId={`${testId}-scroll-indicator`}
       />
       {overlay}

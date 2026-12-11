@@ -108,9 +108,17 @@
   text-align: left;
 }
 
+/* Centred on the box: a flex box, so the icon doesn't sit on the text's baseline. */
 .trailingIcon {
   flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 20px;
   height: 20px;
   margin-left: var(--space-12);
+}
+
+.trailingIcon svg {
+  display: block;
 }
