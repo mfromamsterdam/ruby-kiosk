@@ -11,17 +11,20 @@ import {
 } from 'three'
 import domeTiles from '../../../assets/images/intro/bell-dome-tiles.webp'
 import domeLight from '../../../assets/images/intro/bell-dome-light.png'
-import domeMask from '../../../assets/images/intro/bell-dome-mask.png'
+import domeMasks from '../../../assets/images/intro/bell-dome-masks.png'
+import bellBase from '../../../assets/images/intro/bell-base.webp'
 
 /**
- * The "hybrid" bell: the illustration stays exactly as drawn, and only the
- * mirror tiles of the dome turn.
+ * The "hybrid" bell: the illustration's brass (button, collar, ring, base) stays exactly
+ * as drawn; the disco dome underneath is drawn in full and turns.
  *
  * How: every pixel of the dome is traced back to a spot on a ball (the ball's size
  * and angle were fitted to the tile seams in the illustration). Turning the ball,
  * we look up which tile is now at that spot in a band of the drawing's own tiles,
- * unwrapped all the way around. The light (the glow upper left, the darker edges)
- * is kept separately and stays put, so tiles brighten as they pass through it.
+ * rebuilt straight and laid out all the way around. The light (the glow upper left,
+ * the darker edges, the shadows at the collar and ring) stays put, so tiles brighten
+ * as they pass through it. The drawing's brass is laid on top, so the dome runs
+ * neatly under the collar and the ring.
  *
  * Works in the pixels of bell-base.webp (1268 × 974).
  */
@@ -32,8 +35,8 @@ const IMAGE = { width: 1268, height: 974 }
 
 /**
  * The tile band (bell-dome-tiles.webp) was made from the drawing by tools/bell-hybrid/make_dome_assets.py:
- * each row of tiles cut out tile by tile and laid out all the way around, with the front kept
- * as drawn. It starts 3 rows below the dome's equator and stores the tiles at 45 % brightness.
+ * the inside of each drawn tile, rebuilt as a straight tile with even seams, all the way around.
+ * It starts 3 rows below the dome's equator and stores the tiles at 45 % brightness.
  */
 const BAND = { latMin: -3 * (Math.PI / 2 / 13), detailScale: 0.45 }
 
@@ -46,23 +49,27 @@ const vertexShader = /* glsl */ `
 `
 
 const fragmentShader = /* glsl */ `
-  uniform sampler2D uTiles;
-  uniform sampler2D uMask;
-  uniform sampler2D uLight;
+  uniform sampler2D uImage;  // the illustration (bell-base.webp)
+  uniform sampler2D uMasks;  // r: the dome we draw, g: the brass laid on top (collar, stem, ring, base)
+  uniform sampler2D uLight;  // the dome's light, with soft shadows at the collar and the ring
+  uniform sampler2D uTiles;  // the drawing's tiles, rebuilt straight, all the way around
   uniform float uLatMin;
   uniform float uDetailScale;
   uniform float uAngle;
-  uniform vec4 uSphere;   // centre x, centre y, radius, tilt
+  uniform vec4 uSphere;      // centre x, centre y, radius, tilt
   uniform float uSquash;
-  uniform vec2 uSize;     // image size in pixels
+  uniform vec2 uSize;        // image size in pixels
   varying vec2 vUv;
 
   void main() {
-    vec2 p = vec2(vUv.x * uSize.x, (1.0 - vUv.y) * uSize.y);
-    float mask = texture2D(uMask, vUv).r;
-    if (mask < 0.004) discard;
+    vec4 masks = texture2D(uMasks, vUv);
+    float dome = masks.r;
+    float brass = masks.g;
+    vec4 drawing = texture2D(uImage, vUv);
+    if (dome < 0.004 && brass < 0.004) discard;
 
     // This pixel → a spot on the ball (front surface).
+    vec2 p = vec2(vUv.x * uSize.x, (1.0 - vUv.y) * uSize.y);
     float t = uSphere.w;
     float u = clamp((p.x - uSphere.x) / uSphere.z, -0.999, 0.999);
     float v = (uSphere.y - p.y) / uSphere.z;
@@ -73,21 +80,18 @@ const fragmentShader = /* glsl */ `
     float lat = asin(clamp(q * sin(beta), -1.0, 1.0));
     float lon = atan(u, q * cos(beta));
 
-    // Turn the ball.
+    // Turn the ball and look up the tile now at this spot (longitude 0 in the middle of the band).
     float turned = lon - uAngle;
-
-    // Look the tile up in the band of the drawing's own tiles, unwrapped all the way around
-    // (bell-dome-tiles.webp; longitude 0 in the middle, the top row at the top).
     vec2 bandUv = vec2(turned / 6.28318531 + 0.5, (lat - uLatMin) / (1.57079633 - uLatMin));
-    vec3 detail = texture2D(uTiles, bandUv).rgb / uDetailScale;
+    vec3 detail = texture2D(uTiles, bandUv, -0.75).rgb / uDetailScale; // -0.75: a little sharper
 
-    // Put the light of this spot back on: the glow stays put while the tiles pass through it.
-    // The light map's alpha marks where tiles turn: not in a thin ring right around the collar and
-    // along the ring's edge, where the drawing's dark shadow lines stay as drawn.
-    vec4 light = texture2D(uLight, vUv);
-    vec3 colour = clamp(detail * light.rgb, 0.0, 1.0);
-    float alpha = mask * light.a;
-    gl_FragColor = vec4(colour * alpha, alpha); // premultiplied: soft edge onto the drawing
+    // Light stays put: the glow and the shadows don't turn, the tiles pass through them.
+    vec3 domeColour = clamp(detail * texture2D(uLight, vUv).rgb, 0.0, 1.0);
+
+    // The drawing's brass lies on top of the dome.
+    vec3 colour = mix(domeColour, drawing.rgb, brass);
+    float alpha = max(dome, brass * drawing.a);
+    gl_FragColor = vec4(colour * alpha, alpha); // premultiplied
   }
 `
 
@@ -114,7 +118,8 @@ export class TileSpinner {
       const texture = loader.load(url, () => this.checkReady())
       if (wrapAround) {
         texture.wrapS = RepeatWrapping
-        texture.anisotropy = 4
+        // Keep tiles sharp where the dome is seen at a slant (near the top and the sides).
+        texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy()
       }
       this.textures.push(texture)
       return texture
@@ -126,7 +131,8 @@ export class TileSpinner {
       premultipliedAlpha: true,
       uniforms: {
         uTiles: { value: load(domeTiles, true) },
-        uMask: { value: load(domeMask) },
+        uImage: { value: load(bellBase) },
+        uMasks: { value: load(domeMasks) },
         uLight: { value: load(domeLight) },
         uAngle: { value: 0 },
         uSphere: { value: [SPHERE.cx, SPHERE.cy, SPHERE.radius, SPHERE.tilt] },
@@ -145,7 +151,7 @@ export class TileSpinner {
   private loaded = 0
   private checkReady() {
     this.loaded += 1
-    if (this.loaded === 3) {
+    if (this.loaded === 4) {
       this.ready = true
       this.render(0)
       this.onReady()
