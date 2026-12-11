@@ -3,6 +3,14 @@
 A self-service hotel check-in kiosk, built as a web app that runs full-screen on an iPad (11", portrait) and in any
 browser. Reservations, the card terminal and the key-card encoder are simulated.
 
+## Open it
+
+**https://mfromamsterdam.github.io/ruby-kiosk/**: on the iPad, open it in Safari → **Share → Add to Home Screen**.
+It then opens full-screen like an app. Every change pushed to GitHub appears there automatically
+(close and reopen the app to load the newest version).
+
+The steps below are only needed to run it from your Mac with instant hot reload.
+
 ## First-time setup (Mac)
 
 1. Install **Node.js 22 or newer**: download the LTS installer from nodejs.org (or `brew install node`).

@@ -22,9 +22,11 @@ Future native wrapper: Capacitor (keep code free of server-only assumptions; `ba
 
 ## Working setup
 
-- Project folder on Mark's Mac: `~/Desktop/Claude Projects/RubyKioskWeb`.
-- Claude's device shell cannot open the Desktop folder. Work in the cloud workspace, then copy files with the
-  file-transfer tools (stage → edit → commit). Mark runs `npm run dev` on his Mac; the iPad loads it over Wi-Fi.
+- **GitHub:** `mfromamsterdam/ruby-kiosk` (main branch). Every push builds, runs the unit tests and publishes to
+  **https://mfromamsterdam.github.io/ruby-kiosk/** (GitHub Pages, `.github/workflows/deploy.yml`). Mark's iPad has
+  that link as a home-screen app, so pushing to main = Mark sees it. Only push when typecheck and tests pass.
+- Local copy on Mark's Mac: `~/Desktop/Claude Projects/RubyKioskWeb` (for `npm run dev` hot reload). Claude's device
+  shell cannot open the Desktop folder; copy files there with the file-transfer tools when Mark wants a local copy.
 - Figma file "Ruby | Design System", key `VF1nuYig0Ln4927VynQSNP`. Kiosk frames: **Page 34** (`9765:571`).
   Form field states: `9771:6449`. Many old versions exist: only use frames Mark links to.
 - Images from Figma can be downloaded with curl (www.figma.com is allowed). Fonts come from Mark's `~/Library/Fonts`.
