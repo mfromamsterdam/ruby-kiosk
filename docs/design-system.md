@@ -78,7 +78,8 @@ Only when the guest taps Continue (or another "go on" button such as Find bookin
 each field box with an error (TextField, ComboBox, DateField, SegmentedControl) wiggles once, 320 ms
 (`--duration-wiggle`), again on every tap. The label and message stay still. A field that shows an error later for
 another reason (e.g. Company name appearing after "A company") doesn't wiggle. How: `design-system/wiggle.ts`
-(`wiggleInvalidFields`); fields mark their root `data-field` + `data-invalid` and the moving part `data-wiggle`.
+(`wiggleInvalidFields`) restarts the CSS animation `.field-wiggle` (global.css) on each moving part; fields mark
+their root `data-field` + `data-invalid` and the moving part `data-wiggle`. (A JavaScript animation didn't show on the iPad.)
 Off with reduced motion.
 
 Signature pad: the "Sign here" placeholder fades out the moment a finger touches the pad.

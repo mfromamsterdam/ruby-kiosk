@@ -443,15 +443,16 @@ test('Intro flags: British first; a language from the sheet replaces the third f
   await expect(page.getByTestId('language-menu')).not.toContainText('Italiano')
 })
 
-/** Counts wiggles per element: every element.animate() call is tallied on the element (data-wiggles). */
+/** Counts wiggles per element: every time the wiggle class is added, it's tallied on the element (data-wiggles). */
 async function countWiggles(page: Page) {
   await page.addInitScript(() => {
-    const original = Element.prototype.animate
-    Element.prototype.animate = function (this: Element, ...args: Parameters<Element['animate']>) {
-      if (this instanceof HTMLElement && this.hasAttribute('data-wiggle')) {
-        this.dataset.wiggles = String(Number(this.dataset.wiggles ?? 0) + 1)
+    const original = DOMTokenList.prototype.add
+    DOMTokenList.prototype.add = function (this: DOMTokenList, ...tokens: string[]) {
+      original.apply(this, tokens)
+      if (!tokens.includes('field-wiggle')) return
+      for (const element of document.querySelectorAll<HTMLElement>('.field-wiggle')) {
+        if (element.classList === this) element.dataset.wiggles = String(Number(element.dataset.wiggles ?? 0) + 1)
       }
-      return original.apply(this, args)
     }
   })
 }
