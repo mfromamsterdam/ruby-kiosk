@@ -1,0 +1,59 @@
+/* A screen fills the whole 820 × 1180 canvas, so Figma y-positions work directly. */
+.screen {
+  position: absolute;
+  inset: 0;
+  background: var(--color-background);
+}
+
+/* Bottom button row: centred, 50 px from the bottom (more when the keyboard is up). */
+.footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  z-index: 5;
+  transition: bottom 250ms var(--ease-out); /* rides up with the keyboard */
+}
+
+/* Top bar floats over content on a dark fade. Figma: controls at y 50, x 40. */
+.topBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--top-fade-height);
+  padding: var(--inset-top) var(--inset-side) 0;
+  display: flex;
+  align-items: flex-start;
+  background: linear-gradient(to bottom, rgb(35 31 31 / 0.7), rgb(35 31 31 / 0));
+  pointer-events: none;
+  z-index: 10;
+}
+
+.topBar > * {
+  pointer-events: auto;
+}
+
+.spacer {
+  flex: 1;
+  pointer-events: none;
+}
+
+.hidden {
+  visibility: hidden;
+}
+
+/* "EN": Open Sans SemiBold 20 in a 40 × 40 box, 20 px left of the close button */
+.languageSwitch {
+  composes: button from '../../design-system/typography.module.css';
+  width: 40px;
+  height: 40px;
+  margin: 5px 20px 0 0;
+  color: var(--color-text-primary);
+}
+
+.languageSwitch:active {
+  opacity: 0.7;
+}

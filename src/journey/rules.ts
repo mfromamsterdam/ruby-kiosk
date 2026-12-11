@@ -1,0 +1,49 @@
+import { isPaymentRequired, type SessionSnapshot } from '../session/sessionStore'
+import type { Step } from './steps'
+
+/**
+ * The "prototype wiring" of the app, in one place.
+ *
+ * Screens never decide where to go next. They update the session and call
+ * `advance()`; these rules decide what comes after. Every conditional path
+ * in the flow lives here (see docs/journeys.md). Pure functions: easy to test.
+ */
+
+/** The step after `step`, or null if the guest can't move on yet. */
+export function nextStep(step: Step, session: SessionSnapshot): Step | null {
+  switch (step) {
+    case 'intro':
+      return 'findBooking'
+    case 'findBooking':
+      return session.reservation ? 'bookingDetails' : null
+    case 'bookingDetails':
+      return 'dataCollection'
+    case 'dataCollection':
+      return 'greenOption'
+    case 'greenOption':
+      return session.greenOptionChosen === null ? null : 'paymentOverview'
+    case 'paymentOverview':
+      // Flowchart: overview → payment when money is due, otherwise straight to room key.
+      return isPaymentRequired(session) ? 'payment' : 'roomKey'
+    case 'payment':
+      return session.payment.kind === 'paid' ? 'roomKey' : null
+    case 'roomKey':
+      return session.keyCard.kind === 'done' ? 'end' : null
+    case 'end':
+      return null
+  }
+}
+
+/** Whether the back button is available on `step`. */
+export function canGoBack(step: Step, session: SessionSnapshot): boolean {
+  switch (step) {
+    case 'intro':
+    case 'end':
+    case 'roomKey': // once a key is being made, the check-in is committed
+      return false
+    case 'payment':
+      return session.payment.kind !== 'processing' && session.payment.kind !== 'paid'
+    default:
+      return true
+  }
+}

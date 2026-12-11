@@ -1,0 +1,29 @@
+/* Brand fonts. The client holds the licences for Core Circus and Backlash, including web use. */
+@font-face {
+  font-family: 'Core Circus';
+  src: url('../assets/fonts/CoreCircus.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Backlash Small Caps';
+  src: url('../assets/fonts/BacklashSmallCaps.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Open Sans';
+  font-weight: 400;
+  src: url('../assets/fonts/OpenSans-Regular.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Open Sans';
+  font-weight: 600;
+  src: url('../assets/fonts/OpenSans-SemiBold.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Open Sans';
+  font-weight: 700;
+  src: url('../assets/fonts/OpenSans-Bold.woff2') format('woff2');
+  font-display: block;
+}

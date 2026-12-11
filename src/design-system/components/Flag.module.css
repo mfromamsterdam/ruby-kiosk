@@ -1,0 +1,23 @@
+/* 50 × 50 flag inside a 60 × 60 box, so the selection ring fits around it. */
+.flag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--flag-ring-size);
+  height: var(--flag-ring-size);
+  flex-shrink: 0;
+}
+
+.image {
+  width: var(--flag-size);
+  height: var(--flag-size);
+}
+
+/* Figma: white 2 px ring, 60 × 60 */
+.ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--neutral-0);
+  border-radius: 50%;
+}

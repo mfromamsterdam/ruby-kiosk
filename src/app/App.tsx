@@ -1,0 +1,77 @@
+import { AnimatePresence, motion, useIsPresent } from 'motion/react'
+import type { JSX, ReactNode } from 'react'
+import { DemoPanelHost } from '../debug/DemoPanel'
+import { BookingDetailsScreen } from '../features/booking-details/BookingDetailsScreen'
+import { FindBookingScreen } from '../features/find-booking/FindBookingScreen'
+import { IntroScreen } from '../features/intro/IntroScreen'
+import {
+  DataCollectionScreen,
+  EndScreen,
+  GreenOptionScreen,
+  PaymentOverviewScreen,
+  PaymentScreen,
+  RoomKeyScreen,
+} from '../features/placeholders/PlaceholderScreens'
+import { IdleWarning } from '../features/shared/IdleWarning'
+import { LanguagePickers } from '../features/shared/LanguagePickers'
+import { useJourney } from '../journey/journeyStore'
+import type { Step } from '../journey/steps'
+import styles from './App.module.css'
+import { KioskCanvas } from './KioskCanvas'
+
+/** Which screen shows for each step. A new screen = one line here. */
+const SCREENS: Record<Step, () => JSX.Element> = {
+  intro: IntroScreen,
+  findBooking: FindBookingScreen,
+  bookingDetails: BookingDetailsScreen,
+  dataCollection: DataCollectionScreen,
+  greenOption: GreenOptionScreen,
+  paymentOverview: PaymentOverviewScreen,
+  payment: PaymentScreen,
+  roomKey: RoomKeyScreen,
+  end: EndScreen,
+}
+
+/**
+ * The root: the current step's screen (cross-fading between steps), with
+ * the kiosk-wide overlays on top.
+ */
+export function App() {
+  const step = useJourney((s) => s.currentStep)
+  const Screen = SCREENS[step]
+
+  return (
+    <KioskCanvas>
+      <AnimatePresence initial={false}>
+        <ScreenLayer key={step}>
+          <Screen />
+        </ScreenLayer>
+      </AnimatePresence>
+      <LanguagePickers />
+      <IdleWarning />
+      <DemoPanelHost />
+    </KioskCanvas>
+  )
+}
+
+/**
+ * One screen, cross-fading in and out. While fading out it ignores taps and
+ * is hidden from assistive tech, so only the new screen can be used.
+ */
+function ScreenLayer({ children }: { children: ReactNode }) {
+  const isPresent = useIsPresent()
+  return (
+    <motion.div
+      className={styles.screenLayer}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.35, ease: 'easeInOut' }}
+      inert={!isPresent}
+      aria-hidden={!isPresent}
+      style={{ pointerEvents: isPresent ? 'auto' : 'none' }}
+    >
+      {children}
+    </motion.div>
+  )
+}

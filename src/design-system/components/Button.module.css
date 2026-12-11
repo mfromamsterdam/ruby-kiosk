@@ -1,0 +1,66 @@
+/* Figma: "Buttons [NEW]" — tape-like button with rough left/right edges. */
+.button {
+  display: inline-flex;
+  align-items: stretch;
+  height: var(--button-height);
+  flex-shrink: 0;
+  touch-action: manipulation;
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.label {
+  composes: button from '../typography.module.css';
+  display: flex;
+  align-items: center;
+  padding: 0 var(--button-padding-x);
+  white-space: nowrap;
+}
+
+.edge {
+  flex-shrink: 0;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Primary: yellow tape, black text. */
+.primary .label {
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+.primary .edge {
+  width: var(--button-edge-width);
+  background: var(--color-accent);
+}
+.primary .edgeLeft {
+  -webkit-mask-image: url('../../assets/images/shapes/button-edge-left.svg');
+  mask-image: url('../../assets/images/shapes/button-edge-left.svg');
+}
+.primary .edgeRight {
+  -webkit-mask-image: url('../../assets/images/shapes/button-edge-right.svg');
+  mask-image: url('../../assets/images/shapes/button-edge-right.svg');
+}
+
+/* Secondary: hairlines top and bottom, rough outlined sides, white text. */
+.secondary .label {
+  color: var(--color-text-primary);
+  border-top: 1px solid var(--color-divider);
+  border-bottom: 1px solid var(--color-divider);
+}
+.secondary .edge {
+  width: var(--button-outline-edge-width);
+  background: var(--color-divider);
+}
+.secondary .edgeLeft {
+  -webkit-mask-image: url('../../assets/images/shapes/outline-edge-left.svg');
+  mask-image: url('../../assets/images/shapes/outline-edge-left.svg');
+}
+.secondary .edgeRight {
+  -webkit-mask-image: url('../../assets/images/shapes/outline-edge-right.svg');
+  mask-image: url('../../assets/images/shapes/outline-edge-right.svg');
+}

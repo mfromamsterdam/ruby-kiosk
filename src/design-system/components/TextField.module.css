@@ -1,0 +1,86 @@
+/*
+ * Figma: Forms → Input fields.
+ * States: empty · filled · hint · optional · focused · error · disabled.
+ * Hover states (white 20% box) only apply on devices with a mouse — the future website.
+ */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: var(--field-width);
+}
+
+.label {
+  composes: body from '../typography.module.css';
+  display: flex;
+  gap: var(--space-8);
+  color: var(--color-field-label);
+}
+
+.box {
+  display: flex;
+  align-items: center;
+  height: var(--field-height);
+  padding: 0 var(--field-padding-x);
+  background: var(--color-field-fill);
+  box-shadow: inset 0 calc(-1 * var(--field-underline)) 0 transparent;
+  transition: box-shadow var(--duration-quick) var(--ease-out), background-color var(--duration-quick) var(--ease-out);
+  cursor: text;
+}
+
+/* Focused: white underline */
+.box:focus-within {
+  box-shadow: inset 0 calc(-1 * var(--field-underline)) 0 var(--neutral-0);
+}
+
+/* Error: red underline (wins over focus) */
+.error .box,
+.error .box:focus-within {
+  box-shadow: inset 0 calc(-1 * var(--field-underline)) 0 var(--color-danger);
+}
+
+/* Disabled */
+.disabled .box {
+  background: var(--color-field-fill-strong);
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .field:not(.disabled) .box:hover {
+    background: var(--color-field-fill-strong);
+  }
+}
+
+.input {
+  composes: body from '../typography.module.css';
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--color-text-primary);
+  caret-color: var(--neutral-0);
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
+}
+
+.input::placeholder {
+  color: var(--color-field-hint);
+  opacity: 1;
+}
+
+.disabled .input {
+  color: var(--color-field-text-disabled);
+  -webkit-text-fill-color: var(--color-field-text-disabled);
+}
+
+.message {
+  composes: body from '../typography.module.css';
+  color: var(--color-field-helper);
+}
+
+.error .message {
+  color: var(--color-danger);
+}

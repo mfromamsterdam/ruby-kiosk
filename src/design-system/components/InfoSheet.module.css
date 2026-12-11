@@ -1,0 +1,85 @@
+/* Figma: "07. Open balance explanation" and "10. Breakfast not included". */
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--color-dialog-scrim);
+  z-index: 20;
+}
+
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 21;
+}
+
+/* Rough top edge, 8 px */
+.edge {
+  height: 8px;
+  background: var(--color-paper);
+  -webkit-mask: url('../../assets/images/shapes/sheet-edge.svg') center / 100% 100% no-repeat;
+  mask: url('../../assets/images/shapes/sheet-edge.svg') center / 100% 100% no-repeat;
+}
+
+/* Title 80 px below the edge, 60 px bottom margin, 32 px between blocks */
+.body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80px 0 var(--space-60);
+  background: var(--color-paper);
+}
+
+.close {
+  position: absolute;
+  top: var(--space-40);
+  right: var(--inset-side);
+}
+
+.title {
+  composes: sheetTitle from '../typography.module.css';
+  width: 564px;
+  color: var(--color-text-on-paper);
+  text-align: center;
+}
+
+.message {
+  composes: body from '../typography.module.css';
+  width: 564px;
+  margin-top: var(--space-24);
+  color: var(--color-text-on-paper-secondary);
+  text-align: center;
+}
+
+.extra,
+.action {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-32);
+}
+
+/* White card with rough edges listing amounts */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 580px;
+  padding: var(--space-24) 28px;
+  background: url('../../assets/images/shapes/breakdown-card.svg') center / 100% 100% no-repeat;
+}
+
+.row {
+  composes: body from '../typography.module.css';
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-text-on-paper-secondary);
+}
+
+.total {
+  composes: bodyStrong from '../typography.module.css';
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-text-on-paper);
+}

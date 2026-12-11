@@ -1,0 +1,19 @@
+/* One language in a picker: flag + native name. */
+.option {
+  display: flex;
+  align-items: center;
+  gap: 15px; /* 60 px flag box + 15 = name 90 px from the cell edge (Figma) */
+  width: 100%;
+  padding-left: 15px; /* flag 20 px from the cell edge */
+  text-align: left;
+}
+
+.selected {
+  background: var(--color-surface-raised);
+}
+
+.name {
+  composes: label from '../typography.module.css';
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}

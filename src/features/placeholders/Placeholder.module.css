@@ -1,0 +1,48 @@
+/* Stand-in layout for screens whose designs haven't arrived yet. */
+.content {
+  position: absolute;
+  inset: 180px var(--content-margin) 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-24);
+  text-align: center;
+}
+
+.heading {
+  composes: heading from '../../design-system/typography.module.css';
+  white-space: pre-line;
+}
+
+.amount {
+  composes: display from '../../design-system/typography.module.css';
+  color: var(--color-accent);
+}
+
+.body {
+  composes: body from '../../design-system/typography.module.css';
+  color: var(--color-text-secondary);
+}
+
+.title {
+  composes: title from '../../design-system/typography.module.css';
+}
+
+.accent {
+  composes: title from '../../design-system/typography.module.css';
+  color: var(--color-accent);
+}
+
+.progress {
+  width: 300px;
+  height: 4px;
+  background: var(--color-surface-raised);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--color-accent);
+  transition: width 250ms linear;
+}

@@ -1,0 +1,97 @@
+/*
+ * Text styles, mirroring Figma. Use with CSS Modules `composes`:
+ *   .title { composes: body from '../../design-system/typography.module.css'; }
+ * or directly: className={type.body}
+ * CSS line-height works exactly like Figma's, so heights match the frames.
+ */
+
+/* "Ring to check in" — Core Circus 100 / 105% / -10 */
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 100px;
+  line-height: 1.05;
+  letter-spacing: -10px;
+}
+
+/* Smaller Core Circus heading for placeholder screens (provisional) */
+.heading {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 56px;
+  line-height: 1.05;
+  letter-spacing: -5.6px;
+}
+
+/* Screen headlines and guest name — Backlash Small Caps 90 / 80% */
+.headline {
+  font-family: var(--font-headline);
+  font-weight: 400;
+  font-size: 90px;
+  line-height: 0.8;
+}
+
+/* Dialog titles — Backlash Small Caps 70 / 80% */
+.sheetTitle {
+  font-family: var(--font-headline);
+  font-weight: 400;
+  font-size: 70px;
+  line-height: 0.8;
+}
+
+/* "PRESS" on the bell — Core Circus 24 / 105% / -2.4 */
+.bellLabel {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.05;
+  letter-spacing: -2.4px;
+}
+
+/* Emphasised values, e.g. dates — Open Sans SemiBold 24 / 160% */
+.title {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1.6;
+}
+
+/* Running text, field labels and input — Open Sans Regular 20 / 160% */
+.body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.6;
+}
+
+/* Emphasised running text — Open Sans SemiBold 20 / 160% */
+.bodyStrong {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.6;
+}
+
+/* Buttons and the "EN" switch — Open Sans SemiBold 20 / 160% */
+.button {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.6;
+}
+
+/* Language names — Open Sans Bold 20 / 160% */
+.label {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.6;
+}
+
+/* Small print (provisional) */
+.caption {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+}

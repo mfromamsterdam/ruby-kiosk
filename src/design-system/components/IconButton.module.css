@@ -1,0 +1,33 @@
+/* Round 50 × 50 icon button: back, close, plus. */
+.circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: transform var(--duration-quick) var(--ease-out);
+}
+
+button.circle:active {
+  transform: scale(0.94);
+}
+
+/* Top bar, Intro "+" */
+.dark {
+  background: var(--color-surface-raised);
+  color: var(--neutral-0);
+}
+
+/* Close on Booking overview and the language sheet */
+.darkSubtle {
+  background: var(--color-surface);
+  color: var(--neutral-0);
+}
+
+/* Close on light info dialogs */
+.light {
+  background: var(--neutral-0);
+  color: var(--neutral-1000);
+}

@@ -1,0 +1,163 @@
+/* Developer-only UI: plain and functional, deliberately not part of the design system. */
+.trigger {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 80px;
+  height: 80px;
+  z-index: 50;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background: rgb(0 0 0 / 0.75);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.panel {
+  width: 700px;
+  max-height: 1080px;
+  padding: 32px;
+  background: #151212;
+  border: 1px solid #3a3535;
+  color: #fff;
+  font: 400 18px/1.5 var(--font-body);
+  -webkit-user-select: none;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.header h2 {
+  font: 700 26px/1.2 var(--font-body);
+}
+
+.section {
+  padding: 16px 0;
+  border-top: 1px solid #3a3535;
+}
+
+.section h3 {
+  font: 700 14px/1.4 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+  margin-bottom: 10px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 0;
+}
+
+.muted {
+  color: #a0a4a1;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 8px 14px;
+  border: 1px solid #464241;
+  border-radius: 999px;
+  font: 600 16px/1.2 var(--font-body);
+}
+
+.chipActive {
+  composes: chip;
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #000;
+}
+
+.guest {
+  padding: 6px 0;
+}
+
+.guest strong {
+  font-weight: 700;
+}
+
+/* Gallery */
+.gallery {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  background: var(--color-background);
+}
+
+.galleryScroll {
+  position: absolute;
+  inset: 0;
+  padding: 110px 60px 80px;
+}
+
+.galleryClose {
+  position: absolute;
+  top: 50px;
+  right: 40px;
+  z-index: 1;
+}
+
+.gallerySection {
+  margin-bottom: 56px;
+}
+
+.gallerySection > h3 {
+  font: 700 14px/1.4 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+  margin-bottom: 20px;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+
+.swatch {
+  height: 64px;
+  border: 1px solid #464241;
+}
+
+.caption {
+  font: 400 14px/1.4 var(--font-body);
+  color: #a0a4a1;
+  margin-top: 6px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.paper {
+  padding: 24px;
+  background: var(--color-paper);
+  display: flex;
+  justify-content: center;
+}

@@ -1,0 +1,91 @@
+# CLAUDE.md: Ruby check-in kiosk (web)
+
+Read this first in every session. It is the project briefing.
+
+## What this is
+
+A self-service hotel check-in kiosk for Ruby Hotels, built as a high-fidelity **web app** (React + TypeScript + Vite)
+that runs full-screen as a home-screen app (PWA) on an **iPad Air 11" in portrait (820 × 1180)**, and in any browser.
+Hardware and backend (reservations, card terminal, key encoder) are **simulated**.
+
+Designer: **Mark** (experienced digital designer, not a developer). Mark delivers designs (Figma), interaction specs and
+business rules **progressively, one screen at a time**. Explain decisions in designer terms. Prefer simple over clever.
+Mark prefers **full file contents** over snippets or diffs.
+
+History: started as a native SwiftUI app (`../RubyKiosk`, archived, not maintained). Switched to web on 2026-12-11.
+
+## Stack (agreed; don't add dependencies without asking)
+
+React 19 + TypeScript (strict) · Vite · CSS Modules + CSS custom-property tokens · Motion (`motion/react`) for animation
+· Zustand for shared state · Playwright for tests. No UI libraries, no router, no CSS framework.
+Future native wrapper: Capacitor (keep code free of server-only assumptions; `base: './'`).
+
+## Working setup
+
+- Project folder on Mark's Mac: `~/Desktop/Claude Projects/RubyKioskWeb`.
+- Claude's device shell cannot open the Desktop folder. Work in the cloud workspace, then copy files with the
+  file-transfer tools (stage → edit → commit). Mark runs `npm run dev` on his Mac; the iPad loads it over Wi-Fi.
+- Figma file "Ruby | Design System", key `VF1nuYig0Ln4927VynQSNP`. Kiosk frames: **Page 34** (`9765:571`).
+  Form field states: `9771:6449`. Many old versions exist: only use frames Mark links to.
+- Images from Figma can be downloaded with curl (www.figma.com is allowed). Fonts come from Mark's `~/Library/Fonts`.
+- Verify visually: screenshot at 820 × 1180 and compare side by side with the Figma frame's screenshot.
+
+## Architecture in one minute
+
+```
+src/
+  main.tsx                 boot: CSS, kiosk behaviour, canvas measuring, idle monitor, <App/>
+  app/                     App (screen per step + overlays), KioskCanvas (820×1180, scaled), canvasStore
+                           (scale + keyboard overlap), idleStore, kioskConfig, installKioskBehaviour (no zoom etc.)
+  design-system/
+    tokens.css             ALL colours, sizes, timings (primitives named after Figma variables + semantic layer)
+    typography.module.css  text styles (Figma names); use via `composes:` or className
+    fonts.css, global.css  @font-face; iPad rules (no page scroll/zoom/selection/callouts)
+    components/            Button (rolling label), IconButton, Flag, LanguageOption, TextField, InfoSheet,
+                           BreakdownCard, RollingText, icons, PlaceholderNote
+  features/<screen>/       one folder per screen; features/shared = ScreenScaffold+TopBar, LanguagePickers, IdleWarning
+  journey/                 steps.ts (all screens), rules.ts (ALL branching, pure), journeyStore (advance/back/restart)
+  session/                 sessionStore: the current guest. Memory only, wiped on restart
+  models/                  Reservation, GuestDetails, money (cents)
+  services/                contracts.ts + mocks/ (reservations, payment, key cards, demoStore, sampleBookings)
+  i18n/                    languages (15), strings/en|de|it, translate, languageStore, useT, format (dates/times)
+  debug/                   DemoPanel (long-press bottom-left 2 s, or Shift+D), ComponentGallery
+tests/unit                 logic tests (Playwright runner, no browser)
+tests/e2e                  walkthroughs in WebKit at 820 × 1180
+```
+
+## Rules (do not break these)
+
+1. **Screens never decide where to go next.** They update the session and call `advance()`. All branching lives in
+   `journey/rules.ts`. Keep `docs/journeys.md` in sync. Journey changes need a test in `tests/unit/journey.spec.ts`.
+2. **Tokens only.** No raw hex, font names or magic numbers in components except Figma layout coordinates inside a
+   screen's own CSS module. Missing token → add it to `tokens.css` (primitive named after the Figma variable).
+3. **No hard-coded guest-facing text.** Use `t('screen.element')`. Add keys to `strings/en.ts` first, then de/it.
+   Developer-only text (demo panel, placeholders) may be plain English.
+4. **Guest data stays in memory.** Never persist the session (no localStorage). `restart()` wipes it.
+5. **Services through contracts.** Screens import `services` from `src/services`; only `services/index.ts` knows mocks.
+6. **Pixel-perfect:** screens are laid out on the 820 × 1180 canvas with Figma's coordinates. Compare screenshots.
+7. **New component → add it to `debug/ComponentGallery.tsx`.** New screen → step + rule + entry in `App.tsx` SCREENS
+   + `docs/screens.md`.
+8. Display fonts (Core Circus, Backlash) have one weight: never bold them (global.css resets headings).
+9. `npm run typecheck` and `npm test` must pass before handing over.
+
+## Conventions
+
+- Text styles: Figma names (`display`, `headline`, `sheetTitle`, `title`, `body`, `bodyStrong`, `button`, `label`).
+- Test ids: `data-testid="screen-element"` (kebab-case).
+- Buttons: pressing plays the letter roll once (~0.3–0.75 s), then runs `onPress`.
+- Languages: EN, DE, IT translated (drafts). JA/KO/ZH show English for now. Others fall back to English per key.
+- Automated browsers (`navigator.webdriver`) get fast mode and no idle timeout.
+
+## Commands
+
+`npm run dev` (prints a Network URL for the iPad) · `npm run build` · `npm run preview` · `npm run typecheck` ·
+`npm test` (all) · `npm run test:unit` · `npm run test:e2e` (first time: `npx playwright install webkit`).
+In the cloud workspace: `PW_CHANNEL=chrome npm test` (WebKit can't be downloaded there).
+
+## Status
+
+See `docs/screens.md` and `docs/roadmap.md`.
+Done: foundation + Intro, language sheet & menu, Find booking (all field states), Booking overview + 2 info dialogs,
+button roll. Next: whatever Mark sends (likely Data collection).

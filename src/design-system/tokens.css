@@ -1,0 +1,95 @@
+/*
+ * Design tokens: the single source of every colour, size and timing.
+ * Two layers, like Figma:
+ *   1. Primitives — named after the Figma variables (Colors/Neutrals/neutral-900 → --neutral-900)
+ *   2. Semantic   — what a value is FOR (--color-background, --color-text-secondary…)
+ * Components only use semantic tokens. Restyle by re-pointing a semantic token.
+ */
+:root {
+  /* ── Primitives: Figma Colors/Neutrals ── */
+  --neutral-0: #ffffff;
+  --neutral-200: #cccfce;
+  --neutral-300: #a0a4a1;
+  --neutral-400: #868a87;
+  --neutral-500: #6a6d6b; /* Figma: Medium */
+  --neutral-600: #464241;
+  --neutral-700: #3a3535;
+  --neutral-800: #342e2e;
+  --neutral-900: #231f1f; /* Figma: Neutral/Dark */
+  --neutral-1000: #000000;
+
+  /* ── Primitives: brand & status ── */
+  --yellow-500: #f3f077; /* Figma: Yellow */
+  --paper-0: #f7f7f6; /* info dialog sheets */
+  --red-500: #ff3365; /* form errors */
+
+  /* ── Semantic: screens ── */
+  --color-background: var(--neutral-900);
+  --color-surface: var(--neutral-800);
+  --color-surface-raised: var(--neutral-700);
+  --color-text-primary: var(--neutral-0);
+  --color-text-secondary: var(--neutral-300);
+  --color-text-on-accent: var(--neutral-1000);
+  --color-accent: var(--yellow-500);
+  --color-divider: var(--neutral-500);
+  --color-hairline: var(--neutral-600);
+  --color-danger: var(--red-500);
+  --color-letterbox: var(--neutral-1000);
+  --color-scrim: rgb(0 0 0 / 0.6); /* behind language picker/menu */
+
+  /* ── Semantic: light dialogs ── */
+  --color-paper: var(--paper-0);
+  --color-dialog-scrim: rgb(0 0 0 / 0.5);
+  --color-text-on-paper: var(--neutral-1000);
+  --color-text-on-paper-secondary: var(--neutral-500);
+
+  /* ── Semantic: form fields (Figma: Forms → Input fields) ── */
+  --color-field-label: var(--neutral-200);
+  --color-field-fill: rgb(255 255 255 / 0.07);
+  --color-field-fill-strong: rgb(255 255 255 / 0.2); /* hover (web) and disabled */
+  --color-field-hint: rgb(255 255 255 / 0.5);
+  --color-field-text-disabled: rgb(255 255 255 / 0.65);
+  --color-field-helper: var(--neutral-500);
+
+  /* ── Fonts ── */
+  --font-display: 'Core Circus', 'Arial Black', sans-serif;
+  --font-headline: 'Backlash Small Caps', 'Marker Felt', fantasy;
+  --font-body: 'Open Sans', -apple-system, system-ui, sans-serif;
+
+  /* ── Spacing scale (provisional where not from Figma) ── */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-60: 60px;
+
+  /* ── Kiosk layout (Figma frame 820 × 1180) ── */
+  --canvas-width: 820px;
+  --canvas-height: 1180px;
+  --inset-top: 50px; /* top-bar controls */
+  --inset-side: 40px; /* top-bar controls */
+  --inset-bottom: 50px; /* bottom button row */
+  --content-margin: 60px;
+  --top-fade-height: 150px;
+  --icon-button-size: 50px;
+  --flag-size: 50px;
+  --flag-ring-size: 60px;
+
+  /* ── Components ── */
+  --button-height: 64px;
+  --button-padding-x: 24px;
+  --button-edge-width: 3.84px;
+  --button-outline-edge-width: 4.63px;
+  --field-width: 578px;
+  --field-height: 64px;
+  --field-padding-x: 20px;
+  --field-underline: 2px;
+
+  /* ── Motion ── */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-quick: 150ms;
+  --duration-screen: 350ms;
+}
