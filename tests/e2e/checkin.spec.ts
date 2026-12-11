@@ -134,3 +134,15 @@ test('the canvas fills the iPad Air screen 1:1', async ({ page }) => {
   const box = await page.getByTestId('canvas').boundingBox()
   expect(box).toEqual({ x: 0, y: 0, width: 820, height: 1180 })
 })
+
+test.describe('home-screen app on iPad (status bar quirk)', () => {
+  // iPadOS reports a window ~32 pt shorter than the screen in standalone mode.
+  test.use({ viewport: { width: 820, height: 1148 }, screen: { width: 820, height: 1180 } })
+
+  test('the canvas still fills the whole screen 1:1', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }))
+    await page.goto('/')
+    const box = await page.getByTestId('canvas').boundingBox()
+    expect(box).toEqual({ x: 0, y: 0, width: 820, height: 1180 })
+  })
+})

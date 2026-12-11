@@ -9,9 +9,41 @@ interface CanvasState {
   measure: () => void
 }
 
+/**
+ * The real size of the app window.
+ *
+ * iPadOS quirk: a home-screen app that draws behind the status bar
+ * (black-translucent) reports a window about 32 pt shorter than the screen.
+ * In that mode we use the full screen size instead, so the 820 × 1180
+ * canvas fills the iPad Air exactly.
+ */
+export function appSize(): { width: number; height: number } {
+  if (typeof window === 'undefined') return { width: CANVAS.width, height: CANVAS.height }
+  let width = window.innerWidth
+  let height = window.innerHeight
+  const isStandalone =
+    (navigator as Navigator & { standalone?: boolean }).standalone === true ||
+    window.matchMedia?.('(display-mode: standalone)').matches === true
+  if (isStandalone) {
+    const short = Math.min(window.screen.width, window.screen.height)
+    const long = Math.max(window.screen.width, window.screen.height)
+    const isPortrait = height >= width
+    width = Math.max(width, isPortrait ? short : long)
+    height = Math.max(height, isPortrait ? long : short)
+  }
+  return { width, height }
+}
+
 function currentScale(): number {
-  if (typeof window === 'undefined') return 1
-  return Math.min(window.innerWidth / CANVAS.width, window.innerHeight / CANVAS.height)
+  const { width, height } = appSize()
+  return Math.min(width / CANVAS.width, height / CANVAS.height)
+}
+
+/** Expose the real window size to CSS (--app-width / --app-height). */
+function applyAppSize(): void {
+  const { width, height } = appSize()
+  document.documentElement.style.setProperty('--app-width', `${width}px`)
+  document.documentElement.style.setProperty('--app-height', `${height}px`)
 }
 
 /**
@@ -23,12 +55,13 @@ export const useCanvas = create<CanvasState>()((set) => ({
   scale: currentScale(),
   keyboardOverlap: 0,
   measure: () => {
+    applyAppSize()
     const scale = currentScale()
     const viewport = window.visualViewport
     let keyboardOverlap = 0
     if (viewport) {
       const keyboardTop = viewport.offsetTop + viewport.height
-      const canvasBottom = window.innerHeight / 2 + (CANVAS.height * scale) / 2
+      const canvasBottom = appSize().height / 2 + (CANVAS.height * scale) / 2
       keyboardOverlap = Math.max(0, canvasBottom - keyboardTop) / scale
       // Ignore tiny differences (toolbars, rounding).
       if (keyboardOverlap < 40) keyboardOverlap = 0
