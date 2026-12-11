@@ -29,6 +29,8 @@ function isStandalone(): boolean {
  * shorter than the screen, and doesn't draw position: fixed elements in that
  * bottom strip. The page layers are therefore not fixed (global.css), and here
  * we use the full screen size, so the 820 × 1180 canvas fills the iPad 1:1.
+ * The same goes for the keyboard: on iOS 26 it shrinks the reported window, and
+ * the canvas must not zoom out for it.
  *
  * In a browser window that is only a little too short (≤ 60 px), the canvas
  * keeps scale 1 and full width and just ends at the window's bottom edge,
@@ -43,8 +45,9 @@ export function canvasFit(): { width: number; height: number; scale: number; can
     const short = Math.min(screen.width, screen.height)
     const long = Math.max(screen.width, screen.height)
     width = Math.max(width, isPortrait ? short : long)
-    const screenHeight = isPortrait ? long : short
-    if (screenHeight > height && screenHeight - height <= MAX_SHORTFALL) height = screenHeight
+    // A home-screen app always covers the whole screen. Its reported window can be shorter
+    // (the status-bar strip, or the keyboard on iOS 26), but the canvas must not shrink for that.
+    height = Math.max(height, isPortrait ? long : short)
   }
 
   const widthScale = width / CANVAS.width
@@ -53,6 +56,25 @@ export function canvasFit(): { width: number; height: number; scale: number; can
     return { width, height, scale: widthScale, canvasHeight: height / widthScale }
   }
   return { width, height, scale: Math.min(widthScale, height / CANVAS.height), canvasHeight: CANVAS.height }
+}
+
+/** The last canvas fit measured without the keyboard up. */
+let settledFit: ReturnType<typeof canvasFit> | null = null
+
+function isTyping(): boolean {
+  const active = document.activeElement
+  return active instanceof HTMLElement && (active.matches('input, textarea') || active.isContentEditable)
+}
+
+/**
+ * While the guest is typing, a smaller window is the keyboard, not a new
+ * screen size: keep the canvas exactly as it was (the keyboard is handled
+ * through keyboardOverlap). A different width is a real change and is let through.
+ */
+function keepFitWhileTyping(fit: ReturnType<typeof canvasFit>): ReturnType<typeof canvasFit> {
+  if (settledFit && isTyping() && fit.width === settledFit.width && fit.height < settledFit.height) return settledFit
+  settledFit = fit
+  return fit
 }
 
 /**
@@ -65,7 +87,8 @@ export const useCanvas = create<CanvasState>()((set) => ({
   height: CANVAS.height,
   keyboardOverlap: 0,
   measure: () => {
-    const { width, height, scale, canvasHeight } = canvasFit()
+    const fit = keepFitWhileTyping(canvasFit())
+    const { width, height, scale, canvasHeight } = fit
     // Sizes the page (html, body, #root, canvas viewport) and the canvas itself.
     const root = document.documentElement.style
     root.setProperty('--app-width', `${width}px`)

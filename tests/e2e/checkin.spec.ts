@@ -357,3 +357,30 @@ test('long forms scroll: indicator, condensed top bar, button 80 px below the fo
     })
     .toBe(1180 - 50)
 })
+
+test('opening the keyboard never zooms the canvas out', async ({ page }) => {
+  await startCheckIn(page)
+  await findBooking(page, 'Toonen')
+  await page.getByTestId('booking-continue').click()
+  await page.getByTestId('billing-email').focus()
+  // iOS 26 shrinks the reported window when the keyboard opens.
+  await page.setViewportSize({ width: 820, height: 700 })
+  await page.waitForTimeout(200)
+  const box = await page.getByTestId('canvas').boundingBox()
+  expect(box?.width).toBe(820)
+  expect(box?.height).toBe(1180)
+})
+
+test.describe('home-screen app: keyboard', () => {
+  test.use({ viewport: { width: 820, height: 1148 }, screen: { width: 820, height: 1180 } })
+
+  test('the canvas stays 1:1 when the window shrinks for the keyboard', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }))
+    await startCheckIn(page)
+    await page.getByTestId('find-booking-last-name').focus()
+    await page.setViewportSize({ width: 820, height: 700 })
+    await page.waitForTimeout(200)
+    const box = await page.getByTestId('canvas').boundingBox()
+    expect(box).toEqual({ x: 0, y: 0, width: 820, height: 1180 })
+  })
+})
