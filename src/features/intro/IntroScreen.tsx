@@ -5,7 +5,7 @@ import bellPlunger from '../../assets/images/intro/bell-plunger.webp'
 import rubyLogo from '../../assets/images/intro/ruby-logo.svg'
 import { Flag, IconButton } from '../../design-system/components'
 import { useLanguage } from '../../i18n/languageStore'
-import { INTRO_PICKS, NATIVE_NAMES } from '../../i18n/languages'
+import { NATIVE_NAMES, quickPicks } from '../../i18n/languages'
 import { useT } from '../../i18n/useT'
 import { useJourney } from '../../journey/journeyStore'
 import styles from './IntroScreen.module.css'
@@ -59,7 +59,7 @@ export function IntroScreen() {
       </div>
 
       <div className={styles.languages}>
-        {INTRO_PICKS.map((option) => (
+        {quickPicks(language).map((option) => (
           <button
             key={option}
             type="button"

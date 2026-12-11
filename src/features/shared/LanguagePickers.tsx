@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { CircleIcon, IconButton, LanguageOption } from '../../design-system/components'
 import { useLanguage } from '../../i18n/languageStore'
-import { LANGUAGES, MENU_PICKS } from '../../i18n/languages'
+import { LANGUAGES, quickPicks } from '../../i18n/languages'
 import { useT } from '../../i18n/useT'
 import styles from './LanguagePickers.module.css'
 
@@ -43,7 +43,7 @@ export function LanguagePickers() {
         >
           <div className={styles.menuEdge} />
           <div className={styles.menuBody}>
-            {MENU_PICKS.map((option) => (
+            {quickPicks(language).map((option) => (
               <LanguageOption
                 key={option}
                 language={option}

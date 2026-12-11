@@ -148,9 +148,7 @@ export const en = {
   'roomKey.title': 'Let’s get\nyour room key',
   'roomKey.take': 'Take a key card',
   'roomKey.place': 'Place it here',
-  'roomKey.encoding': 'Preparing your key…',
   'roomKey.failed': 'Something went wrong with the key card. Please place it again.',
-  'roomKey.done': 'Your key is ready',
   'roomKey.room': 'Room {room}',
 
   'end.title': 'Enjoy your stay,\n{name}',

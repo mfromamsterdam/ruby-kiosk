@@ -129,17 +129,6 @@
   inset: -45.93% -89.71% -57.61% -90.27%;
 }
 
-/* Demo status while the card is encoded (not in Figma) */
-.status {
-  composes: body from '../../design-system/typography.module.css';
-  position: absolute;
-  top: 1010px;
-  left: 60px;
-  width: 700px;
-  text-align: center;
-  color: var(--color-text-muted);
-}
-
 /* "I need help": grey, 60 px from the bottom */
 .help {
   position: absolute;

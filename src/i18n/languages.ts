@@ -30,11 +30,18 @@ export const NATIVE_NAMES: Record<Language, string> = {
   zh: '中文',
 }
 
-/** The three flags on the Intro, in Figma order. */
-export const INTRO_PICKS: readonly Language[] = ['de', 'en', 'it']
+/** The three quick-pick languages on the Intro and in the top-bar menu, in the order of the full sheet. */
+export const INTRO_PICKS: readonly Language[] = ['en', 'de', 'it']
 
-/** The three languages in the top-bar menu, in Figma order (followed by "Other"). */
-export const MENU_PICKS: readonly Language[] = ['en', 'de', 'it']
+/**
+ * The quick picks for the current language: English, German, Italian; when
+ * another language is chosen, it takes the third place, so the chosen flag
+ * is always visible (Intro and top-bar menu).
+ */
+export function quickPicks(current: Language): readonly Language[] {
+  if (INTRO_PICKS.includes(current)) return INTRO_PICKS
+  return [INTRO_PICKS[0]!, INTRO_PICKS[1]!, current]
+}
 
 /**
  * The language the app's text is actually shown in.

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { formatDayMonth, formatHour } from '../../src/i18n/format'
-import { LANGUAGES, type Language } from '../../src/i18n/languages'
+import { LANGUAGES, quickPicks, type Language } from '../../src/i18n/languages'
 import { de } from '../../src/i18n/strings/de'
 import { it as italian } from '../../src/i18n/strings/it'
 import { ALL_KEYS, translate } from '../../src/i18n/translate'
@@ -38,4 +38,11 @@ test('dates and times in the style of the designs', () => {
   expect(formatDayMonth(monday, 'en')).toBe('Mo 20 Jul')
   expect(formatHour(monday, 'en')).toBe('3pm')
   expect(formatHour(new Date(2026, 6, 22, 11), 'en')).toBe('11am')
+})
+
+test('quick picks: English first; another chosen language takes the third place', () => {
+  expect(quickPicks('en')).toEqual(['en', 'de', 'it'])
+  expect(quickPicks('it')).toEqual(['en', 'de', 'it'])
+  expect(quickPicks('nl')).toEqual(['en', 'de', 'nl'])
+  expect(quickPicks('ja')).toEqual(['en', 'de', 'ja'])
 })

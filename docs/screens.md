@@ -18,7 +18,7 @@ Status: **placeholder** → **built** (matches Figma) → **reviewed** (Mark che
 | Green option | `features/green-option/GreenOptionScreen.tsx` | `9772:6708` | built |
 | Payment overview | `features/payment-overview/PaymentOverviewScreen.tsx` | `9772:6468` | built (receipt fixed to the bottom, rises + fades in) |
 | Payment | `features/payment/PaymentScreen.tsx` | `9780:7135`, `9780:7168`; help `9775:6971` | built (demo: tap the terminal to pay; wave turns slowly) |
-| Room key | `features/room-key/RoomKeyScreen.tsx` | `9772:6742` | built (demo: tap the tray to encode; status line not in Figma) |
+| Room key | `features/room-key/RoomKeyScreen.tsx` | `9772:6742` | built (demo: tap the tray; after encoding it moves on. No loading/failure states yet: happy flow first) |
 | End | `features/placeholders/PlaceholderScreens.tsx` | — | placeholder (auto-return works) |
 | Idle warning | `features/shared/IdleWarning.tsx` | — | placeholder (behaviour works) |
 

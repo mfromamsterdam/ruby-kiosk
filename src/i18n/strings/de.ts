@@ -141,9 +141,7 @@ export const de: Partial<Record<StringKey, Entry>> = {
   'roomKey.title': 'Holen wir\nIhren Zimmerschlüssel',
   'roomKey.take': 'Nehmen Sie eine Schlüsselkarte',
   'roomKey.place': 'Legen Sie sie hier ab',
-  'roomKey.encoding': 'Ihr Schlüssel wird vorbereitet…',
   'roomKey.failed': 'Mit der Schlüsselkarte ist etwas schiefgelaufen. Bitte legen Sie sie erneut ab.',
-  'roomKey.done': 'Ihr Schlüssel ist bereit',
   'roomKey.room': 'Zimmer {room}',
 
   'end.title': 'Schönen Aufenthalt,\n{name}',

@@ -424,3 +424,30 @@ test('payment overview, help sheet, success and room key', async ({ page }) => {
   await page.getByTestId('room-key-encode').click()
   await expect(page.getByTestId('screen-end')).toBeVisible()
 })
+
+test('Intro flags: British first; a language from the sheet replaces the third flag, also in the menu', async ({ page }) => {
+  await page.goto('/')
+  const flags = page.getByTestId(/^intro-language-(?!more)/)
+  await expect(flags).toHaveCount(3)
+  await expect(flags.first()).toHaveAttribute('data-testid', 'intro-language-en')
+
+  await page.getByTestId('intro-language-more').click()
+  await page.getByTestId('language-sheet').getByRole('button', { name: 'Nederlands' }).click()
+  await expect(page.getByTestId('intro-language-nl')).toBeVisible()
+  await expect(page.getByTestId('intro-language-it')).toHaveCount(0)
+  await expect(flags.nth(2)).toHaveAttribute('data-testid', 'intro-language-nl')
+
+  await page.getByTestId('intro-start').click()
+  await page.getByTestId('top-bar-language').click()
+  await expect(page.getByTestId('language-menu')).toContainText('Nederlands')
+  await expect(page.getByTestId('language-menu')).not.toContainText('Italiano')
+})
+
+test('a field with an error wiggles its box once, not the label or message', async ({ page }) => {
+  await startCheckIn(page)
+  await page.getByTestId('find-booking-submit').click()
+  const box = page.getByTestId('find-booking-last-name').locator('xpath=..')
+  await expect(box).toHaveCSS('animation-duration', '0.32s')
+  const label = page.getByText('Last name', { exact: true })
+  await expect(label).toHaveCSS('animation-name', 'none')
+})

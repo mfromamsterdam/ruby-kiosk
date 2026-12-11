@@ -141,9 +141,7 @@ export const it: Partial<Record<StringKey, Entry>> = {
   'roomKey.title': 'Prendiamo la\ntua chiave',
   'roomKey.take': 'Prendi una chiave',
   'roomKey.place': 'Appoggiala qui',
-  'roomKey.encoding': 'Stiamo preparando la tua chiave…',
   'roomKey.failed': 'Si è verificato un problema con la chiave. Appoggiala di nuovo.',
-  'roomKey.done': 'La tua chiave è pronta',
   'roomKey.room': 'Camera {room}',
 
   'end.title': 'Buon soggiorno,\n{name}',

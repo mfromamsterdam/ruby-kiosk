@@ -71,3 +71,8 @@ Japanese, Korean, Chinese fall back to system fonts.
 | `ScreenScaffold` (features/shared) | Screen template with per-step top bar and bottom buttons. Scrolling screens pass `topBar={{ blurred, condensed, subtitle }}`: progressive blur (5 layers, `--top-blur-max`), and when condensed the progress line moves up 24 px and the subtitle fades in (y 102 → 72), 400 ms |
 
 All components are in the **Component gallery** (demo panel → Component gallery), in the current language.
+
+### Error wiggle
+
+When a field gets an error, its box (TextField, ComboBox, DateField) or the SegmentedControl wiggles once, 320 ms
+(`--duration-wiggle`). The label and the error message stay still. Off with reduced motion.

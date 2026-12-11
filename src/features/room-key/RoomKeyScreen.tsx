@@ -7,7 +7,6 @@ import { TextLink } from '../../design-system/components'
 import { useT } from '../../i18n/useT'
 import { useJourney } from '../../journey/journeyStore'
 import { services } from '../../services'
-import { simulateDelay } from '../../services/mocks/demoStore'
 import { useSession } from '../../session/sessionStore'
 import { HelpSheet } from '../shared/HelpSheet'
 import { ScreenScaffold } from '../shared/ScreenScaffold'
@@ -18,7 +17,8 @@ import styles from './RoomKeyScreen.module.css'
  * Figma: "04 Choose Guest" (9772:6742).
  *
  * Demo: the encoder is simulated, so tapping the illustration stands in for placing
- * the card (outcome set in the demo panel). While it encodes, a short status line shows.
+ * the card. No loading or failure states yet (happy flow first): once the card is
+ * done, the check-in moves on.
  */
 export function RoomKeyScreen() {
   const t = useT()
@@ -41,21 +41,12 @@ export function RoomKeyScreen() {
     setSuspended(false)
     if (result.kind === 'success') {
       setKeyCard({ kind: 'done', cards: result.cards })
-      await simulateDelay(800) // let the guest see it worked
       advance()
     } else {
+      // Failure states follow later; for now the guest can simply place the card again.
       setKeyCard({ kind: 'failed' })
     }
   }
-
-  const status =
-    keyCard.kind === 'encoding'
-      ? t('roomKey.encoding')
-      : keyCard.kind === 'done'
-        ? t('roomKey.done')
-        : keyCard.kind === 'failed'
-          ? t('roomKey.failed')
-          : null
 
   return (
     <ScreenScaffold testId="screen-room-key">
@@ -89,12 +80,6 @@ export function RoomKeyScreen() {
           <img src={arrowPlace} alt="" draggable={false} />
         </span>
       </span>
-
-      {status && (
-        <p className={styles.status} role="status" data-testid="room-key-status">
-          {status}
-        </p>
-      )}
 
       <div className={styles.help}>
         <TextLink tone="muted" onPress={() => setHelpOpen(true)} testId="room-key-help">

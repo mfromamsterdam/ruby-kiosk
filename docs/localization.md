@@ -5,6 +5,9 @@
 15 in the picker (Figma order): English, Deutsch, Italiano, Español, Français, Português, Nederlands, Dansk, Polski,
 Türkçe, Svenska, 日本語, Čeština, 한국어, 中文.
 
+Quick picks (Intro flags and the top-bar menu): English, Deutsch, Italiano, in that order, like the full sheet.
+When another language is chosen, it replaces the third one, so the chosen language is always visible (`quickPicks`).
+
 | Status | Languages |
 |---|---|
 | Translated (drafts, need native review) | English, German, Italian |

@@ -139,4 +139,5 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-quick: 150ms;
   --duration-screen: 350ms;
+  --duration-wiggle: 320ms; /* field shakes once when it gets an error */
 }
