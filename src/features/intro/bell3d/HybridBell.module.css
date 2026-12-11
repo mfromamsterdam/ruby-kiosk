@@ -1,0 +1,23 @@
+/* The hybrid bell uses the Intro's own positions for the image and the plunger. */
+.bell {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: 411px 1000px; /* the shiver pivots on the bell's foot */
+}
+
+.bell img,
+.tiles {
+  pointer-events: none;
+}
+
+/* Where a finger spins or taps the bell: the bell's area (Figma: x 20–802, y 325–1087). */
+.touch {
+  position: absolute;
+  left: 20px;
+  top: 325px;
+  width: 782px;
+  height: 762px;
+  pointer-events: auto;
+  touch-action: none;
+}

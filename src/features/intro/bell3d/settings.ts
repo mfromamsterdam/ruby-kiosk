@@ -4,6 +4,8 @@
  * can be shared to say "this one".
  */
 export interface BellSettings {
+  /** Which bell: 1 = the drawing with turning tiles (hybrid), 0 = the full 3D model. */
+  hybrid: number
   /** Turning speed when nobody touches it, in turns per minute. */
   idleSpin: number
   /** How strongly a flick keeps it spinning (1 = follows the finger exactly). */
@@ -27,6 +29,7 @@ export interface BellSettings {
 }
 
 export const DEFAULT_SETTINGS: BellSettings = {
+  hybrid: 1,
   idleSpin: 3,
   flick: 1.4,
   settle: 2.2,
@@ -49,15 +52,16 @@ export interface SettingRange {
 
 /** Slider ranges for the Bell lab (developer text, English only). */
 export const SETTING_RANGES: readonly SettingRange[] = [
+  { key: 'hybrid', label: 'Bell (1 = drawing, 0 = full 3D)', min: 0, max: 1, step: 1 },
   { key: 'idleSpin', label: 'Idle spin (turns / min)', min: 0, max: 12, step: 0.5 },
   { key: 'flick', label: 'Flick strength', min: 0, max: 3, step: 0.1 },
   { key: 'settle', label: 'Settle time (s)', min: 0.3, max: 6, step: 0.1 },
-  { key: 'tilt', label: 'Camera tilt (°)', min: 10, max: 50, step: 1 },
-  { key: 'lightAngle', label: 'Light angle (°)', min: -90, max: 90, step: 5 },
-  { key: 'glints', label: 'Tile flashes', min: 0, max: 2, step: 0.05 },
-  { key: 'grain', label: 'Print dots (0 = smooth)', min: 0, max: 1, step: 0.05 },
-  { key: 'outline', label: 'Outline (px)', min: 0, max: 8, step: 0.5 },
-  { key: 'pressDepth', label: 'Press depth (px)', min: 10, max: 60, step: 1 },
+  { key: 'tilt', label: '3D only: camera tilt (°)', min: 10, max: 50, step: 1 },
+  { key: 'lightAngle', label: '3D only: light angle (°)', min: -90, max: 90, step: 5 },
+  { key: 'glints', label: '3D only: tile flashes', min: 0, max: 2, step: 0.05 },
+  { key: 'grain', label: '3D only: print dots (0 = smooth)', min: 0, max: 1, step: 0.05 },
+  { key: 'outline', label: '3D only: outline (px)', min: 0, max: 8, step: 0.5 },
+  { key: 'pressDepth', label: '3D only: press depth (px)', min: 10, max: 60, step: 1 },
   { key: 'attractLoop', label: 'Attract loop (0 / 1)', min: 0, max: 1, step: 1 },
 ]
 

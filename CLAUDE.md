@@ -55,7 +55,8 @@ src/
   i18n/                    languages (15), strings/en|de|it, translate, languageStore, useT, format (dates/times),
                            countries (ISO codes, names via Intl.DisplayNames, type-to-filter)
   debug/                   DemoPanel (long-press bottom-left 2 s, or Shift+D), ComponentGallery
-  features/intro/bell3d/   3D disco bell: BellScene (three.js, touch), shaders (illustrated look), settings
+  features/intro/bell3d/   Bell lab bells: HybridBell + TileSpinner (drawing, only tiles turn; default),
+                           Bell3D + BellScene + shaders (full 3D), spin (shared touch), settings
   lab/                     Bell lab page (bell-lab.html = 2nd Vite entry): Intro + 3D bell + tuning sliders
 tests/unit                 logic tests (Playwright runner, no browser)
 tests/e2e                  walkthroughs in WebKit at 820 × 1180
@@ -97,5 +98,6 @@ In the cloud workspace: `PW_CHANNEL=chrome npm test` (WebKit can't be downloaded
 See `docs/screens.md` and `docs/roadmap.md`.
 Done: foundation + Intro, language sheet & menu, Find booking (all field states), Booking overview + 2 info dialogs,
 Data collection (Billing with name change + Myself/Company, About you with nationality + date of birth, signature
-sheet). Experiment: 3D bell in the Bell lab (…/ruby-kiosk/bell-lab.html), not in the check-in yet.
+sheet). Experiment: bell in the Bell lab (…/ruby-kiosk/bell-lab.html): hybrid (drawing + turning tiles, default) and full
+3D (`#hybrid=0`); not in the check-in yet. Dome assets: `tools/bell-hybrid/make_dome_assets.py` (Python, dev only).
 Next: whatever Mark sends (likely Green option).

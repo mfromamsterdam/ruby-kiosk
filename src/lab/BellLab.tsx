@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import rubyLogo from '../assets/images/intro/ruby-logo.svg'
 import { Flag, IconButton } from '../design-system/components'
 import { Bell3D } from '../features/intro/bell3d/Bell3D'
+import { HybridBell } from '../features/intro/bell3d/HybridBell'
 import {
   DEFAULT_SETTINGS,
   SETTING_RANGES,
@@ -43,7 +44,7 @@ export function BellLab() {
   function ring() {
     setRinging(true)
     setNotice(true)
-    timers.current.push(window.setTimeout(() => setRinging(false), 50))
+    timers.current.push(window.setTimeout(() => setRinging(false), 1000))
     timers.current.push(window.setTimeout(() => setNotice(false), 1600))
   }
 
@@ -56,7 +57,11 @@ export function BellLab() {
       </div>
       <h1 className={`${intro.title} ${styles.title}`}>{t('intro.title')}</h1>
 
-      <Bell3D settings={settings} onTap={ring} label={t('intro.press')} ringing={ringing} />
+      {settings.hybrid >= 1 ? (
+        <HybridBell settings={settings} onTap={ring} label={t('intro.press')} ringing={ringing} />
+      ) : (
+        <Bell3D settings={settings} onTap={ring} label={t('intro.press')} ringing={ringing} />
+      )}
 
       <div className={intro.languages}>
         {INTRO_PICKS.map((option) => (

@@ -22,7 +22,8 @@ Status: **placeholder** → **built** (matches Figma) → **reviewed** (Mark che
 | End | same | — | placeholder (auto-return works) |
 | Idle warning | `features/shared/IdleWarning.tsx` | — | placeholder (behaviour works) |
 
-| 3D bell (Bell lab only) | `features/intro/bell3d/` + `lab/BellLab.tsx` (bell-lab.html) | style: the Intro bell images | experiment |
+| Bell lab: hybrid bell (default) | `features/intro/bell3d/HybridBell.tsx` + `TileSpinner.ts` | the Intro bell images | experiment: drawing as is, only the tiles turn |
+| Bell lab: full 3D bell | `features/intro/bell3d/Bell3D.tsx` + `BellScene.ts` (`#hybrid=0`) | style: the Intro bell images | experiment |
 
 Shared layout for Billing and About you: `features/data-collection/FormScreen.tsx` (headline, stepper, form, button
 80 px below the form or 50 px from the bottom). Scrolling follows Figma "Scroll up and down" (`9767:2192`): only when

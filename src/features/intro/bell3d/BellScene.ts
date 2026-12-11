@@ -16,6 +16,7 @@ import {
   type BufferGeometry,
 } from 'three'
 import type { BellSettings } from './settings'
+import { SpinControl } from './spin'
 import { baseFragment, goldFragment, mirrorFragment, outlineFragment, outlineVertex, vertexShader } from './shaders'
 
 /**
@@ -78,11 +79,7 @@ export class BellScene {
   private lastTime = 0
   private clock = 0
 
-  // Turning
-  private angle = 0.6
-  private velocity = 0 // turns per second
-  private dragging: { id: number; lastX: number; lastT: number; startX: number; startY: number; startT: number; moved: boolean } | null = null
-  private samples: Array<{ dx: number; dt: number }> = []
+  private spin: SpinControl
 
   // Ringing
   private pressStart = -1
@@ -93,18 +90,16 @@ export class BellScene {
   /** Called every frame with where the middle of the button top is (drawing-area px) and how flat it looks, for the label. */
   onLabel: (x: number, y: number, squash: number) => void = () => undefined
 
-  constructor(private canvas: HTMLCanvasElement, settings: BellSettings, private pixelScale: () => number) {
+  constructor(canvas: HTMLCanvasElement, settings: BellSettings, private pixelScale: () => number) {
     this.settings = settings
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
     this.renderer.setClearColor(0x000000, 0)
-    this.velocity = settings.idleSpin / 60
+    this.spin = new SpinControl(() => this.settings, this.pixelScale, DOME.radius, 0.6)
+    this.spin.onTap = () => this.onTap()
+    this.spin.attach(canvas)
     this.build()
     this.applySettings(settings)
     this.resize()
-    canvas.addEventListener('pointerdown', this.onPointerDown)
-    canvas.addEventListener('pointermove', this.onPointerMove)
-    canvas.addEventListener('pointerup', this.onPointerUp)
-    canvas.addEventListener('pointercancel', this.onPointerUp)
     document.addEventListener('visibilitychange', this.onVisibility)
     this.start()
   }
@@ -160,10 +155,7 @@ export class BellScene {
 
   dispose() {
     cancelAnimationFrame(this.frame)
-    this.canvas.removeEventListener('pointerdown', this.onPointerDown)
-    this.canvas.removeEventListener('pointermove', this.onPointerMove)
-    this.canvas.removeEventListener('pointerup', this.onPointerUp)
-    this.canvas.removeEventListener('pointercancel', this.onPointerUp)
+    this.spin.detach()
     document.removeEventListener('visibilitychange', this.onVisibility)
     this.scene.traverse((object) => {
       if (object instanceof Mesh) object.geometry.dispose()
@@ -250,14 +242,8 @@ export class BellScene {
   }
 
   private update(dt: number) {
-    const idle = this.settings.idleSpin / 60
-    if (!this.dragging) {
-      // A flick slowly settles back to the idle turn.
-      const ease = 1 - Math.exp(-dt / Math.max(0.1, this.settings.settle / 3))
-      this.velocity += (idle - this.velocity) * ease
-      this.angle += this.velocity * dt * turn
-    }
-    this.bell.rotation.y = this.angle
+    this.spin.update(dt)
+    this.bell.rotation.y = this.spin.angle
 
     // Button: a tap press wins over the attract loop.
     let offset = 0
@@ -265,7 +251,7 @@ export class BellScene {
       const t = this.clock - this.pressStart
       offset = pressCurve(t / 0.6)
       if (t > 0.6) this.pressStart = -1
-    } else if (this.settings.attractLoop >= 1 && !this.dragging) {
+    } else if (this.settings.attractLoop >= 1 && !this.spin.isDragging) {
       offset = loopCurve((this.clock % LOOP_SECONDS) / LOOP_SECONDS)
     }
     const depth = offset * this.settings.pressDepth
@@ -300,55 +286,6 @@ export class BellScene {
     const toView = new Matrix3().setFromMatrix4(new Matrix4().multiplyMatrices(this.camera.matrixWorldInverse, this.bell.matrixWorld))
     for (const material of this.materials) material.uniforms.uObjToView!.value = toView
     this.renderer.render(this.scene, this.camera)
-  }
-
-  // ── Touch: spin, hold, flick, tap ─────────────────────────────────
-
-  private onPointerDown = (event: PointerEvent) => {
-    if (this.dragging) return
-    this.canvas.setPointerCapture(event.pointerId)
-    const t = performance.now()
-    this.dragging = { id: event.pointerId, lastX: event.clientX, lastT: t, startX: event.clientX, startY: event.clientY, startT: t, moved: false }
-    this.samples = []
-    this.velocity = 0 // a finger on the bell holds it still
-  }
-
-  private onPointerMove = (event: PointerEvent) => {
-    const drag = this.dragging
-    if (!drag || drag.id !== event.pointerId) return
-    const scale = this.pixelScale()
-    const dx = (event.clientX - drag.lastX) / scale // canvas pixels
-    const t = performance.now()
-    if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) / scale > 8) drag.moved = true
-    // Dragging across the front of the bell turns it like a globe: one radius ≈ one radian.
-    this.angle += (dx / DOME.radius) * Math.max(0.3, this.settings.flick * 0.7)
-    this.samples.push({ dx, dt: Math.max(1, t - drag.lastT) })
-    if (this.samples.length > 5) this.samples.shift()
-    drag.lastX = event.clientX
-    drag.lastT = t
-  }
-
-  private onPointerUp = (event: PointerEvent) => {
-    const drag = this.dragging
-    if (!drag || drag.id !== event.pointerId) return
-    this.dragging = null
-    const held = performance.now() - drag.startT
-    if (!drag.moved && held < 400) {
-      this.velocity = this.settings.idleSpin / 60
-      this.onTap()
-      return
-    }
-    // Let go while still moving: keep spinning with that speed, times the flick strength.
-    const recent = this.samples.filter((_, i, all) => i >= all.length - 3)
-    const still = performance.now() - drag.lastT > 80
-    if (recent.length === 0 || still) {
-      this.velocity = 0
-      return
-    }
-    const dx = recent.reduce((sum, s) => sum + s.dx, 0)
-    const dt = recent.reduce((sum, s) => sum + s.dt, 0) / 1000
-    const radiansPerSecond = (dx / DOME.radius / dt) * this.settings.flick
-    this.velocity = clamp(radiansPerSecond / turn, -3, 3)
   }
 
   private onVisibility = () => {

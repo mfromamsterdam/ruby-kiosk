@@ -12,6 +12,7 @@ It then opens full-screen like an app. Every change pushed to GitHub appears the
 **Bell lab** (playground for the 3D bell, separate from the check-in):
 **https://mfromamsterdam.github.io/ruby-kiosk/bell-lab.html**. Add it to the Home Screen too; it becomes its own app.
 "Tune" opens sliders; the values are saved in the link, so send the link to keep a version.
+Two bells: the drawing with turning tiles (default) and a full 3D model (slider "Bell", or add `#hybrid=0`).
 
 The steps below are only needed to run it from your Mac with instant hot reload.
 

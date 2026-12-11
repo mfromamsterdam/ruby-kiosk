@@ -26,5 +26,10 @@ Newest at the bottom.
   turned profiles traced from the illustration; the look (mirror tiles, gold, engraving dots, outline) is drawn by
   our own shaders, whose palettes are sampled from the illustration (artwork colours, like image files, so they live
   in `bell3d/shaders.ts`, not in tokens). three.js loads only on the lab page.
+- **Hybrid bell** (Mark, 2026-12-11): the full 3D bell's drawn look wasn't close enough to the AI illustration,
+  so the lab's default is now the illustration itself with only the mirror tiles turning. A bell is round, so the
+  brass, ring and base look the same from every side and stay the original artwork. The tiles come from the drawing:
+  `tools/bell-hybrid/make_dome_assets.py` cuts them out row by row into a 360° band (plus a mask and a light map);
+  the light stays put while the tiles pass through it. Next option if needed: an AI-generated spin video.
 - **No browser autofill on the kiosk**: every field has autocomplete off, so one guest's details are never suggested to the next.
 - **Hosted on GitHub Pages** (`mfromamsterdam/ruby-kiosk`): every push to `main` builds, runs the logic tests and publishes. The iPad home-screen app loads from there; `npm run dev` stays for fast local iteration.

@@ -4,10 +4,29 @@ import { expect, test } from '@playwright/test'
  * Bell lab (bell-lab.html): the Intro with the 3D bell, separate from the check-in flow.
  */
 
-test('the 3D bell draws and rings on a tap, not on a spin', async ({ page }) => {
+test('hybrid bell (default): the drawing with turning tiles; rings on a tap, not on a spin', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/bell-lab.html')
+  await expect(page.locator('[data-testid="bell-hybrid-canvas"][data-ready="true"]')).toBeAttached()
+  const box = await page.getByTestId('bell-hybrid-touch').boundingBox()
+  if (!box) throw new Error('no bell')
+
+  await page.mouse.move(box.x + 250, box.y + 400)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 550, box.y + 400, { steps: 10 })
+  await page.mouse.up()
+  await expect(page.getByTestId('bell-lab-rang')).toHaveCount(0)
+
+  await page.mouse.click(box.x + 390, box.y + 300)
+  await expect(page.getByTestId('bell-lab-rang')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('full 3D bell draws and rings on a tap, not on a spin', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('/bell-lab.html#hybrid=0')
   const canvas = page.getByTestId('bell-3d-canvas')
   await expect(canvas).toBeVisible()
   const box = await canvas.boundingBox()
