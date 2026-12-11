@@ -50,7 +50,14 @@ export const emptySession: SessionSnapshot = {
  */
 export const useSession = create<SessionSnapshot & SessionActions>()((set) => ({
   ...emptySession,
-  setReservation: (reservation) => set({ reservation }),
+  // A (new) booking starts with fresh guest details, named after the booker.
+  setReservation: (reservation) =>
+    set({
+      reservation,
+      guest: reservation
+        ? { ...emptyGuest, firstName: reservation.bookerFirstName, lastName: reservation.bookerLastName }
+        : emptyGuest,
+    }),
   updateGuest: (changes) => set((state) => ({ guest: { ...state.guest, ...changes } })),
   setGreenOption: (skipCleaning) => set({ greenOptionChosen: skipCleaning }),
   setPayment: (payment) => set({ payment }),

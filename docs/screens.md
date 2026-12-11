@@ -11,7 +11,10 @@ Status: **placeholder** → **built** (matches Figma) → **reviewed** (Mark che
 | Booking details | `features/booking-details/BookingDetailsScreen.tsx` | `9765:840` | built |
 | Open balance dialog | same | `9765:991` | built |
 | Breakfast dialog | same | `9765:906` | built |
-| Data collection | `features/placeholders/PlaceholderScreens.tsx` | `9767:4606`…, `9765:1333`…, `9765:1974` | placeholder |
+| Billing | `features/data-collection/BillingScreen.tsx` | `9767:4606`, `4750` (split name), `4866` (Myself), `4933` (A company) | built |
+| Change name dialog | same (`ConfirmDialog`) | `9767:4668` | built |
+| About you | `features/data-collection/AboutYouScreen.tsx` | `9767:4815` | built |
+| Signature sheet | `features/data-collection/SignatureSheet.tsx` | `9767:5765` (empty), `9767:5854` (signed) | built (thickness menu: own design) |
 | Green option | same | — | placeholder |
 | Payment overview | same | — | placeholder |
 | Payment | same | — | placeholder (simulation works) |
@@ -19,6 +22,10 @@ Status: **placeholder** → **built** (matches Figma) → **reviewed** (Mark che
 | End | same | — | placeholder (auto-return works) |
 | Idle warning | `features/shared/IdleWarning.tsx` | — | placeholder (behaviour works) |
 
+Shared layout for Billing and About you: `features/data-collection/FormScreen.tsx` (headline, stepper, scrolling form,
+button 100 px below the form or at the bottom).
+
 Not yet assigned on Page 34: `9767:5947` (Intro variant), `9765:1238`, `9765:1220` / `9767:2119` (Nav bar with progress
-line), `9767:2192` (Scroll up and down), `9767:5102` / `9767:5174` (About you).
-Note: the Nav bar frames show a progress line; the newer Find booking frames don't, so it's left out for now.
+line), `9767:2192` (Scroll up and down), `9767:5102` / `9767:5174` (older About you).
+Ignored (older versions): `9765:2403`, `9765:1974` (Kenan Karaman frames).
+Progress line in the top bar: shown on Billing and About you (as in their frames), not yet elsewhere.

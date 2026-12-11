@@ -1,0 +1,80 @@
+/*
+ * Figma: "01 — Main Guest · Billing" and "02 — Main Guest · Personal Details".
+ * Headline at 160, stepper at 282, form at 410 (x 121, 578 wide), button
+ * 100 px under the form but never higher than 50 px from the screen bottom.
+ */
+.scroller {
+  position: absolute;
+  inset: 0;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: var(--canvas-height);
+}
+
+.headline {
+  composes: headline from '../../design-system/typography.module.css';
+  width: 700px;
+  margin-top: 160px;
+  text-align: center;
+  color: var(--color-text-primary);
+}
+
+.stepper {
+  margin-top: 50px; /* stepper top at 282 */
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  width: var(--field-width);
+  margin-top: 60px; /* "Main Guest" at 410 */
+}
+
+/* Fills the leftover space so a short form keeps its button at the bottom. */
+.action {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: 100px;
+}
+
+.sectionTitle {
+  composes: sectionTitle from '../../design-system/typography.module.css';
+  margin-bottom: var(--section-gap);
+  color: var(--color-text-primary);
+}
+
+/* Fields under one title, 16 px apart */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--field-gap);
+}
+
+/* Two fields side by side, 20 px apart */
+.row {
+  display: flex;
+  gap: var(--space-20);
+}
+
+.wide {
+  width: 358px;
+}
+
+.narrow {
+  width: 200px;
+}
+
+/* Space between sections: 60 px, or 40 px straight after the choice buttons */
+.section {
+  margin-top: 60px;
+}
+
+.afterChoice {
+  margin-top: 40px;
+}

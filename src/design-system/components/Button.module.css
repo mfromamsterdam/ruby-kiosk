@@ -46,21 +46,35 @@
   mask-image: url('../../assets/images/shapes/button-edge-right.svg');
 }
 
-/* Secondary: hairlines top and bottom, rough outlined sides, white text. */
-.secondary .label {
+/* Secondary: hairlines top and bottom, rough outlined sides. White text on dark, black text on light dialogs. */
+.secondary,
+.secondaryLight {
+  --outline: var(--color-divider);
+}
+.secondaryLight {
+  --outline: var(--neutral-200);
+}
+.secondary .label,
+.secondaryLight .label {
   color: var(--color-text-primary);
-  border-top: 1px solid var(--color-divider);
-  border-bottom: 1px solid var(--color-divider);
+  border-top: 1px solid var(--outline);
+  border-bottom: 1px solid var(--outline);
 }
-.secondary .edge {
+.secondaryLight .label {
+  color: var(--color-text-on-paper);
+}
+.secondary .edge,
+.secondaryLight .edge {
   width: var(--button-outline-edge-width);
-  background: var(--color-divider);
+  background: var(--outline);
 }
-.secondary .edgeLeft {
+.secondary .edgeLeft,
+.secondaryLight .edgeLeft {
   -webkit-mask-image: url('../../assets/images/shapes/outline-edge-left.svg');
   mask-image: url('../../assets/images/shapes/outline-edge-left.svg');
 }
-.secondary .edgeRight {
+.secondary .edgeRight,
+.secondaryLight .edgeRight {
   -webkit-mask-image: url('../../assets/images/shapes/outline-edge-right.svg');
   mask-image: url('../../assets/images/shapes/outline-edge-right.svg');
 }

@@ -96,6 +96,7 @@ function DemoPanel({ onClose, onOpenGallery }: { onClose: () => void; onOpenGall
           <div className={styles.chips} style={{ marginTop: 10 }}>
             <button type="button" className={styles.chip} onClick={() => { restart(); onClose() }}>Restart (next guest)</button>
             <button type="button" className={styles.chip} onClick={onOpenGallery}>Component gallery</button>
+            <button type="button" className={styles.chip} onClick={() => { fillTestDetails(); onClose() }}>Fill in test details</button>
           </div>
         </div>
 
@@ -155,4 +156,19 @@ function DemoPanel({ onClose, onOpenGallery }: { onClose: () => void; onOpenGall
       </div>
     </div>
   )
+}
+
+/** Demo shortcut: fill Billing and About you with test data (the signature is still yours to draw). */
+function fillTestDetails() {
+  useSession.getState().updateGuest({
+    email: 'test@ruby-hotels.com',
+    invoiceFor: 'myself',
+    country: 'NL',
+    postalCode: '1012 JS',
+    city: 'Amsterdam',
+    street: 'Damrak',
+    houseNumber: '1',
+    nationality: 'NL',
+    dateOfBirth: { day: '01', month: '06', year: '1990' },
+  })
 }

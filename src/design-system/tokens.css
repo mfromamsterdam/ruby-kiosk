@@ -22,6 +22,14 @@
   --yellow-500: #f3f077; /* Figma: Yellow */
   --paper-0: #f7f7f6; /* info dialog sheets */
   --red-500: #ff3365; /* form errors */
+  --red-brand: #cc0032; /* Figma: Red/Red — selected options, stepper */
+
+  /* ── Primitives: signature inks (Figma: signature colour dots) ── */
+  --ink-white: #ffffff;
+  --ink-blue: #a6d4ef;
+  --ink-mint: #91f1e0;
+  --ink-yellow: #f3f077;
+  --ink-lavender: #e5cffd;
 
   /* ── Semantic: screens ── */
   --color-background: var(--neutral-900);
@@ -49,7 +57,14 @@
   --color-field-fill-strong: rgb(255 255 255 / 0.2); /* hover (web) and disabled */
   --color-field-hint: rgb(255 255 255 / 0.5);
   --color-field-text-disabled: rgb(255 255 255 / 0.65);
-  --color-field-helper: var(--neutral-500);
+  --color-field-helper: var(--neutral-400); /* Figma screens: 18 px neutral-400 */
+  --color-selected: var(--red-brand);
+  --color-option-border: var(--neutral-500);
+  --color-option-muted: var(--neutral-500); /* unselected rows / upcoming steps */
+  --color-list: var(--neutral-1000); /* dropdown list */
+  --color-list-pressed: var(--neutral-700);
+  --color-signature-pad: var(--neutral-800);
+  --color-pad-control: rgb(255 255 255 / 0.1);
 
   /* ── Fonts ── */
   --font-display: 'Core Circus', 'Arial Black', sans-serif;
@@ -60,6 +75,7 @@
   --space-4: 4px;
   --space-8: 8px;
   --space-12: 12px;
+  --space-16: 16px;
   --space-20: 20px;
   --space-24: 24px;
   --space-32: 32px;
@@ -87,6 +103,17 @@
   --field-height: 64px;
   --field-padding-x: 20px;
   --field-underline: 2px;
+  --field-gap: 16px; /* between rows of fields */
+  --section-gap: 20px; /* section title → first field */
+  --list-row-height: 50px;
+  --list-padding: 4px;
+  --option-height: 64px;
+  --stepper-dot: 36px;
+  --stepper-inner-dot: 22px;
+  --stepper-spacing: 230px;
+  --stepper-label-gap: 10px;
+  --pad-control-size: 50px;
+  --dialog-edge: 10px;
 
   /* ── Motion ── */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

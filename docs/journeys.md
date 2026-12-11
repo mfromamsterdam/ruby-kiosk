@@ -5,7 +5,7 @@ Source of truth in code: `src/journey/rules.ts` (tested in `tests/unit/journey.s
 ## Main flow (architecture flowchart)
 
 ```
-Intro → Find booking → Booking details → Data collection → Green option
+Intro → Find booking → Booking details → Billing → About you (+ signature) → Green option
       → Total payment overview ─┬─ money due ──→ Payment ─→ Room key → End screen
                                 └─ nothing due ─────────────→ Room key
 ```
@@ -16,8 +16,9 @@ Intro → Find booking → Booking details → Data collection → Green option
 |---|---|---|
 | Intro | Find booking | Tap anywhere (bell rings once first) |
 | Find booking | Booking details | Exactly one booking found, or one picked from several |
-| Booking details | Data collection | "Continue check-in" |
-| Data collection | Green option | Always (validation rules in Phase 3) |
+| Booking details | Billing | "Continue check-in" |
+| Billing | About you | Name, valid email, "The invoice is for" chosen, billing address (country, postal code, city, street, number); company name when "A company". VAT is optional |
+| About you | Green option | Nationality, a real date of birth (not in the future) and a signature ("Confirm & submit") |
 | Green option | Payment overview | Answered yes or no |
 | Payment overview | Payment | Amount due > €0 |
 | Payment overview | Room key | Amount due = €0 |
@@ -36,12 +37,25 @@ Intro → Find booking → Booking details → Data collection → Green option
 | One match | → Booking details |
 | Several | List to pick from (design pending) |
 
+## Data collection (Billing, About you, signature)
+
+- The guest's name comes from the booking. Tapping the name field asks "Change guest's name?"; "Change name"
+  splits it into First name / Last name (pre-filled, cursor in First name). This can't be switched back.
+- "The invoice is for": **Myself** → billing address. **A company** → company name + VAT (optional) + billing address.
+- Continue checks everything at once: each missing field shows its error and the screen scrolls to the first one.
+  Errors disappear as soon as the field is fixed.
+- Country and Nationality: dropdown you can type in; names in the kiosk language (from the browser).
+- Date of birth: typed into DD / MM / YYYY, hopping to the next part automatically.
+- "Continue to signature" opens the signature sheet over About you. "Confirm & submit" with an empty pad shows
+  "Please sign here first". Closing the sheet keeps the signature.
+- Choosing another booking ("Not my booking") starts the details from scratch.
+
 ## Back and close
 
 | On | Back | Close (✕) |
 |---|---|---|
 | Intro, End | — | — |
-| Find booking, Data collection, Green option, Payment overview | Previous screen | Restart |
+| Find booking, Billing, About you, Green option, Payment overview | Previous screen (details stay filled in) | Restart |
 | Booking details | "Not my booking" (clears booking) | Restart |
 | Payment | Only before paying, not while processing | Restart |
 | Room key | No | Restart |
@@ -60,7 +74,10 @@ Intro → Find booking → Booking details → Data collection → Green option
 - Find booking: last name only, or also booking reference / email / QR?
 - Several bookings with the same name: how should the guest choose?
 - Early arrival (Walker): allowed, blocked, or early check-in for a fee?
-- Data collection: business vs private, required fields, signature per guest?
+- Data collection: signature for the main guest only, or per guest? Minimum age for the main guest?
+- "Changing your name means you'll need to enter all registration related details again": should anything be cleared
+  when the name changes? (Now: nothing is cleared, the two fields start with the booked name, as in Figma 9767:4750.)
+- Nationality shows country names ("Netherlands"), not "Dutch": fine, or a separate nationality list?
 - Green option: what does the guest get? Does it change the amount due?
 - Breakfast: can it be added at the kiosk? Where in the flow?
 - Payment failures: how many retries before sending the guest to staff?

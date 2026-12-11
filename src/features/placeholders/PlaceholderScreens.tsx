@@ -17,19 +17,6 @@ import styles from './Placeholder.module.css'
  * can be clicked through. Developer-only labels are not translated.
  */
 
-export function DataCollectionScreen() {
-  const t = useT()
-  const advance = useJourney((s) => s.advance)
-  return (
-    <ScreenScaffold testId="screen-data-collection" footer={<Button onPress={advance} testId="data-continue">{t('common.continue')}</Button>}>
-      <div className={styles.content}>
-        <PlaceholderNote>forms in Phase 3</PlaceholderNote>
-        <h1 className={styles.heading}>{t('dataCollection.title')}</h1>
-      </div>
-    </ScreenScaffold>
-  )
-}
-
 export function GreenOptionScreen() {
   const t = useT()
   const advance = useJourney((s) => s.advance)

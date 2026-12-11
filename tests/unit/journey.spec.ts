@@ -3,7 +3,25 @@ import { canGoBack, nextStep } from '../../src/journey/rules'
 import type { Step } from '../../src/journey/steps'
 import type { Reservation } from '../../src/models/reservation'
 import { SAMPLE_BOOKINGS, toReservation } from '../../src/services/mocks/sampleBookings'
+import { emptyGuest, type GuestDetails } from '../../src/models/guest'
 import { emptySession, type SessionSnapshot } from '../../src/session/sessionStore'
+
+/** A guest who filled in Billing and About you, and signed. */
+const completeGuest: GuestDetails = {
+  ...emptyGuest,
+  firstName: 'Mark',
+  lastName: 'Toonen',
+  email: 'mark@example.com',
+  invoiceFor: 'myself',
+  country: 'NL',
+  postalCode: '1011 AB',
+  city: 'Amsterdam',
+  street: 'Damrak',
+  houseNumber: '1',
+  nationality: 'NL',
+  dateOfBirth: { day: '12', month: '04', year: '1985' },
+  signature: { strokes: [[{ x: 1, y: 1 }, { x: 20, y: 20 }]], ink: 'white', width: 4 },
+}
 
 /*
  * The most important tests: each sample guest must pass through exactly the
@@ -23,6 +41,7 @@ function walk(reservation: Reservation): Step[] {
   const visited: Step[] = [step]
   for (let i = 0; i < 20; i++) {
     if (step === 'findBooking') session = { ...session, reservation }
+    if (step === 'billing' || step === 'aboutYou') session = { ...session, guest: completeGuest }
     if (step === 'greenOption') session = { ...session, greenOptionChosen: false }
     if (step === 'payment') session = { ...session, payment: { kind: 'paid', transactionId: 'TEST' } }
     if (step === 'roomKey') session = { ...session, keyCard: { kind: 'done', cards: 1 } }
@@ -36,7 +55,7 @@ function walk(reservation: Reservation): Step[] {
 
 test('city tax due (Toonen) goes through Payment', () => {
   expect(walk(sample('Toonen'))).toEqual([
-    'intro', 'findBooking', 'bookingDetails', 'dataCollection', 'greenOption', 'paymentOverview', 'payment', 'roomKey', 'end',
+    'intro', 'findBooking', 'bookingDetails', 'billing', 'aboutYou', 'greenOption', 'paymentOverview', 'payment', 'roomKey', 'end',
   ])
 })
 
@@ -46,7 +65,7 @@ test('balance due (Murphy) goes through Payment', () => {
 
 test('prepaid (Rossi) skips Payment', () => {
   expect(walk(sample('Rossi'))).toEqual([
-    'intro', 'findBooking', 'bookingDetails', 'dataCollection', 'greenOption', 'paymentOverview', 'roomKey', 'end',
+    'intro', 'findBooking', 'bookingDetails', 'billing', 'aboutYou', 'greenOption', 'paymentOverview', 'roomKey', 'end',
   ])
 })
 
@@ -72,4 +91,23 @@ test('no back button after paying, on Room key, Intro or End', () => {
   expect(canGoBack('intro', emptySession)).toBe(false)
   expect(canGoBack('end', emptySession)).toBe(false)
   expect(canGoBack('findBooking', emptySession)).toBe(true)
+})
+
+test('Billing needs all required details', () => {
+  const session = { ...emptySession, guest: completeGuest }
+  expect(nextStep('billing', session)).toBe('aboutYou')
+  expect(nextStep('billing', { ...session, guest: { ...completeGuest, email: 'mark@' } })).toBeNull()
+  expect(nextStep('billing', { ...session, guest: { ...completeGuest, invoiceFor: null } })).toBeNull()
+  expect(nextStep('billing', { ...session, guest: { ...completeGuest, invoiceFor: 'company' } })).toBeNull() // no company name
+  expect(nextStep('billing', { ...session, guest: { ...completeGuest, invoiceFor: 'company', companyName: 'Ruby' } })).toBe('aboutYou')
+})
+
+test('About you needs nationality, a real date of birth and a signature', () => {
+  const session = { ...emptySession, guest: completeGuest }
+  expect(nextStep('aboutYou', session)).toBe('greenOption')
+  expect(nextStep('aboutYou', { ...session, guest: { ...completeGuest, signature: null } })).toBeNull()
+  expect(nextStep('aboutYou', { ...session, guest: { ...completeGuest, nationality: '' } })).toBeNull()
+  expect(
+    nextStep('aboutYou', { ...session, guest: { ...completeGuest, dateOfBirth: { day: '31', month: '02', year: '1990' } } }),
+  ).toBeNull()
 })

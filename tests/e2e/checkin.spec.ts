@@ -16,6 +16,50 @@ async function findBooking(page: Page, lastName: string) {
   await page.getByTestId('find-booking-submit').click()
 }
 
+/** Billing, About you and a signature, the way a guest would do it. */
+async function fillDataCollection(page: Page) {
+  await fillBilling(page)
+  await page.getByTestId('about-you-nationality').click()
+  await page.keyboard.type('nether')
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('12041985')
+  await page.getByTestId('about-you-continue').click()
+  await sign(page)
+  await page.getByTestId('signature-submit').click()
+}
+
+async function fillBilling(page: Page) {
+  await page.getByTestId('billing-email').fill('mark@example.com')
+  await page.getByTestId('billing-invoice-myself').click()
+  await page.getByTestId('billing-country').click()
+  await page.keyboard.type('nether')
+  await page.keyboard.press('Enter')
+  await page.getByTestId('billing-postal-code').fill('1011 AB')
+  await page.getByTestId('billing-city').fill('Amsterdam')
+  await page.getByTestId('billing-street').fill('Damrak')
+  await page.getByTestId('billing-number').fill('1')
+  await page.getByTestId('billing-continue').click()
+  await expect(page.getByTestId('screen-about-you')).toBeVisible()
+}
+
+/** Draws a line on the pad, once the sheet has finished sliding up. */
+async function sign(page: Page) {
+  const canvas = page.getByTestId('signature-pad-canvas')
+  let box = await canvas.boundingBox()
+  for (let i = 0; i < 40; i++) {
+    await page.waitForTimeout(50)
+    const next = await canvas.boundingBox()
+    if (box && next && Math.abs(next.y - box.y) < 0.5) break
+    box = next
+  }
+  if (!box) throw new Error('no signature pad')
+  await page.mouse.move(box.x + 200, box.y + 300)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 400, box.y + 200, { steps: 8 })
+  await page.mouse.move(box.x + 550, box.y + 320, { steps: 8 })
+  await page.mouse.up()
+}
+
 test('happy path: Mark Toonen from bell to room key', async ({ page }) => {
   await startCheckIn(page)
   await findBooking(page, 'Toonen')
@@ -25,7 +69,7 @@ test('happy path: Mark Toonen from bell to room key', async ({ page }) => {
   await expect(page.getByText('€40')).toBeVisible()
 
   await page.getByTestId('booking-continue').click()
-  await page.getByTestId('data-continue').click()
+  await fillDataCollection(page)
   await page.getByTestId('green-no').click()
   await page.getByTestId('overview-continue').click()
   await page.getByTestId('payment-simulate').click()
@@ -40,7 +84,7 @@ test('prepaid guest skips Payment', async ({ page }) => {
   await startCheckIn(page)
   await findBooking(page, 'Rossi')
   await page.getByTestId('booking-continue').click()
-  await page.getByTestId('data-continue').click()
+  await fillDataCollection(page)
   await page.getByTestId('green-yes').click()
   await page.getByTestId('overview-continue').click()
   await expect(page.getByTestId('screen-room-key')).toBeVisible()
@@ -121,7 +165,7 @@ test('declined payment can be retried (demo panel)', async ({ page }) => {
   await page.getByTestId('demo-panel').getByRole('button', { name: 'Close' }).click()
 
   await page.getByTestId('booking-continue').click()
-  await page.getByTestId('data-continue').click()
+  await fillDataCollection(page)
   await page.getByTestId('green-no').click()
   await page.getByTestId('overview-continue').click()
   await page.getByTestId('payment-simulate').click()
@@ -145,4 +189,109 @@ test.describe('home-screen app on iPad (status bar quirk)', () => {
     const box = await page.getByTestId('canvas').boundingBox()
     expect(box).toEqual({ x: 0, y: 0, width: 820, height: 1180 })
   })
+})
+
+test('Billing: tapping the name asks first, then splits it into two fields', async ({ page }) => {
+  await startCheckIn(page)
+  await findBooking(page, 'Toonen')
+  await page.getByTestId('booking-continue').click()
+
+  await expect(page.getByTestId('billing-guest-name')).toContainText('Mark Toonen')
+  await page.getByTestId('billing-guest-name').click()
+  await page.getByTestId('change-name-cancel').click()
+  await expect(page.getByTestId('billing-first-name')).toHaveCount(0)
+
+  await page.getByTestId('billing-guest-name').click()
+  await page.getByTestId('change-name-confirm').click()
+  await expect(page.getByTestId('billing-first-name')).toHaveValue('Mark')
+  await expect(page.getByTestId('billing-first-name')).toBeFocused()
+  await expect(page.getByTestId('billing-last-name')).toHaveValue('Toonen')
+})
+
+test('Billing: Continue points out what is missing; A company asks for the company name', async ({ page }) => {
+  await startCheckIn(page)
+  await findBooking(page, 'Toonen')
+  await page.getByTestId('booking-continue').click()
+
+  await page.getByTestId('billing-continue').click()
+  await expect(page.getByText('Please fill this in.')).toBeVisible() // email
+  await expect(page.getByText('Please choose one.')).toBeVisible()
+
+  await page.getByTestId('billing-email').fill('mark@')
+  await expect(page.getByText('Please check your email address.')).toBeVisible()
+
+  await page.getByTestId('billing-invoice-company').click()
+  await expect(page.getByTestId('billing-company-name')).toBeVisible()
+  await expect(page.getByTestId('billing-vat')).toBeVisible()
+  await expect(page.getByTestId('screen-billing')).toHaveCount(1) // still here
+})
+
+test('dropdown narrows as you type and shows the chosen country', async ({ page }) => {
+  await startCheckIn(page)
+  await findBooking(page, 'Toonen')
+  await page.getByTestId('booking-continue').click()
+  await page.getByTestId('billing-invoice-myself').click()
+
+  await page.getByTestId('billing-country').click()
+  const list = page.getByTestId('billing-country-list')
+  expect(await list.getByRole('option').count()).toBeGreaterThan(200)
+  await page.keyboard.type('germ')
+  await expect(list.getByRole('option')).toHaveText(['Germany'])
+  await list.getByRole('option', { name: 'Germany' }).click()
+  await expect(list).toHaveCount(0)
+  await expect(page.getByTestId('billing-country')).toHaveValue('Germany')
+})
+
+test('date of birth hops from day to month to year', async ({ page }) => {
+  await startCheckIn(page)
+  await findBooking(page, 'Toonen')
+  await page.getByTestId('booking-continue').click()
+  await fillBilling(page)
+
+  await page.getByTestId('about-you-dob').click({ position: { x: 400, y: 32 } }) // beside the parts → day
+  await expect(page.getByTestId('about-you-dob-day')).toBeFocused()
+  await page.keyboard.type('5')
+  await expect(page.getByTestId('about-you-dob-day')).toHaveValue('05')
+  await expect(page.getByTestId('about-you-dob-month')).toBeFocused()
+  await page.keyboard.type('1')
+  await page.keyboard.type('2')
+  await expect(page.getByTestId('about-you-dob-year')).toBeFocused()
+  await page.keyboard.press('Backspace') // empty year → back into the month
+  await expect(page.getByTestId('about-you-dob-month')).toHaveValue('1')
+  await page.keyboard.type('2')
+  await page.keyboard.type('1985')
+  await expect(page.getByTestId('about-you-dob-year')).toHaveValue('1985')
+})
+
+test('signature: required, recolour and rethicken after drawing, reset', async ({ page }) => {
+  await startCheckIn(page)
+  await findBooking(page, 'Toonen')
+  await page.getByTestId('booking-continue').click()
+  await page.keyboard.press('Shift+D')
+  await page.getByRole('button', { name: 'Fill in test details' }).click()
+  await page.getByTestId('billing-continue').click()
+  await page.getByTestId('about-you-continue').click()
+
+  await expect(page.getByTestId('signature-sheet')).toContainText('Signature from Mark')
+  await page.getByTestId('signature-submit').click()
+  await expect(page.getByText('Please sign here first')).toBeVisible()
+
+  const pad = page.getByTestId('signature-pad')
+  await sign(page)
+  await expect(pad).toHaveAttribute('data-strokes', '1')
+  await expect(pad).toHaveAttribute('data-width', '4')
+
+  await page.getByTestId('signature-pad-ink-blue').click()
+  await page.getByTestId('signature-pad-thickness').click()
+  await page.getByTestId('signature-pad-width-8').click()
+  await expect(pad).toHaveAttribute('data-ink', 'blue')
+  await expect(pad).toHaveAttribute('data-width', '8')
+  await expect(pad).toHaveAttribute('data-strokes', '1') // same signature, new look
+
+  await page.getByTestId('signature-pad-reset').click()
+  await expect(pad).toHaveAttribute('data-strokes', '0')
+
+  await sign(page)
+  await page.getByTestId('signature-submit').click()
+  await expect(page.getByTestId('screen-green-option')).toBeVisible()
 })

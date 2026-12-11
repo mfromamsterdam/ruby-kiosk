@@ -88,6 +88,37 @@
   line-height: 1.6;
 }
 
+/* Form section titles ("Main Guest") — Open Sans Bold 24 / 160% */
+.sectionTitle {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.6;
+}
+
+/* Dropdown rows — Open Sans SemiBold 18 / 160% (Figma: button/lg) */
+.option {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+/* Helper text under fields — Open Sans Regular 18 / 160% */
+.helper {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+/* Stepper labels — Open Sans 16 */
+.stepLabel {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: normal;
+}
+
 /* Small print (provisional) */
 .caption {
   font-family: var(--font-body);

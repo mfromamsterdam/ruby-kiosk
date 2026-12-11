@@ -1,0 +1,82 @@
+/*
+ * Figma: Forms → Dropdown (9771:6157).
+ * Closed: like an input field with a chevron. Open: white underline,
+ * chevron flips, black list below (4 px padding, 50 px rows).
+ * Rows: white text; once something is chosen the others turn grey and the
+ * chosen one is red.
+ */
+.anchor {
+  position: relative;
+}
+
+.box {
+  justify-content: space-between;
+}
+
+.open .box {
+  box-shadow: inset 0 calc(-1 * var(--field-underline)) 0 var(--neutral-0);
+}
+
+.chevron {
+  flex: none;
+  display: flex;
+  margin-left: var(--space-12);
+  color: var(--neutral-0);
+  transition: transform var(--duration-quick) var(--ease-out);
+}
+
+.open .chevron {
+  transform: rotate(180deg);
+}
+
+.list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  max-height: calc(5 * var(--list-row-height) + 2 * var(--list-padding));
+  padding: var(--list-padding);
+  background: var(--color-list);
+  list-style: none;
+}
+
+.row,
+.empty {
+  composes: option from '../typography.module.css';
+  display: flex;
+  align-items: center;
+  height: var(--list-row-height);
+  padding-left: var(--space-16);
+  color: var(--neutral-0);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.muted {
+  color: var(--color-option-muted);
+}
+
+.selected {
+  background: var(--color-selected);
+  color: var(--neutral-0);
+}
+
+.row:active:not(.selected) {
+  background: var(--color-list-pressed);
+  color: var(--neutral-0);
+}
+
+.empty {
+  color: var(--color-option-muted);
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .row:hover:not(.selected) {
+    background: var(--color-list-pressed);
+    color: var(--neutral-0);
+  }
+}

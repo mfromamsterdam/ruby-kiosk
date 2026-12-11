@@ -22,10 +22,15 @@ interface TextFieldProps {
   /** Return key on the keyboard. */
   onSubmit?: () => void
   inputRef?: Ref<HTMLInputElement>
+  /** Sets the width from the screen's CSS (default: full field width, 578). */
+  className?: string
   testId?: string
 }
 
-/** Text input. Figma: Forms → Input fields. */
+/**
+ * Text input. Figma: Forms → Input fields.
+ * Its CSS module is shared by ComboBox and DateField, so all fields look alike.
+ */
 export function TextField({
   label,
   labelSuffix,
@@ -41,14 +46,15 @@ export function TextField({
   enterKeyHint = 'done',
   onSubmit,
   inputRef,
+  className: extraClassName,
   testId,
 }: TextFieldProps) {
   const id = useId()
   const message = error ?? helper
-  const className = [styles.field, error ? styles.error : '', disabled ? styles.disabled : ''].join(' ')
+  const className = [styles.field, error ? styles.error : '', disabled ? styles.disabled : '', extraClassName ?? ''].join(' ')
 
   return (
-    <div className={className}>
+    <div className={className} data-field>
       <label className={styles.label} htmlFor={id}>
         <span>{label}</span>
         {labelSuffix && <span>{labelSuffix}</span>}
@@ -80,7 +86,7 @@ export function TextField({
         />
       </div>
       {message && (
-        <p id={`${id}-message`} className={styles.message} role={error ? 'alert' : undefined}>
+        <p id={`${id}-message`} className={error ? styles.errorMessage : styles.message} role={error ? 'alert' : undefined}>
           {message}
         </p>
       )}

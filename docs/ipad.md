@@ -31,7 +31,11 @@ iPadOS doesn't resize the page when the keyboard opens; it covers it and may scr
 - No pinch zoom, double-tap zoom, text selection, long-press menus or grey tap flashes (`global.css`,
   `installKioskBehaviour.ts`).
 - The page itself never scrolls or rubber-bands. Areas that should scroll add the `scrollable` class.
-- Buttons respond on tap with the letter roll; icon buttons and flags shrink slightly while pressed.
+- Buttons act on tap (no pressed state for now); icon buttons and flags shrink slightly while pressed.
+- Form screens scroll the focused field (and an open dropdown list) clear of the keyboard; Return jumps to the next field.
+- Keyboard focus is set during the tap itself where we move the cursor for the guest (date parts, Change name),
+  because iPadOS only opens the keyboard for focus that happens during a tap.
+- The signature pad uses `touch-action: none` and follows one finger; extra touches (a resting hand) are ignored.
 - Hover styles exist only for mouse devices (`@media (hover: hover)`), ready for the future website.
 
 ## Testing on the iPad

@@ -53,10 +53,15 @@ Japanese, Korean, Chinese fall back to system fonts.
 
 | Component | Notes |
 |---|---|
-| `Button` | `primary` (yellow tape) / `secondary` (hairlines + rough outline). Rough edges are Figma SVGs used as CSS masks. **Pressed:** letters roll up once (Figma loader), then `onPress` runs. |
-| `RollingText` | The roll itself; timing in `rollTiming.ts` |
-| `IconButton` / `CircleIcon` | 50 px round: back, close, plus. Tones `dark`, `darkSubtle`, `light` |
-| `TextField` | Figma Forms: empty, filled, hint + helper, optional, focused (white underline), error (red underline + message), disabled. Hover (white 20%) only with a mouse |
+| `Button` | `primary` (yellow tape) / `secondary` (hairlines + rough outline, white text) / `secondaryLight` (same on light dialogs, black text). Rough edges are Figma SVGs used as CSS masks. Pressed state: none for now (letter roll parked 2026-12-11) |
+| `IconButton` / `CircleIcon` | 50 px round: back, close, plus, reset, thickness. Tones `dark`, `darkSubtle`, `light`, `pad` (white 10%, on the signature pad) |
+| `TextField` | Figma Forms: empty, filled, hint + helper, optional, focused (white underline), error (red underline + message), disabled. Hover (white 20%) only with a mouse. Helper text 18 px neutral-400 as on the screens (the Forms frame says 20 px neutral-500) |
+| `ComboBox` | Dropdown you can type in (Figma Forms → Dropdown `9771:6157`): chevron, white underline when open, black list with 50 px rows, chosen row red |
+| `DateField` | DD / MM / YYYY typed in place; hops day → month → year; backspace goes back; paste a whole date |
+| `SegmentedControl` | Side-by-side choice ("Myself / A company"): grey outline, chosen = red |
+| `Stepper` | Billing / About you: done ✓, current number, upcoming ring + dot, red line between done steps |
+| `ConfirmDialog` | Centred light card with rough edges, outlined + yellow button ("Change guest's name?") |
+| `SignaturePad` | Finger drawing kept as lines, so ink colour (5 dots) and thickness (1 / 4 / 8 px menu) restyle the whole signature; reset clears |
 | `Flag` | 50 px flag with 60 px selection ring |
 | `LanguageOption` | Flag + native name; sheet (80 px, highlighted cell) and menu (70 px) variants |
 | `InfoSheet` | Light dialog sliding up; title, message, optional extra, OK button, ✕ |

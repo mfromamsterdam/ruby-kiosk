@@ -39,8 +39,8 @@ can't break another.
 
 ## How a tap becomes a new screen
 
-1. Guest taps "Continue check-in". The button plays its letter roll (~0.6 s), then calls `advance()`.
-2. `advance()` asks `nextStep('bookingDetails', session)` → `'dataCollection'`.
+1. Guest taps "Continue check-in". The button calls `advance()`.
+2. `advance()` asks `nextStep('bookingDetails', session)` → `'billing'`.
 3. `App` swaps the screen; the old one fades out (and ignores taps), the new one fades in.
 
 For a branch (Payment overview), step 2 looks at the session: money due → Payment, nothing due → Room key.
@@ -59,7 +59,7 @@ Figma's, so text boxes have the same heights as in the frames.
 
 ## Animation: Motion
 
-`motion/react` for screen fades, sheets sliding up, the bell's press loop and the button letter roll.
+`motion/react` for screen fades, sheets and dialogs, and the bell's press loop.
 Timings live next to the animations and mirror Figma's motion settings.
 
 ## Simulated hardware

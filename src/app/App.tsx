@@ -2,10 +2,11 @@ import { AnimatePresence, motion, useIsPresent } from 'motion/react'
 import type { JSX, ReactNode } from 'react'
 import { DemoPanelHost } from '../debug/DemoPanel'
 import { BookingDetailsScreen } from '../features/booking-details/BookingDetailsScreen'
+import { AboutYouScreen } from '../features/data-collection/AboutYouScreen'
+import { BillingScreen } from '../features/data-collection/BillingScreen'
 import { FindBookingScreen } from '../features/find-booking/FindBookingScreen'
 import { IntroScreen } from '../features/intro/IntroScreen'
 import {
-  DataCollectionScreen,
   EndScreen,
   GreenOptionScreen,
   PaymentOverviewScreen,
@@ -24,7 +25,8 @@ const SCREENS: Record<Step, () => JSX.Element> = {
   intro: IntroScreen,
   findBooking: FindBookingScreen,
   bookingDetails: BookingDetailsScreen,
-  dataCollection: DataCollectionScreen,
+  billing: BillingScreen,
+  aboutYou: AboutYouScreen,
   greenOption: GreenOptionScreen,
   paymentOverview: PaymentOverviewScreen,
   payment: PaymentScreen,

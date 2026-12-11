@@ -1,17 +1,35 @@
 import { useState } from 'react'
-import { BreakdownCard, Button, Flag, IconButton, InfoSheet, LanguageOption, TextField } from '../design-system/components'
+import {
+  BreakdownCard,
+  Button,
+  ComboBox,
+  ConfirmDialog,
+  DateField,
+  emptySignature,
+  Flag,
+  IconButton,
+  InfoSheet,
+  LanguageOption,
+  SegmentedControl,
+  SignaturePad,
+  Stepper,
+  TextField,
+} from '../design-system/components'
+import { countryOptions } from '../i18n/countries'
 import type from '../design-system/typography.module.css'
 import { INTRO_PICKS } from '../i18n/languages'
-import { useT } from '../i18n/useT'
+import { useLocale, useT } from '../i18n/useT'
+import type { DateParts } from '../models/guest'
 import styles from './Debug.module.css'
 
 const COLORS = [
   'neutral-0', 'neutral-200', 'neutral-300', 'neutral-400', 'neutral-500',
   'neutral-600', 'neutral-700', 'neutral-800', 'neutral-900', 'neutral-1000',
-  'yellow-500', 'paper-0', 'red-500',
+  'yellow-500', 'paper-0', 'red-500', 'red-brand',
+  'ink-white', 'ink-blue', 'ink-mint', 'ink-yellow', 'ink-lavender',
 ]
 
-const TEXT_STYLES = ['display', 'heading', 'headline', 'sheetTitle', 'title', 'body', 'bodyStrong', 'button', 'label', 'caption'] as const
+const TEXT_STYLES = ['display', 'heading', 'headline', 'sheetTitle', 'title', 'sectionTitle', 'body', 'bodyStrong', 'button', 'label', 'option', 'helper', 'stepLabel', 'caption'] as const
 
 /**
  * The design system on one page, in the current language. Open it from the
@@ -22,6 +40,12 @@ export function ComponentGallery({ onClose }: { onClose: () => void }) {
   const [value, setValue] = useState('Toonen')
   const [empty, setEmpty] = useState('')
   const [isSheetOpen, setSheetOpen] = useState(false)
+  const [isDialogOpen, setDialogOpen] = useState(false)
+  const [country, setCountry] = useState('')
+  const [date, setDate] = useState<DateParts>({ day: '', month: '', year: '' })
+  const [choice, setChoice] = useState<'a' | 'b' | null>(null)
+  const [signature, setSignature] = useState(emptySignature())
+  const locale = useLocale()
 
   return (
     <div className={styles.gallery} data-testid="component-gallery">
@@ -52,10 +76,13 @@ export function ComponentGallery({ onClose }: { onClose: () => void }) {
         </section>
 
         <section className={styles.gallerySection}>
-          <h3>Buttons (tap to see the roll)</h3>
+          <h3>Buttons</h3>
           <div className={styles.inline}>
             <Button onPress={() => undefined}>{t('booking.continue')}</Button>
             <Button variant="secondary" onPress={() => undefined}>{t('booking.notMine')}</Button>
+            <span className={styles.paper} style={{ padding: 8 }}>
+              <Button variant="secondaryLight" onPress={() => undefined}>{t('changeName.keep')}</Button>
+            </span>
             <Button disabled onPress={() => undefined}>{t('common.continue')}</Button>
           </div>
           <div className={styles.inline} style={{ marginTop: 24 }}>
@@ -64,6 +91,8 @@ export function ComponentGallery({ onClose }: { onClose: () => void }) {
             <IconButton icon="plus" label="More" onPress={() => undefined} />
             <IconButton icon="close" tone="darkSubtle" label="Close" onPress={() => undefined} />
             <IconButton icon="close" tone="light" label="Close" onPress={() => undefined} />
+            <IconButton icon="thickness" tone="pad" label="Thickness" onPress={() => undefined} />
+            <IconButton icon="reset" tone="pad" label="Reset" onPress={() => undefined} />
           </div>
         </section>
 
@@ -77,6 +106,42 @@ export function ComponentGallery({ onClose }: { onClose: () => void }) {
             <TextField label="Label" value="Content" onChange={() => undefined} error="This is an error message" />
             <TextField label="Label" labelSuffix="(Disabled)" value="Content" onChange={() => undefined} disabled />
           </div>
+        </section>
+
+        <section className={styles.gallerySection}>
+          <h3>Form controls</h3>
+          <div className={styles.stack}>
+            <ComboBox
+              label="Dropdown (type to search)"
+              options={countryOptions(locale)}
+              value={country}
+              onChange={setCountry}
+              hint={t('billing.selectCountry')}
+              noResults={t('data.noResults')}
+            />
+            <DateField label="Date field" value={date} onChange={setDate} placeholders={{ day: 'DD', month: 'MM', year: 'YYYY' }} />
+            <SegmentedControl
+              label="Segmented control"
+              options={[{ value: 'a', label: t('billing.myself') }, { value: 'b', label: t('billing.company') }]}
+              value={choice}
+              onChange={setChoice}
+            />
+            <SegmentedControl label="Segmented control, error" options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} value={null} onChange={() => undefined} error="Please choose one." />
+          </div>
+          <div className={styles.inline} style={{ marginTop: 32, gap: 40 }}>
+            <Stepper steps={['Billing', 'About you']} current={0} />
+            <Stepper steps={['Billing', 'About you']} current={1} />
+          </div>
+        </section>
+
+        <section className={styles.gallerySection}>
+          <h3>Signature pad</h3>
+          <SignaturePad
+            value={signature}
+            onChange={setSignature}
+            placeholder="Sign here"
+            labels={{ pad: 'Signature', thickness: 'Thickness', reset: 'Reset', ink: { white: 'White', blue: 'Blue', mint: 'Mint', yellow: 'Yellow', lavender: 'Lavender' } }}
+          />
         </section>
 
         <section className={styles.gallerySection}>
@@ -105,6 +170,9 @@ export function ComponentGallery({ onClose }: { onClose: () => void }) {
           <div style={{ marginTop: 24 }}>
             <Button onPress={() => setSheetOpen(true)}>Open info sheet</Button>
           </div>
+          <div style={{ marginTop: 24 }}>
+            <Button onPress={() => setDialogOpen(true)}>Open confirm dialog</Button>
+          </div>
         </section>
       </div>
 
@@ -115,6 +183,15 @@ export function ComponentGallery({ onClose }: { onClose: () => void }) {
         buttonLabel={t('dialog.ok')}
         closeLabel={t('common.close')}
         onClose={() => setSheetOpen(false)}
+      />
+      <ConfirmDialog
+        open={isDialogOpen}
+        title={t('changeName.title')}
+        message={t('changeName.message')}
+        cancelLabel={t('changeName.keep')}
+        confirmLabel={t('changeName.change')}
+        onCancel={() => setDialogOpen(false)}
+        onConfirm={() => setDialogOpen(false)}
       />
     </div>
   )

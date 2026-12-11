@@ -77,10 +77,40 @@
 }
 
 .message {
-  composes: body from '../typography.module.css';
+  composes: helper from '../typography.module.css';
   color: var(--color-field-helper);
 }
 
-.error .message {
+/* Error text keeps the Forms frame size: 20 px, red */
+.errorMessage {
+  composes: body from '../typography.module.css';
   color: var(--color-danger);
+}
+
+/* Read-only box that behaves like a button (Guest name with ✎). */
+.boxButton {
+  width: 100%;
+  cursor: pointer;
+}
+
+.boxButton:active {
+  background: var(--color-field-fill-strong);
+}
+
+.valueButton {
+  composes: body from '../typography.module.css';
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  color: var(--color-text-primary);
+  text-align: left;
+}
+
+.trailingIcon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-left: var(--space-12);
 }

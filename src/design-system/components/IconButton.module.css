@@ -31,3 +31,9 @@ button.circle:active {
   background: var(--neutral-0);
   color: var(--neutral-1000);
 }
+
+/* Controls on the signature pad: white 10% */
+.pad {
+  background: var(--color-pad-control);
+  color: var(--neutral-0);
+}

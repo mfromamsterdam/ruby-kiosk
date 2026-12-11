@@ -1,0 +1,58 @@
+/* Figma: "Change guest's name?" — 700 wide, rough 10 px edges top and bottom, 60 px padding, 40 px gaps. */
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--color-scrim);
+}
+
+.card {
+  position: relative;
+  width: calc(var(--canvas-width) - 2 * var(--content-margin));
+}
+
+.edge {
+  display: block;
+  height: var(--dialog-edge);
+  background: var(--color-paper);
+  -webkit-mask: url('../../assets/images/shapes/dialog-edge.svg') center / 100% 100% no-repeat;
+  mask: url('../../assets/images/shapes/dialog-edge.svg') center / 100% 100% no-repeat;
+}
+
+.edgeBottom {
+  transform: scaleY(-1);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-40);
+  padding: var(--space-60) var(--space-60);
+  background: var(--color-paper);
+  text-align: center;
+}
+
+.title {
+  composes: sheetTitle from '../typography.module.css';
+  color: var(--color-text-on-paper);
+}
+
+.message {
+  composes: body from '../typography.module.css';
+  margin-top: calc(var(--space-24) - var(--space-40));
+  color: var(--color-text-on-paper-secondary);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-20);
+}

@@ -4,7 +4,7 @@ import { useLanguage } from '../../i18n/languageStore'
 import { shortCode } from '../../i18n/languages'
 import { useT } from '../../i18n/useT'
 import { useCanGoBack, useJourney } from '../../journey/journeyStore'
-import { topBarItems } from '../../journey/steps'
+import { topBarItems, topBarProgress } from '../../journey/steps'
 import styles from './ScreenScaffold.module.css'
 
 interface ScreenScaffoldProps {
@@ -45,11 +45,18 @@ function TopBar() {
   const language = useLanguage((s) => s.language)
   const openMenu = useLanguage((s) => s.openMenu)
   const items = topBarItems(step)
+  const progress = topBarProgress(step)
 
   if (items.length === 0) return null
 
   return (
     <div className={styles.topBar}>
+      {progress !== null && (
+        <div className={styles.progress} role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
+          <span className={styles.progressFill} style={{ flexGrow: progress }} />
+          <span className={styles.progressTrack} style={{ flexGrow: 1 - progress }} />
+        </div>
+      )}
       {items.includes('back') && (
         <IconButton
           icon="back"

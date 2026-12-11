@@ -1,0 +1,61 @@
+/*
+ * Figma: stepper on "01 — Main Guest · Billing" / "02 — … Personal Details".
+ * Circles 36 px, 230 px apart (centres); labels 10 px below; line 2 px red,
+ * 4 px clear of each circle, only between steps that are done.
+ */
+.stepper {
+  display: flex;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--stepper-label-gap);
+  width: var(--stepper-spacing);
+}
+
+.dot {
+  composes: stepLabel from '../typography.module.css';
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--stepper-dot);
+  height: var(--stepper-dot);
+  border-radius: 50%;
+  color: var(--neutral-0);
+  background: var(--color-selected);
+}
+
+/* Upcoming: red ring (2 px) with a 22 px red dot */
+.upcoming .dot {
+  background: radial-gradient(circle, var(--color-selected) calc(var(--stepper-inner-dot) / 2), transparent calc(var(--stepper-inner-dot) / 2 + 0.5px));
+  box-shadow: inset 0 0 0 2px var(--color-selected);
+}
+
+.label {
+  composes: stepLabel from '../typography.module.css';
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.upcoming .label {
+  font-weight: 400;
+  color: var(--color-option-muted);
+}
+
+.line {
+  position: absolute;
+  top: calc(var(--stepper-dot) / 2 - 1px);
+  right: calc(50% + var(--stepper-dot) / 2 + 4px);
+  width: calc(var(--stepper-spacing) - var(--stepper-dot) - 8px);
+  height: 2px;
+  background: transparent;
+}
+
+.lineDone {
+  background: var(--color-selected);
+}

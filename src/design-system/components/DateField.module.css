@@ -1,0 +1,49 @@
+/*
+ * Figma: "Date of birth" on "02 — Main Guest · Personal Details".
+ * Looks like one input with the placeholder "DD / MM / YYYY"; really three
+ * small inputs that size themselves to their text.
+ */
+.box {
+  gap: 0;
+}
+
+.partGroup {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+}
+
+.part {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+}
+
+/* The invisible sizer sets the width; the input lies exactly on top of it. */
+.sizer {
+  composes: body from '../typography.module.css';
+  visibility: hidden;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.slash,
+.slashHint {
+  composes: body from '../typography.module.css';
+  white-space: pre;
+  color: var(--color-text-primary);
+}
+
+.slashHint {
+  color: var(--color-field-hint);
+}

@@ -1,0 +1,47 @@
+/* Figma: "The invoice is for" — 578 × 64, 1 px grey outline, red when chosen. */
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: var(--field-width);
+}
+
+.control {
+  display: flex;
+  height: var(--option-height);
+  border: 1px solid var(--color-option-border);
+}
+
+.option {
+  composes: button from '../typography.module.css';
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-primary);
+  transition: background-color var(--duration-quick) var(--ease-out);
+}
+
+.option + .option {
+  border-left: 1px solid var(--color-option-border);
+}
+
+/* The chosen option covers the outline, as in Figma. */
+.selected {
+  background: var(--color-selected);
+  margin: -1px;
+  border-left-color: transparent;
+}
+
+.option:active:not(.selected) {
+  background: var(--color-field-fill);
+}
+
+.error {
+  border-color: var(--color-danger);
+}
+
+.message {
+  composes: body from '../typography.module.css';
+  color: var(--color-danger);
+}

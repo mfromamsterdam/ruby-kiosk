@@ -13,10 +13,13 @@ Newest at the bottom.
 - **Hardware behind contracts, mocked.** Demo panel controls outcomes.
 - **Own language switching** with per-key English fallback. JA/KO/ZH show English for now (Mark, 2026-12-10).
 - **Fonts:** the client holds the licences for Core Circus and Backlash, including web use (Mark, 2026-12-11).
-- **Button pressed state = one letter roll** from the Figma loader, then the action (Mark, 2026-12-11).
+- **No button pressed state for now.** The one-off letter roll was tried and parked (Mark, 2026-12-11); it's in Git history (`RollingText`).
 - **Hover states kept for mouse only** (`@media (hover: hover)`), for the future website (Mark, 2026-12-11).
 - **No service worker yet**: standalone mode works without one; caching would interfere with hot reload.
 - **Tests with Playwright only**: logic tests use its runner without a browser, so there's no second test tool.
 - **"Open balance:"** label on Booking overview (from Figma 07/10) instead of "Remaining to pay:" (Figma 02).
-- **No progress line in the top bar** for now: the newest Find booking frames don't have it.
+- **Progress line in the top bar** only where the frames show it (Billing, About you: 60 of 197 px).
+- **Signature stored as lines, not an image**, so colour and thickness can change after signing. Memory only, like all guest data.
+- **Country names from the browser** (`Intl.DisplayNames`) with ISO codes stored: every kiosk language gets correct names without translated lists.
+- **No browser autofill on the kiosk**: every field has autocomplete off, so one guest's details are never suggested to the next.
 - **Hosted on GitHub Pages** (`mfromamsterdam/ruby-kiosk`): every push to `main` builds, runs the logic tests and publishes. The iPad home-screen app loads from there; `npm run dev` stays for fast local iteration.

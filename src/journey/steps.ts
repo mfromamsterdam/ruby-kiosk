@@ -6,7 +6,8 @@ export const STEPS = [
   'intro',
   'findBooking',
   'bookingDetails',
-  'dataCollection',
+  'billing',
+  'aboutYou',
   'greenOption',
   'paymentOverview',
   'payment',
@@ -21,7 +22,8 @@ export const STEP_NAMES: Record<Step, string> = {
   intro: 'Intro',
   findBooking: 'Find booking',
   bookingDetails: 'Booking details',
-  dataCollection: 'Data collection',
+  billing: 'Data collection · Billing',
+  aboutYou: 'Data collection · About you + signature',
   greenOption: 'Green option',
   paymentOverview: 'Total payment overview',
   payment: 'Payment',
@@ -41,6 +43,20 @@ export function topBarItems(step: Step): readonly TopBarItem[] {
       return ['close']
     default:
       return ['back', 'language', 'close']
+  }
+}
+
+/**
+ * The thin progress line in the top bar (0–1), or null where Figma has none.
+ * Figma shows 60 of 197 px on both Data collection screens; other screens follow later.
+ */
+export function topBarProgress(step: Step): number | null {
+  switch (step) {
+    case 'billing':
+    case 'aboutYou':
+      return 60 / 197
+    default:
+      return null
   }
 }
 

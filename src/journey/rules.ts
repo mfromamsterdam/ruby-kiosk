@@ -1,3 +1,4 @@
+import { billingProblems, hasSignature, personalProblems } from '../models/guest'
 import { isPaymentRequired, type SessionSnapshot } from '../session/sessionStore'
 import type { Step } from './steps'
 
@@ -17,9 +18,13 @@ export function nextStep(step: Step, session: SessionSnapshot): Step | null {
     case 'findBooking':
       return session.reservation ? 'bookingDetails' : null
     case 'bookingDetails':
-      return 'dataCollection'
-    case 'dataCollection':
-      return 'greenOption'
+      return 'billing'
+    case 'billing':
+      // Everything required on Billing must be filled in (the screen shows what's missing).
+      return Object.keys(billingProblems(session.guest)).length === 0 ? 'aboutYou' : null
+    case 'aboutYou':
+      // Nationality, a real date of birth and a signature.
+      return Object.keys(personalProblems(session.guest)).length === 0 && hasSignature(session.guest) ? 'greenOption' : null
     case 'greenOption':
       return session.greenOptionChosen === null ? null : 'paymentOverview'
     case 'paymentOverview':

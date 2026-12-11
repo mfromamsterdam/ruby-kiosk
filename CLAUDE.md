@@ -43,14 +43,17 @@ src/
     tokens.css             ALL colours, sizes, timings (primitives named after Figma variables + semantic layer)
     typography.module.css  text styles (Figma names); use via `composes:` or className
     fonts.css, global.css  @font-face; iPad rules (no page scroll/zoom/selection/callouts)
-    components/            Button (rolling label), IconButton, Flag, LanguageOption, TextField, InfoSheet,
-                           BreakdownCard, RollingText, icons, PlaceholderNote
-  features/<screen>/       one folder per screen; features/shared = ScreenScaffold+TopBar, LanguagePickers, IdleWarning
+    components/            Button, IconButton, Flag, LanguageOption, TextField, ComboBox, DateField,
+                           SegmentedControl, Stepper, ConfirmDialog, SignaturePad, InfoSheet, BreakdownCard,
+                           icons, PlaceholderNote
+  features/<screen>/       one folder per screen; data-collection = FormScreen, Billing, AboutYou, SignatureSheet;
+                           features/shared = ScreenScaffold+TopBar, LanguagePickers, IdleWarning
   journey/                 steps.ts (all screens), rules.ts (ALL branching, pure), journeyStore (advance/back/restart)
   session/                 sessionStore: the current guest. Memory only, wiped on restart
-  models/                  Reservation, GuestDetails, money (cents)
+  models/                  Reservation, GuestDetails (+ pure form checks), money (cents)
   services/                contracts.ts + mocks/ (reservations, payment, key cards, demoStore, sampleBookings)
-  i18n/                    languages (15), strings/en|de|it, translate, languageStore, useT, format (dates/times)
+  i18n/                    languages (15), strings/en|de|it, translate, languageStore, useT, format (dates/times),
+                           countries (ISO codes, names via Intl.DisplayNames, type-to-filter)
   debug/                   DemoPanel (long-press bottom-left 2 s, or Shift+D), ComponentGallery
 tests/unit                 logic tests (Playwright runner, no browser)
 tests/e2e                  walkthroughs in WebKit at 820 × 1180
@@ -76,7 +79,8 @@ tests/e2e                  walkthroughs in WebKit at 820 × 1180
 
 - Text styles: Figma names (`display`, `headline`, `sheetTitle`, `title`, `body`, `bodyStrong`, `button`, `label`).
 - Test ids: `data-testid="screen-element"` (kebab-case).
-- Buttons: pressing plays the letter roll once (~0.3–0.75 s), then runs `onPress`.
+- Buttons: no pressed state for now (letter roll parked 2026-12-11; Mark will propose something else).
+- Form fields: autocomplete off (shared kiosk). Shared field CSS lives in `TextField.module.css`; wrap roots carry `data-field`.
 - Languages: EN, DE, IT translated (drafts). JA/KO/ZH show English for now. Others fall back to English per key.
 - Automated browsers (`navigator.webdriver`) get fast mode and no idle timeout.
 
@@ -90,4 +94,5 @@ In the cloud workspace: `PW_CHANNEL=chrome npm test` (WebKit can't be downloaded
 
 See `docs/screens.md` and `docs/roadmap.md`.
 Done: foundation + Intro, language sheet & menu, Find booking (all field states), Booking overview + 2 info dialogs,
-button roll. Next: whatever Mark sends (likely Data collection).
+Data collection (Billing with name change + Myself/Company, About you with nationality + date of birth, signature
+sheet). Next: whatever Mark sends (likely Green option).

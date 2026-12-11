@@ -57,3 +57,25 @@
 .languageSwitch:active {
   opacity: 0.7;
 }
+
+/* Progress line. Figma: 197 px wide at x 312, y 74; white fill, white 15% track, 2 px apart. */
+.progress {
+  position: absolute;
+  left: 312px;
+  top: 74px;
+  display: flex;
+  gap: 2px;
+  width: 197px;
+  height: 2px;
+}
+
+.progressFill,
+.progressTrack {
+  flex-basis: 0;
+  background: var(--neutral-0);
+  transition: flex-grow var(--duration-screen) var(--ease-out);
+}
+
+.progressTrack {
+  opacity: 0.15;
+}
