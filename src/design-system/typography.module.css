@@ -126,3 +126,45 @@
   font-size: 16px;
   line-height: 1.5;
 }
+
+/* Small buttons and text links ("I need help" on Payment) — Open Sans SemiBold 18 / 160% (Figma: button/lg) */
+.buttonSmall {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+/* Screen label on the payment terminal — Open Sans SemiBold 22 / 160% */
+.terminalLabel {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.6;
+}
+
+/* Numbered instructions on Room key — Open Sans SemiBold 30 / 120% */
+.instruction {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+/* Receipt lines on Payment overview — Courier Prime 22 / 140% / -0.44 */
+.receipt {
+  font-family: var(--font-receipt);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.4;
+  letter-spacing: -0.44px;
+}
+
+/* Amount to pay on the receipt — Courier Prime 80 / 140% / -1.6 */
+.receiptAmount {
+  font-family: var(--font-receipt);
+  font-weight: 400;
+  font-size: 80px;
+  line-height: 1.4;
+  letter-spacing: -1.6px;
+}

@@ -45,7 +45,7 @@ src/
     fonts.css, global.css  @font-face; iPad rules (no page scroll/zoom/selection/callouts)
     components/            Button, IconButton, Flag, LanguageOption, TextField, ComboBox, DateField,
                            SegmentedControl, Stepper, ConfirmDialog, SignaturePad, InfoSheet, BreakdownCard,
-                           icons, PlaceholderNote
+                           TextLink, ScrollIndicator, icons, PlaceholderNote
   features/<screen>/       one folder per screen; data-collection = FormScreen, Billing, AboutYou, SignatureSheet;
                            features/shared = ScreenScaffold+TopBar, LanguagePickers, IdleWarning
   journey/                 steps.ts (all screens), rules.ts (ALL branching, pure), journeyStore (advance/back/restart)
@@ -98,6 +98,6 @@ In the cloud workspace: `PW_CHANNEL=chrome npm test` (WebKit can't be downloaded
 See `docs/screens.md` and `docs/roadmap.md`.
 Done: foundation + Intro, language sheet & menu, Find booking (all field states), Booking overview + 2 info dialogs,
 Data collection (Billing with name change + Myself/Company, About you with nationality + date of birth, signature
-sheet). Experiment: bell in the Bell lab (…/ruby-kiosk/bell-lab.html): hybrid (drawing + turning tiles, default) and full
+sheet), Green option, Payment overview (receipt), Payment (terminal, success, help sheet), Room key. Experiment: bell in the Bell lab (…/ruby-kiosk/bell-lab.html): hybrid (drawing + turning tiles, default) and full
 3D (`#hybrid=0`); not in the check-in yet. Dome assets: `tools/bell-hybrid/make_dome_assets.py` (Python, dev only).
-Next: whatever Mark sends (likely Green option).
+Next: whatever Mark sends (likely the End screen).

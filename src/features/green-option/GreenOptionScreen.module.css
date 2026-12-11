@@ -1,0 +1,52 @@
+/* Figma: 9772:6708. Absolute positions from the frame. */
+
+/* The drawing, turned 10.11°, running off the bottom and right edge. */
+.illustration {
+  position: absolute;
+  left: -100.13px;
+  top: 47.87px;
+  width: 986.44px;
+  height: 1306.256px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.illustration img {
+  width: 790.621px;
+  height: 1185.931px;
+  object-fit: cover;
+  transform: rotate(10.11deg);
+}
+
+.headline {
+  composes: headline from '../../design-system/typography.module.css';
+  position: absolute;
+  top: 171px;
+  left: 60px;
+  width: 700px;
+  text-align: center;
+  white-space: pre-line;
+  color: var(--color-text-primary);
+}
+
+/* "Swap cleaning for a free drink": top at 992 */
+.primary {
+  position: absolute;
+  top: 992px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+}
+
+/* "Keep daily room cleaning": 60 px from the bottom */
+.secondary {
+  position: absolute;
+  bottom: 60px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+}

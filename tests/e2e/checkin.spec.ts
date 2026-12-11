@@ -73,6 +73,8 @@ test('happy path: Mark Toonen from bell to room key', async ({ page }) => {
   await page.getByTestId('green-no').click()
   await page.getByTestId('overview-continue').click()
   await page.getByTestId('payment-simulate').click()
+  await expect(page.getByTestId('payment-simulate')).toHaveAttribute('data-state', 'paid')
+  await page.getByTestId('payment-continue').click()
   await page.getByTestId('room-key-encode').click()
   await expect(page.getByTestId('screen-end')).toBeVisible()
 
@@ -169,8 +171,10 @@ test('declined payment can be retried (demo panel)', async ({ page }) => {
   await page.getByTestId('green-no').click()
   await page.getByTestId('overview-continue').click()
   await page.getByTestId('payment-simulate').click()
-  await expect(page.getByText('Your payment was declined.')).toBeVisible()
-  await expect(page.getByTestId('payment-simulate')).toHaveAccessibleName('Try again')
+  await expect(page.getByTestId('payment-instruction')).toHaveText('Your payment was declined. Please try again.')
+  // Tapping the terminal again retries.
+  await expect(page.getByTestId('payment-simulate')).toBeEnabled()
+  await expect(page.getByTestId('screen-payment')).toHaveCount(1)
 })
 
 test('the canvas fills the iPad Air screen 1:1', async ({ page }) => {
@@ -383,4 +387,40 @@ test.describe('home-screen app: keyboard', () => {
     const box = await page.getByTestId('canvas').boundingBox()
     expect(box).toEqual({ x: 0, y: 0, width: 820, height: 1180 })
   })
+})
+
+test('payment overview, help sheet, success and room key', async ({ page }) => {
+  await startCheckIn(page)
+  await findBooking(page, 'Toonen')
+  await page.getByTestId('booking-continue').click()
+  await fillDataCollection(page)
+
+  // Green option: either answer moves on.
+  await expect(page.getByTestId('screen-green-option')).toContainText('Make a toast')
+  await page.getByTestId('green-yes').click()
+
+  // The receipt lists the booking and the amount due.
+  const receipt = page.getByTestId('payment-receipt')
+  await expect(page.getByTestId('payment-due')).toHaveText('€40')
+  await expect(receipt).toContainText('Loft room (2 nights)')
+  await expect(receipt).toContainText('City Tax (2 persons)')
+  await page.getByTestId('overview-continue').click()
+
+  // "I need help" opens the help sheet; tapping the terminal pays (demo).
+  await page.getByTestId('payment-help').click()
+  await expect(page.getByTestId('help-sheet')).toBeVisible()
+  await page.getByTestId('info-sheet-ok').click()
+  await expect(page.getByTestId('help-sheet')).toHaveCount(0)
+  await page.getByTestId('payment-simulate').click()
+  await expect(page.getByText('Payment successful')).toBeVisible()
+  await page.getByTestId('payment-continue').click()
+
+  // Room key: no back button, help available, tapping the tray encodes and finishes.
+  await expect(page.getByTestId('screen-room-key')).toBeVisible()
+  await expect(page.getByTestId('screen-room-key').getByTestId('top-bar-back')).toHaveCount(0)
+  await page.getByTestId('room-key-help').click()
+  await expect(page.getByTestId('help-sheet')).toBeVisible()
+  await page.getByTestId('info-sheet-close').click()
+  await page.getByTestId('room-key-encode').click()
+  await expect(page.getByTestId('screen-end')).toBeVisible()
 })

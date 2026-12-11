@@ -13,6 +13,8 @@ export interface Reservation {
   /** Dogs travelling along (Figma: "1 dog"). */
   readonly pets: number
   readonly roomNumber: string
+  /** Room category as the hotel system names it, e.g. "Loft room". */
+  readonly roomType: string
   /** Room price for the whole stay. */
   readonly totalCents: Cents
   /** Already paid when booking. */

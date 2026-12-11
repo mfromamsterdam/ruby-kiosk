@@ -23,6 +23,8 @@
   --paper-0: #f7f7f6; /* info dialog sheets */
   --red-500: #ff3365; /* form errors */
   --red-brand: #cc0032; /* Figma: Red/Red — selected options, stepper */
+  --green-500: #91f1e0; /* Figma: Colors/Green/green-500 */
+  --purple-500: #e5cffd; /* Figma: Colors/Purple/purple-500 */
 
   /* ── Primitives: signature inks (Figma: signature colour dots) ── */
   --ink-white: #ffffff;
@@ -30,6 +32,17 @@
   --ink-mint: #91f1e0;
   --ink-yellow: #f3f077;
   --ink-lavender: #e5cffd;
+
+  /* ── Semantic: payment & room key (Figma 11, Payment, 04) ── */
+  --color-receipt: var(--neutral-800);
+  --color-receipt-rule: var(--neutral-600);
+  --color-credit: var(--green-500); /* "Already paid" */
+  --color-terminal-waiting: var(--purple-500);
+  --color-terminal-success: var(--green-500);
+  --color-step-badge: var(--purple-500);
+  --color-text-muted: var(--neutral-400); /* instructions, "I need help" on Room key */
+  --color-shadow-soft: rgb(0 0 0 / 0.5); /* blurred shadow under the terminal */
+  --color-inner-shadow: rgb(0 0 0 / 0.25); /* terminal screen inset */
 
   /* ── Semantic: screens ── */
   --color-background: var(--neutral-900);
@@ -71,6 +84,7 @@
   /* ── Fonts ── */
   --font-display: 'Core Circus', 'Arial Black', sans-serif;
   --font-headline: 'Backlash Small Caps', 'Marker Felt', fantasy;
+  --font-receipt: 'Courier Prime', 'Courier New', monospace;
   --font-body: 'Open Sans', -apple-system, system-ui, sans-serif;
 
   /* ── Spacing scale (provisional where not from Figma) ── */

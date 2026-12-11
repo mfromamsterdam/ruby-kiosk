@@ -41,6 +41,9 @@ export function topBarItems(step: Step): readonly TopBarItem[] {
       return []
     case 'bookingDetails':
       return ['close']
+    case 'roomKey':
+      // Figma 04: no back — once a key is being made, the check-in is committed.
+      return ['language', 'close']
     default:
       return ['back', 'language', 'close']
   }
@@ -48,13 +51,18 @@ export function topBarItems(step: Step): readonly TopBarItem[] {
 
 /**
  * The thin progress line in the top bar (0–1), or null where Figma has none.
- * Figma shows 60 of 197 px on both Data collection screens; other screens follow later.
+ * Figma: 60 of 197 px on the Data collection screens; 178 of 200 px from Green option to Room key.
  */
 export function topBarProgress(step: Step): number | null {
   switch (step) {
     case 'billing':
     case 'aboutYou':
       return 60 / 197
+    case 'greenOption':
+    case 'paymentOverview':
+    case 'payment':
+    case 'roomKey':
+      return 178 / 198
     default:
       return null
   }

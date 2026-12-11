@@ -1,0 +1,34 @@
+/* Figma: text, then a 2 px line overlapping its last 2 px. */
+.link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.md {
+  composes: button from '../typography.module.css';
+}
+
+.sm {
+  composes: buttonSmall from '../typography.module.css';
+}
+
+.light {
+  color: var(--color-text-primary);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.underline {
+  height: 2px;
+  margin-top: -2px;
+  background: currentColor;
+}
+
+.link:active {
+  opacity: 0.7;
+}

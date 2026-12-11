@@ -1,0 +1,124 @@
+/*
+ * Figma: 9772:6468. The receipt is 700 × 903 at x 60, y 313, running 36 px past
+ * the bottom edge; it is fixed to the bottom of the screen. Positions inside
+ * the receipt are Figma's minus (60, 313).
+ */
+.headline {
+  composes: headline from '../../design-system/typography.module.css';
+  position: absolute;
+  top: 171px;
+  left: 60px;
+  width: 700px;
+  text-align: center;
+  color: var(--color-text-primary);
+}
+
+.receipt {
+  position: absolute;
+  left: 60px;
+  bottom: -36px;
+  width: 700px;
+  height: 903px;
+}
+
+/* Rough top and bottom edges, filled with the receipt colour */
+.paper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.remainingLabel {
+  composes: receipt from '../../design-system/typography.module.css';
+  position: absolute;
+  top: 100px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.amount {
+  composes: receiptAmount from '../../design-system/typography.module.css';
+  position: absolute;
+  top: 131px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--color-text-primary);
+}
+
+.action {
+  position: absolute;
+  top: 255px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.rule {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  border: none;
+  background: var(--color-receipt-rule);
+}
+
+.ruleTop {
+  top: 419px;
+}
+
+.ruleBottom {
+  top: 554px;
+}
+
+/* One receipt line: label left, amount right */
+.line {
+  composes: receipt from '../../design-system/typography.module.css';
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  display: flex;
+  justify-content: space-between;
+  white-space: nowrap;
+  color: var(--color-text-primary);
+}
+
+.totals {
+  top: 452px;
+  right: 28px;
+}
+
+.paid {
+  top: 491px;
+  right: 28px;
+  color: var(--color-credit);
+}
+
+.roomTitle {
+  top: 587px;
+}
+
+.roomLine {
+  top: 626px;
+}
+
+.taxTitle {
+  top: 689px;
+}
+
+.taxLine {
+  top: 728px;
+}
+
+.detail {
+  color: var(--color-text-secondary);
+}
+
+.detail .value {
+  color: var(--color-text-primary);
+}

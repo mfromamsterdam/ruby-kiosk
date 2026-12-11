@@ -15,6 +15,7 @@ import {
   SignaturePad,
   Stepper,
   TextField,
+  TextLink,
 } from '../design-system/components'
 import { countryOptions } from '../i18n/countries'
 import type from '../design-system/typography.module.css'
@@ -103,6 +104,15 @@ export function ComponentGallery({ onClose }: { onClose: () => void }) {
           <div className={styles.inline}>
             <ScrollIndicator visible={isIndicatorShown} label="Scroll down" onPress={() => setIndicatorShown(false)} />
             <Button variant="secondary" onPress={() => setIndicatorShown(true)}>Show</Button>
+          </div>
+        </section>
+
+        <section className={styles.gallerySection}>
+          <h3>Text links</h3>
+          <div className={styles.inline}>
+            <TextLink onPress={() => undefined}>{t('greenOption.no')}</TextLink>
+            <TextLink size="sm" onPress={() => undefined}>{t('help.link')}</TextLink>
+            <TextLink tone="muted" onPress={() => undefined}>{t('help.link')}</TextLink>
           </div>
         </section>
 

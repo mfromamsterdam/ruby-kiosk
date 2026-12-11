@@ -6,13 +6,11 @@ import { AboutYouScreen } from '../features/data-collection/AboutYouScreen'
 import { BillingScreen } from '../features/data-collection/BillingScreen'
 import { FindBookingScreen } from '../features/find-booking/FindBookingScreen'
 import { IntroScreen } from '../features/intro/IntroScreen'
-import {
-  EndScreen,
-  GreenOptionScreen,
-  PaymentOverviewScreen,
-  PaymentScreen,
-  RoomKeyScreen,
-} from '../features/placeholders/PlaceholderScreens'
+import { GreenOptionScreen } from '../features/green-option/GreenOptionScreen'
+import { PaymentOverviewScreen } from '../features/payment-overview/PaymentOverviewScreen'
+import { PaymentScreen } from '../features/payment/PaymentScreen'
+import { EndScreen } from '../features/placeholders/PlaceholderScreens'
+import { RoomKeyScreen } from '../features/room-key/RoomKeyScreen'
 import { IdleWarning } from '../features/shared/IdleWarning'
 import { LanguagePickers } from '../features/shared/LanguagePickers'
 import { useJourney } from '../journey/journeyStore'

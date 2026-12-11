@@ -66,7 +66,7 @@ Intro → Find booking → Booking details → Billing → About you (+ signatur
 |---|---|
 | 60 s without touch (not on Intro/End, not while hardware busy) | "Are you still there?" with countdown |
 | 15 s more | Session wiped, back to Intro in English |
-| Payment declined / cancelled | Stays on Payment with message and "Try again" |
+| Payment declined / cancelled | Stays on Payment with the message under the terminal; tapping the terminal again retries |
 | Key encoding fails | Stays on Room key with message and "Try again" |
 
 ## Open questions (for Mark)

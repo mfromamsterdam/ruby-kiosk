@@ -64,7 +64,8 @@ Japanese, Korean, Chinese fall back to system fonts.
 | `SignaturePad` | Finger drawing kept as lines, so ink colour (5 dots) and thickness (1 / 4 / 8 px menu) restyle the whole signature; reset clears |
 | `Flag` | 50 px flag with 60 px selection ring |
 | `LanguageOption` | Flag + native name; sheet (80 px, highlighted cell) and menu (70 px) variants |
-| `InfoSheet` | Light dialog sliding up; title, message, optional extra, OK button, ✕ |
+| `InfoSheet` | Light dialog sliding up; title, message, optional extra, OK button, ✕. `HelpSheet` (features/shared) = the "I need help" version on Payment and Room key |
+| `TextLink` | Text button with a 2 px underline ("Keep daily room cleaning", "I need help"). Sizes `md` 20 / `sm` 18, tones `light` / `muted` |
 | `BreakdownCard` | White rough-edged card of amounts |
 | `ScrollIndicator` | 50 px "more below" circle with a down arrow (Figma `9767:2192`). Hides by shrinking to 24 px and fading; when it shows again, a fresh arrow rolls in from the top. 30 px from the bottom (or above the keyboard). Tap = scroll to the end |
 | `ScreenScaffold` (features/shared) | Screen template with per-step top bar and bottom buttons. Scrolling screens pass `topBar={{ blurred, condensed, subtitle }}`: progressive blur (5 layers, `--top-blur-max`), and when condensed the progress line moves up 24 px and the subtitle fades in (y 102 → 72), 400 ms |

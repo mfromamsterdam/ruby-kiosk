@@ -1,0 +1,168 @@
+/* Figma: "Payment to be done" (9780:7135) and "Payment successful" (9780:7168). Absolute positions from the frames. */
+
+/* Wavy shape behind the terminal: 500 × 500 at (160, 340), turning slowly (Figma: 45° every 2 s). */
+.wave {
+  position: absolute;
+  left: 160px;
+  top: 340px;
+  width: 500px;
+  height: 500px;
+  pointer-events: none;
+  animation: turn 16s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave {
+    animation: none;
+  }
+}
+
+.headline {
+  composes: headline from '../../design-system/typography.module.css';
+  position: absolute;
+  top: 171px;
+  left: 60px;
+  width: 700px;
+  text-align: center;
+  color: var(--color-text-primary);
+}
+
+/* The tappable illustration covers the canvas; its parts keep Figma's canvas coordinates. */
+.illustration {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.illustration:disabled {
+  cursor: default;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* Soft shadow under the terminal */
+.shadow {
+  position: absolute;
+  left: 246.67px;
+  top: 438.7px;
+  width: 304.659px;
+  height: 577.378px;
+  border-radius: 46.682px;
+  background: var(--color-shadow-soft);
+  filter: blur(76.165px);
+}
+
+.terminal {
+  position: absolute;
+  left: 87px;
+  top: 168.66px;
+  width: 656px;
+  height: 874.667px;
+  object-fit: cover;
+}
+
+/* The terminal's screen: purple while waiting, mint when paid */
+.screen {
+  position: absolute;
+  left: 274px;
+  top: 385px;
+  width: 273px;
+  height: 410px;
+  border-radius: 4px;
+  background: var(--color-terminal-waiting);
+  box-shadow:
+    inset -2px -2px 3px 0 var(--color-inner-shadow),
+    inset 2px 2px 3px 0 var(--color-inner-shadow);
+  transition: background-color 350ms ease-in-out;
+}
+
+.screenSuccess {
+  background: var(--color-terminal-success);
+}
+
+/* Label on the screen: 197 wide, top at 687 */
+.screenLabel {
+  composes: terminalLabel from '../../design-system/typography.module.css';
+  position: absolute;
+  left: 312px;
+  top: 687px;
+  width: 197px;
+  text-align: center;
+  color: var(--color-text-on-accent);
+}
+
+/* Pointing hand: the right 59% of the drawing, in a 506 × 288 window at (274, 396) */
+.point {
+  position: absolute;
+  left: 274px;
+  top: 396px;
+  width: 506px;
+  height: 288px;
+  overflow: hidden;
+}
+
+.point img {
+  position: absolute;
+  top: 0;
+  left: -70.33%;
+  width: 170.33%;
+  height: 100%;
+  max-width: none;
+}
+
+/* "Rock on" hand: turned −19.34°, cut off along the terminal's left edge (Figma mask) */
+.rockOuter {
+  position: absolute;
+  left: -130.25px;
+  top: 176.71px;
+  width: 927.495px;
+  height: 636.57px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rockInner {
+  width: 851px;
+  height: 376px;
+  flex: none;
+  transform: rotate(-19.34deg);
+  -webkit-mask: linear-gradient(#000, #000) 404.246px -14.711px / 505px 539px no-repeat;
+  mask: linear-gradient(#000, #000) 404.246px -14.711px / 505px 539px no-repeat;
+}
+
+.rockInner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Instruction under the terminal: 414 wide, top 1005 */
+.instruction {
+  composes: body from '../../design-system/typography.module.css';
+  position: absolute;
+  top: 1005px;
+  left: 203px;
+  width: 414px;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+/* Bottom: "I need help" or Continue, 50 px from the bottom */
+.footer {
+  position: absolute;
+  bottom: var(--inset-bottom);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+}

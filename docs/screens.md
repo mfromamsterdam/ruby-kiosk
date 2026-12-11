@@ -15,11 +15,11 @@ Status: **placeholder** → **built** (matches Figma) → **reviewed** (Mark che
 | Change name dialog | same (`ConfirmDialog`) | `9767:4668` | built |
 | About you | `features/data-collection/AboutYouScreen.tsx` | `9767:4815` | built |
 | Signature sheet | `features/data-collection/SignatureSheet.tsx` | `9767:5765` (empty), `9767:5854` (signed) | built (thickness menu: own design) |
-| Green option | same | — | placeholder |
-| Payment overview | same | — | placeholder |
-| Payment | same | — | placeholder (simulation works) |
-| Room key | same | — | placeholder (simulation works) |
-| End | same | — | placeholder (auto-return works) |
+| Green option | `features/green-option/GreenOptionScreen.tsx` | `9772:6708` | built |
+| Payment overview | `features/payment-overview/PaymentOverviewScreen.tsx` | `9772:6468` | built (receipt fixed to the bottom, rises + fades in) |
+| Payment | `features/payment/PaymentScreen.tsx` | `9780:7135`, `9780:7168`; help `9775:6971` | built (demo: tap the terminal to pay; wave turns slowly) |
+| Room key | `features/room-key/RoomKeyScreen.tsx` | `9772:6742` | built (demo: tap the tray to encode; status line not in Figma) |
+| End | `features/placeholders/PlaceholderScreens.tsx` | — | placeholder (auto-return works) |
 | Idle warning | `features/shared/IdleWarning.tsx` | — | placeholder (behaviour works) |
 
 | Bell lab: hybrid bell (default) | `features/intro/bell3d/HybridBell.tsx` + `TileSpinner.ts` | the Intro bell images | experiment: drawing as is, only the tiles turn |
