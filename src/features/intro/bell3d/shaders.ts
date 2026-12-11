@@ -1,81 +1,50 @@
 /*
  * The illustrated look of the 3D bell, written as GPU shaders.
  *
- * Every surface works the same way:
- *   1. Work out how light it is (0 = shadow, 1 = highlight), like a pencil value study.
- *   2. Pick the colour for that value from a small palette sampled from the original
- *      illustration (gold, warm mirror greys, black base).
- *   3. Print it with engraving dots: a fine halftone + grain that stays fixed to the
- *      screen, like ink on paper, while the bell turns underneath.
- * The mirror tiles each get their own flat angle, so they flash as the bell turns.
+ * Like the illustration, everything is printed with round dots instead of smooth shading:
+ *   1. Work out how light a spot is (0 = shadow, 1 = highlight).
+ *   2. Gold and the black base are printed as a halftone with a few inks: e.g. gold with dark
+ *      dots in the mid-tones, white with gold dots in the highlights, dark with gold dots in the
+ *      shadows. The dots sit on the surface and follow its shape, so they curve around the ring
+ *      and stretch into dashes towards the edges, as in the drawing.
+ *   3. The mirror tiles are flat-ish, with a fine grain of round specks and cream seams.
+ * All colours are sampled from the illustration (artwork colours, kept here, not in tokens).
  */
 
 export const vertexShader = /* glsl */ `
+  attribute float aS;       // distance along the part's side profile (canvas px)
   varying vec3 vObj;        // position on the part itself (turns with the bell)
+  varying vec3 vObjNormal;  // surface direction on the part itself
   varying vec3 vNormalView; // surface direction as seen from the camera
+  varying float vS;
 
   void main() {
     vObj = position;
+    vObjNormal = normal;
+    vS = aS;
     vNormalView = normalize(normalMatrix * normal);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `
 
-/** Shared helpers: palette ramps, grain, halftone and lighting. */
+/** Shared helpers: lighting, dot patterns and colour ramps. */
 const common = /* glsl */ `
   uniform vec3 uLight;      // key light, camera space (upper left, as in the illustration)
   uniform vec3 uFill;       // weaker light from the other side
-  uniform float uGrain;     // 0 = smooth, 1 = full engraving
-  uniform float uPx;        // device pixels per canvas pixel
+  uniform float uGrain;     // 0 = smooth, 1 = fully printed with dots
   uniform float uGlints;
+  uniform float uRadius;    // the part's typical radius, so dots go evenly around it
+  uniform float uCell;      // dot spacing in canvas px
   uniform mat3 uObjToView;  // turns part directions into camera directions
 
   varying vec3 vObj;
+  varying vec3 vObjNormal;
   varying vec3 vNormalView;
+  varying float vS;
+
+  const float PI = 3.14159265;
 
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float hash3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
-
-  // Colour ramps sampled from the illustration (dark → light).
-  vec3 ramp5(float t, vec3 a, vec3 b, vec3 c, vec3 d, vec3 e) {
-    t = clamp(t, 0.0, 1.0) * 4.0;
-    if (t < 1.0) return mix(a, b, t);
-    if (t < 2.0) return mix(b, c, t - 1.0);
-    if (t < 3.0) return mix(c, d, t - 2.0);
-    return mix(d, e, t - 3.0);
-  }
-  vec3 goldRamp(float t) {
-    return ramp5(t, vec3(0.22, 0.15, 0.05), vec3(0.55, 0.38, 0.12), vec3(0.87, 0.65, 0.29), vec3(0.98, 0.81, 0.46), vec3(1.0, 0.97, 0.86));
-  }
-  vec3 mirrorRamp(float t) {
-    return ramp5(t, vec3(0.08, 0.075, 0.07), vec3(0.21, 0.2, 0.19), vec3(0.45, 0.43, 0.41), vec3(0.76, 0.74, 0.71), vec3(0.99, 0.98, 0.95));
-  }
-  vec3 blackRamp(float t) {
-    return ramp5(t, vec3(0.06, 0.055, 0.05), vec3(0.11, 0.10, 0.095), vec3(0.18, 0.17, 0.16), vec3(0.32, 0.30, 0.28), vec3(0.62, 0.59, 0.56));
-  }
-
-  // Ink coverage of a 45° halftone dot screen at this spot (canvas pixels).
-  float halftone(vec2 p, float tone, float cell) {
-    vec2 q = mat2(0.7071, -0.7071, 0.7071, 0.7071) * p / cell;
-    float d = length(fract(q) - 0.5);
-    float radius = sqrt(clamp(1.0 - tone, 0.0, 1.0)) * 0.64;
-    float aa = 0.6 / cell;
-    return 1.0 - smoothstep(radius - aa, radius + aa, d);
-  }
-
-  // Engraving: halftone dots plus random stipple, darker where the tone is darker.
-  float ink(float tone, float dotWeight) {
-    vec2 p = gl_FragCoord.xy / uPx;
-    float dots = halftone(p, tone, 3.0);
-    float stipple = step(tone + 0.1, hash(floor(p * 1.3)));
-    return clamp(dots * dotWeight + stipple * 0.6, 0.0, 1.0);
-  }
-
-  // Print a colour ramp at a tone: the ramp colour with engraving ink on top.
-  vec3 printed(float tone, vec3 lit, vec3 inkColour, float dotWeight) {
-    float k = ink(tone, dotWeight) * uGrain;
-    return mix(lit, inkColour, k * 0.85);
-  }
 
   // Soft studio "room" a metal surface reflects: bright above, dark below, two lights.
   float environment(vec3 r) {
@@ -85,26 +54,98 @@ const common = /* glsl */ `
     return sky * 0.45 + key * 0.75 + fill;
   }
 
-  // Polished metal also shows light and dark stripes (the room's horizon, windows…).
-  float stripes(vec3 r) {
-    return 0.5 + 0.5 * cos(r.y * 11.0 + 0.6);
+  // Polished metal shows bands: the room's horizon, and windows as upright streaks.
+  float bands(vec3 r) {
+    float horizon = 0.5 + 0.5 * cos(r.y * 10.0 + 0.6);
+    float windows = smoothstep(0.55, 0.9, 0.5 + 0.5 * cos(r.x * 9.0 - 1.2));
+    return horizon * 0.6 + windows * 0.5;
+  }
+
+  // Dot grid on the surface: around the part and along its profile; flat tops use a plain grid.
+  vec2 surfaceCells(float cell) {
+    vec3 n = normalize(vObjNormal);
+    vec2 p;
+    if (abs(n.y) > 0.8) {
+      p = vObj.xz / cell;
+    } else {
+      float around = max(3.0, floor(2.0 * PI * uRadius / cell + 0.5));
+      p = vec2(atan(vObj.z, vObj.x) / (2.0 * PI) * around, vS / cell);
+    }
+    p.x += 0.5 * mod(floor(p.y), 2.0); // staggered rows, like a printing screen
+    return p;
+  }
+
+  // How much of this spot is covered by a dot, for a given coverage (0–1). Round dots that
+  // grow until they touch, then turn into round holes: a classic halftone.
+  // Where the dots would get smaller than a pixel (surfaces seen edge-on) they fade to their
+  // average tone instead of turning into stripes.
+  float dotInk(vec2 p, float coverage) {
+    float blur = length(fwidth(p));
+    float aa = clamp(blur * 0.7, 0.02, 0.45);
+    coverage = clamp(coverage, 0.0, 1.0);
+    float ink;
+    if (coverage < 0.5) {
+      float r = sqrt(coverage / PI);
+      ink = 1.0 - smoothstep(r - aa, r + aa, length(fract(p) - 0.5));
+    } else {
+      float hole = sqrt((1.0 - coverage) / PI);
+      ink = smoothstep(hole - aa, hole + aa, length(fract(p + 0.5) - 0.5));
+    }
+    return mix(ink, coverage, smoothstep(0.35, 0.8, blur));
+  }
+
+  // Halftone with four inks, dark → light. Between two neighbouring inks the darker one is
+  // printed as dots on the lighter one, so every tone is made of crisp dots.
+  vec3 halftone4(float tone, vec2 p, vec3 c0, vec3 c1, vec3 c2, vec3 c3) {
+    float t = clamp(tone, 0.0, 0.999) * 3.0;
+    float band = floor(t);
+    float f = t - band;
+    vec3 dark = band < 1.0 ? c0 : band < 2.0 ? c1 : c2;
+    vec3 light = band < 1.0 ? c1 : band < 2.0 ? c2 : c3;
+    vec3 printedColour = mix(light, dark, dotInk(p, 1.0 - f));
+    vec3 smoothColour = mix(dark, light, f);
+    return mix(smoothColour, printedColour, uGrain);
+  }
+
+  // Small round specks scattered on a grid (one possible speck per cell): grain, sand.
+  float specks(vec2 p, float density, float radius) {
+    vec2 c = floor(p);
+    if (hash(c) > density) return 0.0;
+    vec2 centre = vec2(hash(c + 3.1), hash(c + 7.7)) * 0.5 + 0.25;
+    float blur = length(fwidth(p));
+    float aa = clamp(blur * 0.7, 0.02, 0.4);
+    float speck = 1.0 - smoothstep(radius - aa, radius + aa, length(fract(p) - centre));
+    return speck * (1.0 - smoothstep(0.35, 0.8, blur)); // too small to see: leave them out
   }
 `
 
-/** Polished gold: stem, collar, ring and button. */
+/** Polished gold: ring, collar, stem and button. */
 export const goldFragment = /* glsl */ `
   ${common}
   void main() {
     vec3 n = normalize(vNormalView);
     if (!gl_FrontFacing) n = -n;
-    vec3 v = vec3(0.0, 0.0, 1.0);
-    vec3 r = reflect(-v, n);
+    vec3 r = reflect(vec3(0.0, 0.0, -1.0), n);
     float diffuse = max(dot(n, uLight), 0.0);
-    float spec = pow(max(dot(r, uLight), 0.0), 30.0);
-    float tone = 0.12 + diffuse * 0.32 + environment(r) * 0.45 + stripes(r) * 0.42 + spec * 0.8;
-    // brighten for the ink that goes on top, so the average value stays right
-    vec3 lit = goldRamp(tone + 0.12 * uGrain);
-    vec3 colour = printed(tone, lit, goldRamp(0.05), 0.7);
+    float spec = pow(max(dot(r, uLight), 0.0), 24.0);
+    float tone = 0.05 + diffuse * 0.32 + environment(r) * 0.38 + bands(r) * 0.32 + spec * 0.9;
+    // Flat tops (the button) get the illustration's sweep: bright at the front left, dark at the back right.
+    vec3 on = normalize(vObjNormal);
+    if (on.y > 0.8) {
+      vec3 p = uObjToView * vec3(vObj.x, 0.0, vObj.z);
+      float sweep = clamp(0.5 - p.x / (uRadius * 2.2) - p.y / (uRadius * 3.0), 0.0, 1.0);
+      tone = mix(tone, 0.15 + sweep * 0.95, 0.75);
+    }
+    tone = smoothstep(0.0, 1.0, tone); // a bit more contrast, like the print
+
+    vec3 colour = halftone4(
+      tone,
+      surfaceCells(uCell),
+      vec3(0.11, 0.07, 0.02),  // shadow ink
+      vec3(0.55, 0.37, 0.10),  // deep gold
+      vec3(0.90, 0.68, 0.30),  // gold
+      vec3(1.0, 0.97, 0.88)    // highlight (paper white)
+    );
     gl_FragColor = vec4(colour, 1.0);
   }
 `
@@ -112,12 +153,25 @@ export const goldFragment = /* glsl */ `
 /** The disco dome: rows of small square mirrors, each flashing on its own. */
 export const mirrorFragment = /* glsl */ `
   ${common}
-  uniform float uRows;   // tile rows from the rim to the top
+  uniform float uRows;     // tile rows from the rim to the top
+  uniform float uSquash;   // the dome's flattening (height / radius)
+  uniform float uCollar;   // where the collar sits (height on the dome, 0–1), for its shadow
 
-  const float PI = 3.14159265;
+  vec3 mirrorRamp(float t) {
+    vec3 a = vec3(0.07, 0.065, 0.06);
+    vec3 b = vec3(0.22, 0.21, 0.2);
+    vec3 c = vec3(0.47, 0.45, 0.43);
+    vec3 d = vec3(0.77, 0.75, 0.72);
+    vec3 e = vec3(0.98, 0.97, 0.93);
+    t = clamp(t, 0.0, 1.0) * 4.0;
+    if (t < 1.0) return mix(a, b, t);
+    if (t < 2.0) return mix(b, c, t - 1.0);
+    if (t < 3.0) return mix(c, d, t - 2.0);
+    return mix(d, e, t - 3.0);
+  }
 
   void main() {
-    vec3 dir = normalize(vObj * vec3(1.0, 1.0 / 0.88, 1.0)); // undo the dome's flattening for the tile grid
+    vec3 dir = normalize(vObj * vec3(1.0, 1.0 / uSquash, 1.0)); // the tile grid ignores the flattening
     float lat = asin(clamp(dir.y, 0.0, 1.0));
     float lon = atan(dir.z, dir.x);
 
@@ -128,7 +182,8 @@ export const mirrorFragment = /* glsl */ `
     float perRow = max(6.0, floor(2.0 * PI * cos(latC) / dLat));
     float u = (lon + PI) / (2.0 * PI) * perRow;
     float col = floor(u);
-    vec2 inTile = vec2(fract(u), fract(lat / dLat));
+    float v = lat / dLat;
+    vec2 inTile = vec2(fract(u), fract(v));
 
     float seed = hash(vec2(row, col));
     float seed2 = hash(vec2(col * 1.7, row * 3.1));
@@ -142,62 +197,79 @@ export const mirrorFragment = /* glsl */ `
     vec3 r = reflect(vec3(0.0, 0.0, -1.0), n);
 
     // Mirror value: its own shade, what it reflects, and a flash when it catches the light.
-    float own = 0.02 + 0.98 * pow(seed, 1.5);
+    float own = 0.03 + 0.97 * pow(seed, 2.0);
     float reflected = environment(r);
     float flash = pow(max(dot(r, uLight), 0.0), 60.0) * 1.8 + pow(max(dot(r, uFill), 0.0), 90.0) * 0.7;
     vec3 smoothN = normalize(vNormalView);
-    float facing = 0.72 + 0.28 * max(smoothN.z, 0.0); // a little darker towards the edge
-    facing *= 0.45 + 0.55 * smoothstep(0.0, 0.3, lat); // shadow where the dome meets the ring
-    // The soft warm glow on the lit side of the dome (upper left in the illustration).
+    float facing = 0.72 + 0.28 * max(smoothN.z, 0.0);
     float glow = pow(max(dot(smoothN, normalize(uLight + vec3(0.0, 0.0, 1.0))), 0.0), 5.0);
-    float tone = (own * 0.8 + reflected * 0.3) * facing + glow * 0.22 + flash * uGlints;
+    // A slight gradient across each tile, as if each mirror were drawn by hand.
+    float shade = mix(0.9, 1.08, inTile.y) * mix(1.04, 0.94, inTile.x);
+    float tone = ((own * 0.8 + reflected * 0.3) * facing + glow * 0.22) * shade + flash * uGlints;
 
     bool isGold = seed2 < 0.06 || (flash > 0.35 && seed3 < 0.45);
-    vec3 lit = isGold ? goldRamp(tone + 0.1 * uGrain) : mirrorRamp(tone + 0.1 * uGrain);
-    vec3 inkColour = isGold ? goldRamp(0.05) : mirrorRamp(0.0);
-    vec3 colour = printed(min(tone, 1.0), lit, inkColour, 0.3);
-    colour = mix(colour, colour * vec3(1.1, 1.0, 0.82), glow * 0.45); // warm light on the lit side
+    vec3 base = mirrorRamp(tone);
+    if (isGold) base = mix(vec3(0.42, 0.29, 0.09), vec3(1.0, 0.86, 0.55), clamp(tone, 0.0, 1.0));
+    base = mix(base, base * vec3(1.08, 1.0, 0.85), glow * 0.4); // warm light on the lit side
 
-    // Thin warm seams between the mirrors.
+    // Fine grain of round specks: darker specks in the darker tiles, light specks in the light ones.
+    vec2 grainCells = vec2(u, v) * 9.0;
+    float darkSpecks = specks(grainCells, (1.0 - clamp(tone, 0.0, 1.0)) * 0.55 + 0.08, 0.2);
+    float lightSpecks = specks(grainCells + 17.0, clamp(tone, 0.0, 1.0) * 0.35, 0.18);
+    vec3 colour = base;
+    colour = mix(colour, colour * 0.55, darkSpecks * uGrain);
+    colour = mix(colour, min(colour * 1.35 + 0.08, vec3(1.0)), lightSpecks * uGrain);
+
+    // Cream seams between the mirrors.
     vec2 edge = min(inTile, 1.0 - inTile);
-    float widthU = fwidth(u) * 0.9 + 0.025;
-    float widthV = fwidth(lat / dLat) * 0.9 + 0.035;
-    float seam = 1.0 - min(smoothstep(0.0, widthU, edge.x), smoothstep(0.0, widthV, edge.y));
-    colour = mix(colour, vec3(0.55, 0.48, 0.38), seam * 0.75);
+    float wu = fwidth(u) * 1.2;
+    float wv = fwidth(v) * 1.2;
+    float seam = 1.0 - min(smoothstep(0.0, wu, edge.x), smoothstep(0.0, wv, edge.y));
+    colour = mix(colour, vec3(0.9, 0.84, 0.72) * (0.55 + 0.45 * facing), seam * 0.9);
+
+    // Dark contact shadows: under the ring's lip and around the collar.
+    float underRing = 1.0 - smoothstep(0.0, 0.09, lat);
+    float aroundCollar = smoothstep(uCollar - 0.035, uCollar - 0.005, dir.y);
+    colour *= 1.0 - max(underRing * 0.85, aroundCollar * 0.92);
 
     gl_FragColor = vec4(colour, 1.0);
   }
 `
 
-/** Black base with a sparkly, sand-blasted finish. */
+/** Black base: dark with sand specks, more and brighter specks where lit, bright rounded edges. */
 export const baseFragment = /* glsl */ `
   ${common}
   void main() {
     vec3 n = normalize(vNormalView);
     vec3 r = reflect(vec3(0.0, 0.0, -1.0), n);
     float diffuse = max(dot(n, uLight), 0.0);
-    float spec = pow(max(dot(r, uLight), 0.0), 12.0);
-    // Rounded edges of the two tiers catch a line of light, as in the illustration.
-    float edge = smoothstep(0.25, 0.6, n.y) * (1.0 - smoothstep(0.8, 0.97, n.y));
-    float tone = 0.12 + diffuse * 0.3 + environment(r) * 0.3 + spec * 0.4 + edge * 0.35;
+    float spec = pow(max(dot(r, uLight), 0.0), 18.0);
+    // Rounded edges of the two tiers catch a thin line of light, as in the illustration.
+    float ny = normalize(vObjNormal).y;
+    float crest = smoothstep(0.38, 0.6, ny) * (1.0 - smoothstep(0.7, 0.88, ny));
+    float tone = 0.05 + diffuse * 0.22 + environment(r) * 0.08 + spec * 0.2 + crest * (0.15 + diffuse * 0.4);
+    tone = clamp(tone, 0.0, 1.0);
 
-    vec3 colour = blackRamp(tone * 0.8);
-    // Specks of light in the finish: more of them where it's lit. They turn with the bell.
-    float speck = hash3(floor(vObj * 0.8));
-    float density = (0.18 + tone * 0.7) * (0.3 + uGrain * 0.7);
-    colour = mix(colour, blackRamp(0.75 + tone * 0.25), step(1.0 - density, speck) * 0.85);
-    // Dark grain from the print.
-    colour *= 1.0 - ink(tone + 0.25, 0.3) * uGrain * 0.35;
+    vec2 cells = surfaceCells(uCell);
+    vec3 black = vec3(0.07, 0.065, 0.06);
+    vec3 light = vec3(0.82, 0.79, 0.75);
+    vec3 colour = mix(black, vec3(0.13, 0.125, 0.12), tone);
+    // Sand: fine light specks, denser and brighter where it's lit.
+    float sand = specks(cells * 1.1 + 11.0, 0.45 + tone * 0.5, 0.2 + tone * 0.12);
+    float grit = specks(cells * 1.9 + 5.0, 0.4 + tone * 0.4, 0.17);
+    colour = mix(colour, light * (0.55 + 0.45 * tone), sand * uGrain * 0.8);
+    colour = mix(colour, light * 0.38, grit * uGrain * 0.7);
+    // The brightest edges become light with dark dots, like the drawing.
+    float edgeLight = smoothstep(0.45, 0.95, tone) * 0.85;
+    colour = mix(colour, mix(light, black, dotInk(cells, 1.0 - edgeLight)), edgeLight * mix(0.6, 1.0, uGrain));
     gl_FragColor = vec4(colour, 1.0);
   }
 `
 
-/** The dark outline: the back of each part, pushed out a few pixels. */
+/** The dark outline: a slightly larger copy of each part, seen from inside. */
 export const outlineVertex = /* glsl */ `
-  uniform float uOutline;
   void main() {
-    vec3 pushed = position + normal * uOutline;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(pushed, 1.0);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `
 

@@ -1,5 +1,6 @@
 import {
   BackSide,
+  BufferAttribute,
   Group,
   LatheGeometry,
   Matrix3,
@@ -31,12 +32,16 @@ const PROFILES = {
   // Two black tiers with rounded tops, as in the illustration.
   base: [
     [0, 0], [282, 0], [288, 4], [290, 16], [289, 28], [285, 36], [277, 42], [268, 45],
-    [265, 48], [264, 56], [264, 74], [262, 84], [257, 91], [250, 96], [246, 100], [244, 112], [0, 112],
+    [265, 48], [264, 56], [264, 74], [262, 84], [257, 91], [252, 96], [249, 100], [248, 108], [0, 108],
   ],
   ring: [
-    [0, 110], [240, 110], [245, 113], [246, 128], [243, 132], [246, 136], [246, 158], [244, 163], [238, 165], [0, 165],
+    [0, 100], [240, 100], [245, 113], [246, 128], [243, 132], [246, 136], [246, 158], [244, 163], [238, 165], [0, 165],
   ],
-  collar: [[0, 332], [62, 332], [64, 337], [62, 344], [46, 346], [44, 352], [36, 356], [0, 356]],
+  // Stacked rings around the stem: a wide flat ring, a middle ring, a small top ring.
+  collar: [
+    [0, 330], [68, 330], [70, 334], [68, 339], [55, 341], [53, 350], [50, 354], [41, 355],
+    [39, 363], [36, 367], [28, 368], [0, 368],
+  ],
   stem: [[0, 346], [25, 346], [25, 426], [33, 429], [36, 437], [33, 445], [27, 449], [0, 449]],
   button: [[0, 449], [58, 449], [89, 451], [97, 455], [97, 464], [93, 468], [70, 469.5], [0, 470]],
 } as const
@@ -65,7 +70,9 @@ export class BellScene {
   private bell = new Group()
   private button = new Group()
   private materials: ShaderMaterial[] = []
-  private outlines: ShaderMaterial[] = []
+  private outlineMaterial = new ShaderMaterial({ vertexShader: outlineVertex, fragmentShader: outlineFragment, side: BackSide })
+  private outlineParts: Array<{ mesh: Mesh; build: (width: number) => BufferGeometry }> = []
+  private outlineWidth = -1
   private settings: BellSettings
   private frame = 0
   private lastTime = 0
@@ -127,8 +134,15 @@ export class BellScene {
       material.uniforms.uGrain!.value = settings.grain
       material.uniforms.uGlints!.value = settings.glints
     }
-    for (const material of this.outlines) material.uniforms.uOutline!.value = settings.outline
-    for (const material of this.outlines) material.visible = settings.outline > 0
+    // The outline is a slightly larger copy of each part; rebuild it when its width changes.
+    if (settings.outline !== this.outlineWidth) {
+      this.outlineWidth = settings.outline
+      for (const part of this.outlineParts) {
+        part.mesh.geometry.dispose()
+        part.mesh.geometry = part.build(settings.outline)
+        part.mesh.visible = settings.outline > 0
+      }
+    }
   }
 
   /** Match the drawing resolution to the screen (sharp on the iPad's Retina display). */
@@ -136,7 +150,6 @@ export class BellScene {
     const ratio = Math.min(window.devicePixelRatio || 1, 2) * this.pixelScale()
     this.renderer.setPixelRatio(ratio)
     this.renderer.setSize(BELL_VIEW.width, BELL_VIEW.height, false)
-    for (const material of this.materials) material.uniforms.uPx!.value = ratio
   }
 
   /** Ring once: button down and up, the bell shivers. */
@@ -155,30 +168,26 @@ export class BellScene {
     this.scene.traverse((object) => {
       if (object instanceof Mesh) object.geometry.dispose()
     })
-    for (const material of [...this.materials, ...this.outlines]) material.dispose()
+    for (const material of [...this.materials, this.outlineMaterial]) material.dispose()
     this.renderer.dispose()
   }
 
   // ── Building the bell ─────────────────────────────────────────────
 
   private build() {
-    const gold = () => this.surface(goldFragment)
-    this.addPart(this.bell, lathe(PROFILES.base), this.surface(baseFragment))
-    this.addPart(this.bell, lathe(PROFILES.ring), gold())
-    const dome = new SphereGeometry(DOME.radius, 160, 64, 0, turn, 0, Math.PI / 2)
-    dome.scale(1, DOME.squash, 1)
-    dome.computeVertexNormals()
-    const domeMaterial = this.surface(mirrorFragment, { uRows: { value: DOME.rows } })
-    const domeMesh = this.addPart(this.bell, dome, domeMaterial)
-    domeMesh.position.y = DOME.centre
-    this.addPart(this.bell, lathe(PROFILES.collar), gold())
-    this.addPart(this.button, lathe(PROFILES.stem), gold())
-    this.addPart(this.button, lathe(PROFILES.button), gold())
+    // Dot spacing per material (canvas px), as in the illustration: big dots on gold, finer on the base.
+    const gold = (radius: number) => this.surface(goldFragment, radius, 4.2)
+    this.addPart(this.bell, PROFILES.base, this.surface(baseFragment, 270, 3.4), true)
+    this.addPart(this.bell, PROFILES.ring, gold(246), true)
+    this.addDome()
+    this.addPart(this.bell, PROFILES.collar, gold(60), true)
+    this.addPart(this.button, PROFILES.stem, gold(26), true)
+    this.addPart(this.button, PROFILES.button, gold(97), true)
     this.bell.add(this.button)
     this.scene.add(this.bell)
   }
 
-  private surface(fragmentShader: string, extra: Record<string, { value: unknown }> = {}) {
+  private surface(fragmentShader: string, radius: number, cell: number, extra: Record<string, { value: unknown }> = {}) {
     const material = new ShaderMaterial({
       vertexShader,
       fragmentShader,
@@ -186,8 +195,9 @@ export class BellScene {
         uLight: { value: new Vector3() },
         uFill: { value: new Vector3() },
         uGrain: { value: 1 },
-        uPx: { value: 2 },
         uGlints: { value: 1 },
+        uRadius: { value: radius },
+        uCell: { value: cell },
         uObjToView: { value: new Matrix3() },
         ...extra,
       },
@@ -196,18 +206,31 @@ export class BellScene {
     return material
   }
 
-  private addPart(parent: Group, geometry: BufferGeometry, material: ShaderMaterial) {
-    const mesh = new Mesh(geometry, material)
-    const outlineMaterial = new ShaderMaterial({
-      vertexShader: outlineVertex,
-      fragmentShader: outlineFragment,
-      uniforms: { uOutline: { value: 3 } },
-      side: BackSide,
-    })
-    this.outlines.push(outlineMaterial)
-    mesh.add(new Mesh(geometry, outlineMaterial))
+  /** A turned part, plus (optionally) its outline: a copy grown by the outline width, seen from inside. */
+  private addPart(parent: Group, profile: Profile, material: ShaderMaterial, outlined: boolean) {
+    const mesh = new Mesh(lathe(profile), material)
     parent.add(mesh)
-    return mesh
+    if (outlined) {
+      const outline = new Mesh(lathe(offsetProfile(profile, 0)), this.outlineMaterial)
+      outline.renderOrder = -1
+      mesh.add(outline)
+      this.outlineParts.push({ mesh: outline, build: (width) => lathe(offsetProfile(profile, width)) })
+    }
+  }
+
+  private addDome() {
+    const material = this.surface(mirrorFragment, DOME.radius, 4, {
+      uRows: { value: DOME.rows },
+      uSquash: { value: DOME.squash },
+      uCollar: { value: Math.sqrt(1 - (70 / DOME.radius) ** 2) },
+    })
+    const mesh = new Mesh(dome(DOME.radius, DOME.squash * DOME.radius), material)
+    mesh.position.y = DOME.centre
+    const outline = new Mesh(dome(DOME.radius, DOME.squash * DOME.radius), this.outlineMaterial)
+    outline.renderOrder = -1
+    mesh.add(outline)
+    this.outlineParts.push({ mesh: outline, build: (width) => dome(DOME.radius + width, DOME.squash * DOME.radius + width) })
+    this.bell.add(mesh)
   }
 
   // ── Every frame ───────────────────────────────────────────────────
@@ -334,11 +357,56 @@ export class BellScene {
   }
 }
 
-function lathe(points: ReadonlyArray<readonly [number, number]>) {
-  return new LatheGeometry(
-    points.map(([r, h]) => new Vector2(r, h)),
-    160,
+type Profile = ReadonlyArray<readonly [number, number]>
+
+/**
+ * A turned part from its side profile, with "aS": how far along the profile each point
+ * is. The print dots use it to run evenly along the surface.
+ */
+function lathe(profile: Profile) {
+  const segments = 160
+  const geometry = new LatheGeometry(
+    profile.map(([r, h]) => new Vector2(r, h)),
+    segments,
   )
+  const lengths: number[] = [0]
+  for (let j = 1; j < profile.length; j++) {
+    const [r0, h0] = profile[j - 1]!
+    const [r1, h1] = profile[j]!
+    lengths.push(lengths[j - 1]! + Math.hypot(r1 - r0, h1 - h0))
+  }
+  const count = geometry.attributes.position!.count
+  const along = new Float32Array(count)
+  for (let k = 0; k < count; k++) along[k] = lengths[k % profile.length]!
+  geometry.setAttribute('aS', new BufferAttribute(along, 1))
+  return geometry
+}
+
+/** The flattened half ball of mirrors. */
+function dome(radius: number, height: number) {
+  const geometry = new SphereGeometry(radius, 160, 64, 0, turn, 0, Math.PI / 2)
+  geometry.scale(1, height / radius, 1)
+  geometry.computeVertexNormals()
+  geometry.setAttribute('aS', new BufferAttribute(new Float32Array(geometry.attributes.position!.count), 1))
+  return geometry
+}
+
+/**
+ * The profile grown outwards by `width` (for the outline). Each point moves along the
+ * average direction of its two neighbouring edges; points on the axis stay on the axis.
+ */
+function offsetProfile(profile: Profile, width: number): Profile {
+  return profile.map(([r, h], j) => {
+    const [pr, ph] = profile[Math.max(0, j - 1)]!
+    const [nr, nh] = profile[Math.min(profile.length - 1, j + 1)]!
+    // Outward normal of the edge from previous to next point: (dh, -dr).
+    let nx = nh - ph
+    let ny = -(nr - pr)
+    const length = Math.hypot(nx, ny) || 1
+    nx /= length
+    ny /= length
+    return [r === 0 ? 0 : Math.max(0, r + nx * width), h + ny * width] as const
+  })
 }
 
 function clamp(value: number, min: number, max: number) {

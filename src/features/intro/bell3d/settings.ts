@@ -16,7 +16,7 @@ export interface BellSettings {
   lightAngle: number
   /** Brightness of the flashes on the mirror tiles. */
   glints: number
-  /** Amount of engraving dots and grain (0 = smooth, 1 = like the print). */
+  /** Amount of engraving dots (0 = smooth shading, 1 = printed with dots like the illustration). */
   grain: number
   /** Dark outline around the bell, in canvas pixels. */
   outline: number
@@ -33,8 +33,8 @@ export const DEFAULT_SETTINGS: BellSettings = {
   tilt: 30,
   lightAngle: -40,
   glints: 1,
-  grain: 0.75,
-  outline: 3,
+  grain: 1,
+  outline: 2,
   pressDepth: 40,
   attractLoop: 1,
 }
@@ -55,7 +55,7 @@ export const SETTING_RANGES: readonly SettingRange[] = [
   { key: 'tilt', label: 'Camera tilt (°)', min: 10, max: 50, step: 1 },
   { key: 'lightAngle', label: 'Light angle (°)', min: -90, max: 90, step: 5 },
   { key: 'glints', label: 'Tile flashes', min: 0, max: 2, step: 0.05 },
-  { key: 'grain', label: 'Engraving dots', min: 0, max: 1, step: 0.05 },
+  { key: 'grain', label: 'Print dots (0 = smooth)', min: 0, max: 1, step: 0.05 },
   { key: 'outline', label: 'Outline (px)', min: 0, max: 8, step: 0.5 },
   { key: 'pressDepth', label: 'Press depth (px)', min: 10, max: 60, step: 1 },
   { key: 'attractLoop', label: 'Attract loop (0 / 1)', min: 0, max: 1, step: 1 },
