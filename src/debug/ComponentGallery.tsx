@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   BreakdownCard,
   Button,
@@ -18,6 +18,7 @@ import {
   TextLink,
 } from '../design-system/components'
 import { countryOptions } from '../i18n/countries'
+import { FlipCounter } from '../features/shared/FlipCounter'
 import type from '../design-system/typography.module.css'
 import { INTRO_PICKS } from '../i18n/languages'
 import { useLocale, useT } from '../i18n/useT'
@@ -79,7 +80,14 @@ export function ComponentGallery({ onClose }: { onClose: () => void }) {
         </section>
 
         <section className={styles.gallerySection}>
-          <h3>Buttons</h3>
+          <h3>Flip counter (Still with us?)</h3>
+          <span className={styles.paper} style={{ padding: 24, display: 'inline-block' }}>
+            <GalleryFlipCounter />
+          </span>
+        </section>
+
+        <section className={styles.gallerySection}>
+          <h3>Buttons (hold one down to see its pressed colour)</h3>
           <div className={styles.inline}>
             <Button onPress={() => undefined}>{t('booking.continue')}</Button>
             <Button variant="secondary" onPress={() => undefined}>{t('booking.notMine')}</Button>
@@ -215,4 +223,14 @@ export function ComponentGallery({ onClose }: { onClose: () => void }) {
       />
     </div>
   )
+}
+
+/** Counts 15 … 0 and starts again, so the flip can be watched. */
+function GalleryFlipCounter() {
+  const [value, setValue] = useState(15)
+  useEffect(() => {
+    const timer = window.setInterval(() => setValue((v) => (v === 0 ? 15 : v - 1)), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+  return <FlipCounter value={value} />
 }

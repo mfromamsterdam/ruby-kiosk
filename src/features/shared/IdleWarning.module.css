@@ -1,35 +1,69 @@
-/* "Are you still there?" — design pending (Phase 7). */
+/* "Still with us?" — Figma 9800:11260: a 700 wide paper panel with rough 10 px edges, centred on a 60 % black scrim. */
 .scrim {
   position: absolute;
   inset: 0;
+  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--color-scrim);
-  z-index: 40;
 }
 
 .panel {
   display: flex;
   flex-direction: column;
+  width: calc(var(--canvas-width) - 2 * var(--content-margin));
+}
+
+.edgeTop,
+.edgeBottom {
+  display: block;
+  height: var(--dialog-edge);
+  background: var(--color-paper);
+  -webkit-mask: url('../../assets/images/shapes/dialog-edge.svg') center / 100% 100% no-repeat;
+  mask: url('../../assets/images/shapes/dialog-edge.svg') center / 100% 100% no-repeat;
+}
+
+/* Figma: the top edge is the same tear, mirrored left to right. */
+.edgeTop {
+  transform: scaleX(-1);
+}
+
+.edgeBottom {
+  transform: scaleY(-1);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  gap: var(--space-50);
+  padding: var(--space-60) 0;
+  background: var(--color-paper);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-40);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-24);
-  width: 600px;
-  padding: var(--space-60);
-  background: var(--color-background);
+  width: 564px;
   text-align: center;
 }
 
-.count {
-  font: 120px/1 var(--font-display);
-  color: var(--color-accent);
-}
-
 .title {
-  composes: title from '../../design-system/typography.module.css';
+  composes: sheetTitle from '../../design-system/typography.module.css';
+  color: var(--color-text-on-paper);
 }
 
 .message {
   composes: body from '../../design-system/typography.module.css';
-  color: var(--color-text-secondary);
+  color: var(--color-text-on-paper-secondary);
+  white-space: pre-line;
 }

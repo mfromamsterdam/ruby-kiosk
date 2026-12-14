@@ -46,6 +46,12 @@
   mask-image: url('../../assets/images/shapes/button-edge-right.svg');
 }
 
+/* Pressed: darker yellow */
+.primary[data-pressed] .label,
+.primary[data-pressed] .edge {
+  background: var(--color-accent-pressed);
+}
+
 /* Secondary: hairlines top and bottom, rough outlined sides. White text on dark, black text on light dialogs. */
 .secondary,
 .secondaryLight {
@@ -77,4 +83,12 @@
 .secondaryLight .edgeRight {
   -webkit-mask-image: url('../../assets/images/shapes/outline-edge-right.svg');
   mask-image: url('../../assets/images/shapes/outline-edge-right.svg');
+}
+
+/* Pressed: the outline lights up on dark screens and darkens on paper */
+.secondary[data-pressed] {
+  --outline: var(--color-outline-pressed);
+}
+.secondaryLight[data-pressed] {
+  --outline: var(--color-outline-light-pressed);
 }

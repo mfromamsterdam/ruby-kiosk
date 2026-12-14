@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { canGoBack, nextStep } from '../../src/journey/rules'
-import type { Step } from '../../src/journey/steps'
+import { idleBehaviour, type Step } from '../../src/journey/steps'
 import type { Reservation } from '../../src/models/reservation'
 import { SAMPLE_BOOKINGS, toReservation } from '../../src/services/mocks/sampleBookings'
 import { emptyGuest, type GuestDetails } from '../../src/models/guest'
@@ -37,7 +37,7 @@ function sample(lastName: string): Reservation {
 /** Walk a guest through the flow, doing what each screen would do. */
 function walk(reservation: Reservation): Step[] {
   let session: SessionSnapshot = { ...emptySession }
-  let step: Step = 'intro'
+  let step: Step = 'screensaver'
   const visited: Step[] = [step]
   for (let i = 0; i < 20; i++) {
     if (step === 'findBooking') session = { ...session, reservation }
@@ -55,7 +55,7 @@ function walk(reservation: Reservation): Step[] {
 
 test('city tax due (Toonen) goes through Payment', () => {
   expect(walk(sample('Toonen'))).toEqual([
-    'intro', 'findBooking', 'bookingDetails', 'billing', 'aboutYou', 'greenOption', 'paymentOverview', 'payment', 'roomKey', 'end',
+    'screensaver', 'intro', 'findBooking', 'bookingDetails', 'billing', 'aboutYou', 'greenOption', 'paymentOverview', 'payment', 'roomKey', 'end',
   ])
 })
 
@@ -65,7 +65,7 @@ test('balance due (Murphy) goes through Payment', () => {
 
 test('prepaid (Rossi) skips Payment', () => {
   expect(walk(sample('Rossi'))).toEqual([
-    'intro', 'findBooking', 'bookingDetails', 'billing', 'aboutYou', 'greenOption', 'paymentOverview', 'roomKey', 'end',
+    'screensaver', 'intro', 'findBooking', 'bookingDetails', 'billing', 'aboutYou', 'greenOption', 'paymentOverview', 'roomKey', 'end',
   ])
 })
 
@@ -89,6 +89,7 @@ test('no back button after paying, on Room key, Intro or End', () => {
   expect(canGoBack('payment', paid)).toBe(false)
   expect(canGoBack('roomKey', emptySession)).toBe(false)
   expect(canGoBack('intro', emptySession)).toBe(false)
+  expect(canGoBack('screensaver', emptySession)).toBe(false)
   expect(canGoBack('end', emptySession)).toBe(false)
   expect(canGoBack('findBooking', emptySession)).toBe(true)
 })
@@ -110,4 +111,17 @@ test('About you needs nationality, a real date of birth and a signature', () => 
   expect(
     nextStep('aboutYou', { ...session, guest: { ...completeGuest, dateOfBirth: { day: '31', month: '02', year: '1990' } } }),
   ).toBeNull()
+})
+
+test('a tap on the screensaver opens the bell screen', () => {
+  expect(nextStep('screensaver', emptySession)).toBe('intro')
+})
+
+test('walking away: warning during a check-in, quietly back from the bell, nothing on screensaver or End', () => {
+  expect(idleBehaviour('screensaver')).toBe('none')
+  expect(idleBehaviour('end')).toBe('none')
+  expect(idleBehaviour('intro')).toBe('quiet')
+  for (const step of ['findBooking', 'bookingDetails', 'billing', 'aboutYou', 'greenOption', 'paymentOverview', 'payment', 'roomKey'] as const) {
+    expect(idleBehaviour(step)).toBe('warn')
+  }
 })

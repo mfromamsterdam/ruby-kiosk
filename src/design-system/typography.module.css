@@ -139,7 +139,7 @@
 .terminalLabel {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.6;
 }
 
@@ -167,4 +167,13 @@
   font-size: 80px;
   line-height: 1.4;
   letter-spacing: -1.6px;
+}
+
+/* The "Still with us?" countdown digits (Figma 9800:11260). */
+.flipNumber {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 160px;
+  line-height: 1.3;
+  letter-spacing: -32px;
 }

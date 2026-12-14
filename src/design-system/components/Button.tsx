@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import styles from './Button.module.css'
 
 interface ButtonProps {
@@ -15,15 +16,27 @@ interface ButtonProps {
 
 /**
  * The main text button. Figma: "Buttons [NEW]".
- * Pressed state: to be designed (the letter roll was tried and parked on 2026-12-11).
+ *
+ * Pressed state (Figma 9823:11828): a simple colour change while a finger is on it.
+ * Yellow tape turns darker yellow; outlined buttons get a lighter outline on dark
+ * screens and a darker one on paper. Tracked with pointer events rather than CSS
+ * :active, because iPad Safari only shows :active reliably with extra tricks.
  */
 export function Button({ children, variant = 'primary', disabled = false, onPress, testId }: ButtonProps) {
+  const [isPressed, setPressed] = useState(false)
+  const release = () => setPressed(false)
+
   return (
     <button
       type="button"
       className={`${styles.button} ${styles[variant]}`}
       disabled={disabled}
       onClick={onPress}
+      onPointerDown={() => setPressed(true)}
+      onPointerUp={release}
+      onPointerCancel={release}
+      onPointerLeave={release}
+      data-pressed={isPressed && !disabled ? '' : undefined}
       data-testid={testId}
     >
       <span className={`${styles.edge} ${styles.edgeLeft}`} aria-hidden="true" />

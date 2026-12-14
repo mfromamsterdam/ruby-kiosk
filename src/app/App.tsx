@@ -11,6 +11,7 @@ import { PaymentOverviewScreen } from '../features/payment-overview/PaymentOverv
 import { PaymentScreen } from '../features/payment/PaymentScreen'
 import { EndScreen } from '../features/placeholders/PlaceholderScreens'
 import { RoomKeyScreen } from '../features/room-key/RoomKeyScreen'
+import { ScreensaverScreen } from '../features/screensaver/ScreensaverScreen'
 import { IdleWarning } from '../features/shared/IdleWarning'
 import { LanguagePickers } from '../features/shared/LanguagePickers'
 import { useJourney } from '../journey/journeyStore'
@@ -20,6 +21,7 @@ import { KioskCanvas } from './KioskCanvas'
 
 /** Which screen shows for each step. A new screen = one line here. */
 const SCREENS: Record<Step, () => JSX.Element> = {
+  screensaver: ScreensaverScreen,
   intro: IntroScreen,
   findBooking: FindBookingScreen,
   bookingDetails: BookingDetailsScreen,

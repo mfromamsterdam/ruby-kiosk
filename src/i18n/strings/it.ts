@@ -13,8 +13,9 @@ export const it: Partial<Record<StringKey, Entry>> = {
   'language.title': 'Scegli la lingua',
   'language.other': 'Altro',
 
-  'intro.title': 'Suona per\nil check-in',
+  // 'intro.title' is deliberately not translated: the bell screen always says "Ring to check in".
   'intro.press': 'Premi',
+  'screensaver.hint': 'Tocca lo schermo per fare il check-in',
   'intro.hint': 'Tocca ovunque per iniziare',
 
   'findBooking.title': 'a che nome è la tua prenotazione?',
@@ -147,6 +148,6 @@ export const it: Partial<Record<StringKey, Entry>> = {
   'end.title': 'Buon soggiorno,\n{name}',
 
   'idle.title': 'Ci sei ancora?',
-  'idle.message': 'Per la tua privacy, tra poco ricominceremo.',
+  'idle.message': 'Sembra che ti sia allontanato.\nPer la tua privacy, tra poco chiuderemo questo check-in.',
   'idle.stay': 'Sono ancora qui',
 }

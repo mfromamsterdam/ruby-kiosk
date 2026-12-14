@@ -5,8 +5,15 @@ import { expect, test, type Page } from '@playwright/test'
  * Automated browsers get fast mode: no waiting times, no idle timeout.
  */
 
-async function startCheckIn(page: Page) {
+/** The kiosk opens on the screensaver; a tap anywhere shows the bell screen. */
+async function openBellScreen(page: Page) {
   await page.goto('/')
+  await page.getByTestId('screen-screensaver').click()
+  await expect(page.getByTestId('screen-intro')).toBeVisible()
+}
+
+async function startCheckIn(page: Page) {
+  await openBellScreen(page)
   await page.getByTestId('intro-start').click()
   await expect(page.getByTestId('screen-find-booking')).toBeVisible()
 }
@@ -78,8 +85,9 @@ test('happy path: Mark Toonen from bell to room key', async ({ page }) => {
   await page.getByTestId('room-key-encode').click()
   await expect(page.getByTestId('screen-end')).toBeVisible()
 
+  // Done (or waiting) after a finished check-in: back to the screensaver for the next guest.
   await page.getByTestId('end-done').click()
-  await expect(page.getByTestId('screen-intro')).toBeVisible()
+  await expect(page.getByTestId('screen-screensaver')).toBeVisible()
 })
 
 test('prepaid guest skips Payment', async ({ page }) => {
@@ -131,9 +139,11 @@ test('info dialogs open and close', async ({ page }) => {
 })
 
 test('language: Intro flags, top-bar menu and full sheet', async ({ page }) => {
-  await page.goto('/')
+  await openBellScreen(page)
   await page.getByTestId('intro-language-de').click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Zum Check-in/)
+  // The title stays English; the bell's PRESS label is translated.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Ring to/)
+  await expect(page.getByTestId('screen-intro')).toContainText('Drücken')
 
   await page.getByTestId('intro-start').click()
   await expect(page.getByTestId('top-bar-language')).toHaveText('DE')
@@ -151,7 +161,7 @@ test('language: Intro flags, top-bar menu and full sheet', async ({ page }) => {
 })
 
 test('closing the check-in returns to the Intro in English', async ({ page }) => {
-  await page.goto('/')
+  await openBellScreen(page)
   await page.getByTestId('intro-language-it').click()
   await page.getByTestId('intro-start').click()
   await page.getByTestId('top-bar-close').click()
@@ -426,7 +436,7 @@ test('payment overview, help sheet, success and room key', async ({ page }) => {
 })
 
 test('Intro flags: British first; a language from the sheet replaces the third flag, also in the menu', async ({ page }) => {
-  await page.goto('/')
+  await openBellScreen(page)
   const flags = page.getByTestId(/^intro-language-(?!more)/)
   await expect(flags).toHaveCount(3)
   await expect(flags.first()).toHaveAttribute('data-testid', 'intro-language-en')
@@ -507,4 +517,38 @@ test('signature: the placeholder fades out as soon as the finger touches the pad
   await page.mouse.down()
   await expect(placeholder).toHaveCSS('opacity', '0') // still pressing
   await page.mouse.up()
+})
+
+test('walking away mid check-in: "Still with us?" counts 15 to 0, then the screensaver', async ({ page }) => {
+  await page.clock.install()
+  await startCheckIn(page)
+  await page.keyboard.press('Shift+D')
+  await page.getByTestId('demo-panel').getByRole('button', { name: /Idle timeout/ }).click()
+  await page.getByTestId('demo-panel').getByRole('button', { name: 'Close' }).click()
+
+  await page.clock.runFor(60_300)
+  await expect(page.getByTestId('idle-count')).toHaveAttribute('aria-label', '15')
+  await page.clock.runFor(5_000)
+  await expect(page.getByTestId('idle-count')).toHaveAttribute('aria-label', '10')
+  await page.clock.runFor(10_000)
+  await expect(page.getByTestId('idle-count')).toHaveAttribute('aria-label', '0')
+  await page.clock.runFor(1_000)
+  await expect(page.getByTestId('screen-screensaver')).toHaveCount(1)
+})
+
+test('"I\'m still here" keeps the check-in going', async ({ page }) => {
+  await page.clock.install()
+  await startCheckIn(page)
+  await page.keyboard.press('Shift+D')
+  await page.getByTestId('demo-panel').getByRole('button', { name: /Idle timeout/ }).click()
+  await page.getByTestId('demo-panel').getByRole('button', { name: 'Close' }).click()
+
+  await page.clock.runFor(63_000)
+  // Any touch dismisses the warning (it is already on its way out when the tap ends), so tap the spot directly.
+  const box = await page.getByTestId('idle-stay').boundingBox()
+  if (!box) throw new Error('no "I\'m still here" button')
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await page.clock.runFor(30_000)
+  await expect(page.getByTestId('screen-find-booking')).toHaveCount(1)
+  await expect(page.getByTestId('screen-screensaver')).toHaveCount(0)
 })

@@ -20,7 +20,8 @@ export const en = {
   'language.title': 'Choose your language',
   'language.other': 'Other',
 
-  'intro.title': 'Ring to\ncheck in',
+  'screensaver.hint': 'Touch the screen to check in',
+  'intro.title': 'Ring to\ncheck in', // stays English in every language: see ENGLISH_ONLY_KEYS
   'intro.press': 'Press',
   'intro.hint': 'Tap anywhere to start',
 
@@ -153,8 +154,8 @@ export const en = {
 
   'end.title': 'Enjoy your stay,\n{name}',
 
-  'idle.title': 'Are you still there?',
-  'idle.message': "For your privacy, we'll start over soon.",
+  'idle.title': 'Still with us?',
+  'idle.message': 'It looks like you’ve stepped away.\nFor your privacy, we’ll end this check-in shortly.',
   'idle.stay': "I'm still here",
 } as const satisfies Record<string, Entry>
 

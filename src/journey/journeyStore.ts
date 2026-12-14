@@ -11,14 +11,21 @@ interface JourneyState {
   /** Move to the next step, if the rules allow it. */
   advance: () => void
   goBack: () => void
-  /** Wipe everything and return to the Intro, ready for the next guest. */
+  /** Wipe everything and return to the screensaver, ready for the next guest (idle timeout, End screen). */
   restart: () => void
+  /** Wipe everything and return to the bell screen (the guest closed the check-in themselves). */
+  startOver: () => void
   /** Demo panel only: jump straight to a step, bypassing the rules. */
   debugJump: (step: Step) => void
 }
 
+function wipe(): void {
+  useSession.getState().reset()
+  useLanguage.getState().reset()
+}
+
 export const useJourney = create<JourneyState>()((set, get) => ({
-  currentStep: 'intro',
+  currentStep: 'screensaver',
   history: [],
 
   advance: () => {
@@ -35,13 +42,18 @@ export const useJourney = create<JourneyState>()((set, get) => ({
   },
 
   restart: () => {
-    useSession.getState().reset()
-    useLanguage.getState().reset()
+    wipe()
+    set({ currentStep: 'screensaver', history: [] })
+  },
+
+  startOver: () => {
+    wipe()
     set({ currentStep: 'intro', history: [] })
   },
 
   debugJump: (step) => {
-    if (step === 'intro') return get().restart()
+    if (step === 'screensaver') return get().restart()
+    if (step === 'intro') return get().startOver()
     set((state) => ({ currentStep: step, history: [...state.history, state.currentStep] }))
   },
 }))

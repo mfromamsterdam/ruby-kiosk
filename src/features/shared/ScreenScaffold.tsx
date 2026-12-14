@@ -56,7 +56,7 @@ function TopBar({ scroll }: { scroll?: TopBarScrollState }) {
   const t = useT()
   const step = useJourney((s) => s.currentStep)
   const goBack = useJourney((s) => s.goBack)
-  const restart = useJourney((s) => s.restart)
+  const startOver = useJourney((s) => s.startOver)
   const canGoBack = useCanGoBack()
   const language = useLanguage((s) => s.language)
   const openMenu = useLanguage((s) => s.openMenu)
@@ -130,7 +130,7 @@ function TopBar({ scroll }: { scroll?: TopBarScrollState }) {
           icon="close"
           tone={step === 'bookingDetails' ? 'darkSubtle' : 'dark'}
           label={t('common.close')}
-          onPress={restart}
+          onPress={startOver}
           testId="top-bar-close"
         />
       )}

@@ -22,7 +22,7 @@ const SWAP = { duration: 0.35, ease: 'easeInOut' } as const
  * Figma: "Payment to be done" (9780:7135), "Payment successful" (9780:7168), help overlay (9775:6971).
  *
  * Demo: the terminal is simulated, so tapping the illustration stands in for the guest
- * paying (outcome set in the demo panel). The wavy shape behind the terminal turns slowly.
+ * paying (outcome set in the demo panel). The wavy shape behind the terminal turns slowly (15° every 6 s).
  */
 export function PaymentScreen() {
   const t = useT()
@@ -75,10 +75,12 @@ export function PaymentScreen() {
         <AnimatePresence initial={false} mode="popLayout">
           {isPaid ? (
             <motion.span key="success" className={styles.layer} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={SWAP}>
-              <span className={styles.screenLabel}>{t('payment.approved')}</span>
-              <span className={styles.rockOuter}>
-                <span className={styles.rockInner}>
-                  <img src={handRock} alt="" draggable={false} />
+              <span className={`${styles.screenLabel} ${styles.screenLabelSuccess}`}>{t('payment.approved')}</span>
+              <span className={styles.rockClip}>
+                <span className={styles.rockOuter}>
+                  <span className={styles.rockInner}>
+                    <img src={handRock} alt="" draggable={false} />
+                  </span>
                 </span>
               </span>
             </motion.span>

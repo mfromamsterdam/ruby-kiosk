@@ -3,6 +3,7 @@
  * Adding a screen = add it here, add a rule in rules.ts, add its view in App's screen map.
  */
 export const STEPS = [
+  'screensaver',
   'intro',
   'findBooking',
   'bookingDetails',
@@ -19,7 +20,8 @@ export type Step = (typeof STEPS)[number]
 
 /** Names for the demo panel and docs (not shown to guests). */
 export const STEP_NAMES: Record<Step, string> = {
-  intro: 'Intro',
+  screensaver: 'Screensaver',
+  intro: 'Intro (bell)',
   findBooking: 'Find booking',
   bookingDetails: 'Booking details',
   billing: 'Data collection · Billing',
@@ -36,6 +38,7 @@ export type TopBarItem = 'back' | 'language' | 'close'
 /** Which controls the top bar shows per step. Figma: Find booking has all three, Booking overview only close. */
 export function topBarItems(step: Step): readonly TopBarItem[] {
   switch (step) {
+    case 'screensaver':
     case 'intro':
     case 'end':
       return []
@@ -68,7 +71,20 @@ export function topBarProgress(step: Step): number | null {
   }
 }
 
-/** Steps where "Are you still there?" does not run: Intro is the idle state, End returns on its own. */
-export function isExemptFromIdleTimeout(step: Step): boolean {
-  return step === 'intro' || step === 'end'
+/**
+ * What happens on each step when nobody touches the kiosk for a while:
+ * - 'none': nothing (the screensaver is the idle state; End returns on its own)
+ * - 'quiet': straight back to the screensaver, no warning (the bell screen: no check-in started yet)
+ * - 'warn': the "Still with us?" countdown, then back to the screensaver
+ */
+export function idleBehaviour(step: Step): 'none' | 'quiet' | 'warn' {
+  switch (step) {
+    case 'screensaver':
+    case 'end':
+      return 'none'
+    case 'intro':
+      return 'quiet'
+    default:
+      return 'warn'
+  }
 }

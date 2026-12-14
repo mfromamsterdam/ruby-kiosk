@@ -5,8 +5,8 @@ Source of truth in code: `src/journey/rules.ts` (tested in `tests/unit/journey.s
 ## Main flow (architecture flowchart)
 
 ```
-Intro → Find booking → Booking details → Billing → About you (+ signature) → Green option
-      → Total payment overview ─┬─ money due ──→ Payment ─→ Room key → End screen
+Screensaver → Intro (bell) → Find booking → Booking details → Billing → About you (+ signature) → Green option
+                            → Total payment overview ─┬─ money due ──→ Payment ─→ Room key → End screen
                                 └─ nothing due ─────────────→ Room key
 ```
 
@@ -14,6 +14,7 @@ Intro → Find booking → Booking details → Billing → About you (+ signatur
 
 | From | Goes to | Condition |
 |---|---|---|
+| Screensaver | Intro | Tap anywhere |
 | Intro | Find booking | Tap anywhere (bell rings once first) |
 | Find booking | Booking details | Exactly one booking found, or one picked from several |
 | Booking details | Billing | "Continue check-in" |
@@ -24,7 +25,7 @@ Intro → Find booking → Booking details → Billing → About you (+ signatur
 | Payment overview | Room key | Amount due = €0 |
 | Payment | Room key | Payment approved |
 | Room key | End | Key card(s) encoded |
-| End | Intro | After 10 s or "Done" (session wiped, language back to English) |
+| End | Screensaver | After 10 s or "Done" (session wiped, language back to English) |
 
 **Amount due** = room total + city tax − already paid. Later: + extras (breakfast), − credits (green option).
 
@@ -54,18 +55,20 @@ Intro → Find booking → Booking details → Billing → About you (+ signatur
 
 | On | Back | Close (✕) |
 |---|---|---|
-| Intro, End | — | — |
-| Find booking, Billing, About you, Green option, Payment overview | Previous screen (details stay filled in) | Restart |
-| Booking details | "Not my booking" (clears booking) | Restart |
-| Payment | Only before paying, not while processing | Restart |
-| Room key | No | Restart |
+| Screensaver, Intro, End | — | — |
+| Find booking, Billing, About you, Green option, Payment overview | Previous screen (details stay filled in) | Back to the bell screen (session wiped, English) |
+| Booking details | "Not my booking" (clears booking) | Bell screen |
+| Payment | Only before paying, not while processing | Bell screen |
+| Room key | No | Bell screen |
 
 ## Interruptions
 
 | Event | Result |
 |---|---|
-| 60 s without touch (not on Intro/End, not while hardware busy) | "Are you still there?" with countdown |
-| 15 s more | Session wiped, back to Intro in English |
+| 60 s without touch during a check-in (not while hardware busy) | "Still with us?" with a flip-card countdown 15 → 0; any touch dismisses it |
+| One second after 0 | Session wiped, back to the screensaver in English |
+| 60 s without touch on the bell screen | Quietly back to the screensaver (no warning; nothing started yet) |
+| Screensaver, End | No idle timer (End returns by itself) |
 | Payment declined / cancelled | Stays on Payment with the message under the terminal; tapping the terminal again retries |
 | Key encoding fails | Stays on Room key with message and "Try again" |
 

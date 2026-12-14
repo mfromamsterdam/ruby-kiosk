@@ -20,11 +20,13 @@
 
   /* ── Primitives: brand & status ── */
   --yellow-500: #f3f077; /* Figma: Yellow */
+  --yellow-700: #9e9c4d; /* Figma: Colors/Yellow/yellow-700 — pressed primary button */
   --paper-0: #f7f7f6; /* info dialog sheets */
   --red-500: #ff3365; /* form errors */
   --red-brand: #cc0032; /* Figma: Red/Red — selected options, stepper */
   --green-500: #91f1e0; /* Figma: Colors/Green/green-500 */
   --purple-500: #e5cffd; /* Figma: Colors/Purple/purple-500 */
+  --blue-500: #a6d4ef; /* screensaver button, 4th scene */
 
   /* ── Primitives: signature inks (Figma: signature colour dots) ── */
   --ink-white: #ffffff;
@@ -44,6 +46,12 @@
   --color-shadow-soft: rgb(0 0 0 / 0.5); /* blurred shadow under the terminal */
   --color-inner-shadow: rgb(0 0 0 / 0.25); /* terminal screen inset */
 
+  /* ── Semantic: "Still with us?" flip card (Figma 9800:11260) ── */
+  --color-flip-backing: #d9d9d9;
+  --color-flip-shadow: rgb(0 0 0 / 0.15);
+  --color-flip-hinge: #e2e2e1;
+  --color-flip-turn-shade: rgb(0 0 0 / 0.18);
+
   /* ── Semantic: screens ── */
   --color-background: var(--neutral-900);
   --color-surface: var(--neutral-800);
@@ -53,6 +61,9 @@
   --color-text-on-accent: var(--neutral-1000);
   --color-accent: var(--yellow-500);
   --color-divider: var(--neutral-500);
+  --color-accent-pressed: var(--yellow-700); /* primary button while pressed (Figma 9823:11828) */
+  --color-outline-pressed: var(--neutral-200); /* secondary button outline while pressed, on dark */
+  --color-outline-light-pressed: var(--neutral-500); /* secondary button outline while pressed, on paper */
   --color-hairline: var(--neutral-600);
   --color-danger: var(--red-500);
   --color-letterbox: var(--neutral-1000);
@@ -96,6 +107,7 @@
   --space-24: 24px;
   --space-32: 32px;
   --space-40: 40px;
+  --space-50: 50px;
   --space-60: 60px;
 
   /* ── Kiosk layout (Figma frame 820 × 1180) ── */
@@ -140,4 +152,10 @@
   --duration-quick: 150ms;
   --duration-screen: 350ms;
   --duration-wiggle: 320ms; /* field shakes once when it gets an error */
+  --payment-wave-turn: 144s; /* wavy shape behind the terminal: 15° every 6 s */
+  --screensaver-turn: 144s; /* scalloped button: one slow turn */
+  --screensaver-fade: 2.8s; /* illustrations and button colour cross-fade */
+  --screensaver-drift: 3.4s;
+  --screensaver-ease: cubic-bezier(0.45, 0, 0.25, 1);
+  --flip-duration: 640ms; /* one flip of the "Still with us?" countdown card */
 }

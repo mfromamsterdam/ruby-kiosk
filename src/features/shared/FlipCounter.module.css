@@ -1,0 +1,161 @@
+/* Figma 9800:11260: white card 240 × 228, radius 20, red Core Circus 160 px with −32 px tracking, hinge at 112. */
+.wrap {
+  position: relative;
+  width: 240px;
+  height: 228px;
+}
+
+/* Grey block behind the card that casts the soft shadow: 169 × 158, 36 px in, 69 px down. */
+.backing {
+  position: absolute;
+  left: 36px;
+  top: 69px;
+  width: 169px;
+  height: 158px;
+  background: var(--color-flip-backing);
+  box-shadow: 0 4px 54px var(--color-flip-shadow);
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  perspective: 700px;
+}
+
+.flip {
+  position: absolute;
+  inset: 0;
+}
+
+.half {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+  background: var(--neutral-0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.top {
+  top: 0;
+  border-radius: 20px 20px 0 0;
+  transform-origin: 50% 100%;
+}
+
+.bottom {
+  bottom: 0;
+  border-radius: 0 0 20px 20px;
+  transform-origin: 50% 0;
+}
+
+/* The full-height number, so each half shows its own part of it. */
+.digits {
+  composes: flipNumber from '../../design-system/typography.module.css';
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 228px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Tracking also follows the last digit; this keeps the digits optically centred. */
+  padding-right: 32px;
+  padding-left: 0;
+  box-sizing: border-box;
+  color: var(--red-brand);
+  white-space: nowrap;
+}
+
+.top .digits {
+  top: 0;
+}
+
+.bottom .digits {
+  bottom: 0;
+}
+
+/* A slight darkening while a half is turned away from the light. */
+.fall::after,
+.land::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-flip-turn-shade);
+  opacity: 0;
+}
+
+.fall {
+  z-index: 1;
+  animation: fall calc(var(--flip-duration) / 2) cubic-bezier(0.55, 0, 0.9, 0.5) forwards;
+}
+
+.fall::after {
+  animation: shadeIn calc(var(--flip-duration) / 2) ease-in forwards;
+}
+
+.land {
+  z-index: 1;
+  transform: rotateX(90deg);
+  animation: land calc(var(--flip-duration) / 2) linear calc(var(--flip-duration) / 2) forwards;
+}
+
+.land::after {
+  opacity: 1;
+  animation: shadeOut calc(var(--flip-duration) / 2) ease-out calc(var(--flip-duration) / 2) forwards;
+}
+
+@keyframes fall {
+  to {
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes land {
+  0% {
+    transform: rotateX(90deg);
+    animation-timing-function: cubic-bezier(0.3, 0.3, 0.6, 1);
+  }
+  62% {
+    transform: rotateX(0);
+    animation-timing-function: ease-out;
+  }
+  80% {
+    transform: rotateX(9deg);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: rotateX(0);
+  }
+}
+
+@keyframes shadeIn {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes shadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The hinge line across the middle: 4 px, darkest in the centre. */
+.hinge {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 112px;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(to right, var(--paper-0), var(--color-flip-hinge) 49.918%, var(--paper-0));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip {
+    display: none;
+  }
+}

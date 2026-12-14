@@ -56,6 +56,7 @@ test('tuning sliders are kept in the page link', async ({ page }) => {
 
 test('the check-in Intro still uses the flat bell image', async ({ page }) => {
   await page.goto('/')
+  await page.getByTestId('screen-screensaver').click()
   await expect(page.getByTestId('screen-intro')).toBeVisible()
   await expect(page.getByTestId('bell-3d')).toHaveCount(0)
 })

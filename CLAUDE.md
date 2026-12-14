@@ -82,7 +82,7 @@ tests/e2e                  walkthroughs in WebKit at 820 × 1180
 
 - Text styles: Figma names (`display`, `headline`, `sheetTitle`, `title`, `body`, `bodyStrong`, `button`, `label`).
 - Test ids: `data-testid="screen-element"` (kebab-case).
-- Buttons: no pressed state for now (letter roll parked 2026-12-11; Mark will propose something else).
+- Buttons: pressed state = colour change (Figma `9823:11828`): yellow → yellow-700; outlines lighten on dark, darken on paper.
 - Form fields: autocomplete off (shared kiosk). Shared field CSS lives in `TextField.module.css`; wrap roots carry `data-field`.
 - Languages: EN, DE, IT translated (drafts). JA/KO/ZH show English for now. Others fall back to English per key.
 - Automated browsers (`navigator.webdriver`) get fast mode and no idle timeout.
@@ -96,8 +96,8 @@ In the cloud workspace: `PW_CHANNEL=chrome npm test` (WebKit can't be downloaded
 ## Status
 
 See `docs/screens.md` and `docs/roadmap.md`.
-Done: foundation + Intro, language sheet & menu, Find booking (all field states), Booking overview + 2 info dialogs,
+Done: foundation + Screensaver (attract loop, tap → bell) + Intro (title stays English), language sheet & menu, Find booking (all field states), Booking overview + 2 info dialogs,
 Data collection (Billing with name change + Myself/Company, About you with nationality + date of birth, signature
-sheet), Green option, Payment overview (receipt), Payment (terminal, success, help sheet), Room key. Experiment: bell in the Bell lab (…/ruby-kiosk/bell-lab.html): hybrid (drawing + turning tiles, default) and full
+sheet), Green option, Payment overview (receipt), Payment (terminal, success, help sheet), Room key, "Still with us?" idle overlay (flip card 15 → 0). Experiment: bell in the Bell lab (…/ruby-kiosk/bell-lab.html): hybrid (drawing + turning tiles, default) and full
 3D (`#hybrid=0`); not in the check-in yet. Dome assets: `tools/bell-hybrid/make_dome_assets.py` (Python, dev only).
 Next: whatever Mark sends (likely the End screen).

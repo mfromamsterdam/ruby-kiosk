@@ -13,6 +13,8 @@ import type { Step } from './steps'
 /** The step after `step`, or null if the guest can't move on yet. */
 export function nextStep(step: Step, session: SessionSnapshot): Step | null {
   switch (step) {
+    case 'screensaver':
+      return 'intro'
     case 'intro':
       return 'findBooking'
     case 'findBooking':
@@ -42,6 +44,7 @@ export function nextStep(step: Step, session: SessionSnapshot): Step | null {
 /** Whether the back button is available on `step`. */
 export function canGoBack(step: Step, session: SessionSnapshot): boolean {
   switch (step) {
+    case 'screensaver':
     case 'intro':
     case 'end':
     case 'roomKey': // once a key is being made, the check-in is committed

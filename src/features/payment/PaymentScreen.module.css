@@ -1,6 +1,6 @@
 /* Figma: "Payment to be done" (9780:7135) and "Payment successful" (9780:7168). Absolute positions from the frames. */
 
-/* Wavy shape behind the terminal: 500 × 500 at (160, 340), turning slowly (Figma: 45° every 2 s). */
+/* Wavy shape behind the terminal: 500 × 500 at (160, 340), turning slowly: 15° every 6 s = one turn in 144 s. */
 .wave {
   position: absolute;
   left: 160px;
@@ -8,7 +8,7 @@
   width: 500px;
   height: 500px;
   pointer-events: none;
-  animation: turn 16s linear infinite;
+  animation: turn var(--payment-wave-turn) linear infinite;
 }
 
 @keyframes turn {
@@ -89,15 +89,20 @@
   background: var(--color-terminal-success);
 }
 
-/* Label on the screen: 197 wide, top at 687 */
+/* Label on the screen, centred on the screen, top at 691. Figma: 197 wide while waiting, 178 when paid. */
 .screenLabel {
   composes: terminalLabel from '../../design-system/typography.module.css';
   position: absolute;
   left: 312px;
-  top: 687px;
+  top: 691px;
   width: 197px;
   text-align: center;
   color: var(--color-text-on-accent);
+}
+
+.screenLabelSuccess {
+  left: 321px;
+  width: 178px;
 }
 
 /* Pointing hand: the right 59% of the drawing, in a 506 × 288 window at (274, 396) */
@@ -119,11 +124,24 @@
   max-width: none;
 }
 
-/* "Rock on" hand: turned −19.34°, cut off along the terminal's left edge (Figma mask) */
+/*
+ * "Rock on" hand: turned −19.34°, cut off by Figma's mask: a straight (unturned) 505 × 539
+ * rectangle at (274, 162). So the arm stops at the terminal screen's left edge and below
+ * y 701, while the fingers stick out above and to the right.
+ */
+.rockClip {
+  position: absolute;
+  left: 274px;
+  top: 162px;
+  width: 505px;
+  height: 539px;
+  overflow: hidden;
+}
+
 .rockOuter {
   position: absolute;
-  left: -130.25px;
-  top: 176.71px;
+  left: calc(-130.25px - 274px);
+  top: calc(176.71px - 162px);
   width: 927.495px;
   height: 636.57px;
   display: flex;
@@ -136,8 +154,6 @@
   height: 376px;
   flex: none;
   transform: rotate(-19.34deg);
-  -webkit-mask: linear-gradient(#000, #000) 404.246px -14.711px / 505px 539px no-repeat;
-  mask: linear-gradient(#000, #000) 404.246px -14.711px / 505px 539px no-repeat;
 }
 
 .rockInner img {

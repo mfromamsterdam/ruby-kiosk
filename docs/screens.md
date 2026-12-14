@@ -4,7 +4,8 @@ Status: **placeholder** → **built** (matches Figma) → **reviewed** (Mark che
 
 | Step | File | Figma (Page 34) | Status |
 |---|---|---|---|
-| Intro | `features/intro/IntroScreen.tsx` | `9765:572` | built |
+| Screensaver | `features/screensaver/ScreensaverScreen.tsx` | Mark's "Ruby screensaver prototype" artifact | built (port of the prototype) |
+| Intro | `features/intro/IntroScreen.tsx` | `9765:572` | built (title stays English in every language) |
 | Language sheet | `features/shared/LanguagePickers.tsx` | `9765:1143` | built |
 | Language menu (top bar) | `features/shared/LanguagePickers.tsx` | `9765:1105` | built |
 | Find booking | `features/find-booking/FindBookingScreen.tsx` | `9765:609`, `9765:635`; fields `9771:6065` | built (several-matches list is a stand-in) |
@@ -20,7 +21,7 @@ Status: **placeholder** → **built** (matches Figma) → **reviewed** (Mark che
 | Payment | `features/payment/PaymentScreen.tsx` | `9780:7135`, `9780:7168`; help `9775:6971` | built (demo: tap the terminal to pay; wave turns slowly) |
 | Room key | `features/room-key/RoomKeyScreen.tsx` | `9772:6742` | built (demo: tap the tray; after encoding it moves on. No loading/failure states yet: happy flow first) |
 | End | `features/placeholders/PlaceholderScreens.tsx` | — | placeholder (auto-return works) |
-| Idle warning | `features/shared/IdleWarning.tsx` | — | placeholder (behaviour works) |
+| Idle warning "Still with us?" | `features/shared/IdleWarning.tsx` + `FlipCounter.tsx` | `9800:11260` | built |
 
 | Bell lab: hybrid bell (default) | `features/intro/bell3d/HybridBell.tsx` + `TileSpinner.ts` | the Intro bell images | experiment: drawing as is, only the tiles turn |
 | Bell lab: full 3D bell | `features/intro/bell3d/Bell3D.tsx` + `BellScene.ts` (`#hybrid=0`) | style: the Intro bell images | experiment |

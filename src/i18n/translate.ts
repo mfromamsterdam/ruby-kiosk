@@ -7,6 +7,9 @@ import type { Entry } from './strings/types'
 export type { StringKey }
 export type Vars = Record<string, string | number>
 
+/** Text that stays English in every language: the bell screen's title (Mark, 2026-12-14). */
+export const ENGLISH_ONLY_KEYS: ReadonlySet<StringKey> = new Set<StringKey>(['intro.title'])
+
 const TABLES: Partial<Record<Language, Partial<Record<StringKey, Entry>>>> = { en, de, it }
 
 /**
@@ -16,7 +19,7 @@ const TABLES: Partial<Record<Language, Partial<Record<StringKey, Entry>>>> = { e
  */
 export function translate(language: Language, key: StringKey, vars: Vars = {}): string {
   const content = contentLanguage(language)
-  const entry: Entry = TABLES[content]?.[key] ?? en[key]
+  const entry: Entry = (ENGLISH_ONLY_KEYS.has(key) ? undefined : TABLES[content]?.[key]) ?? en[key]
   const template = typeof entry === 'string' ? entry : pluralForm(entry, content, vars)
   return template.replace(/\{(\w+)\}/g, (match, name: string) => {
     const value = vars[name]

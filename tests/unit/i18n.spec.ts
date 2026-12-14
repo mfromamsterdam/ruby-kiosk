@@ -3,7 +3,7 @@ import { formatDayMonth, formatHour } from '../../src/i18n/format'
 import { LANGUAGES, quickPicks, type Language } from '../../src/i18n/languages'
 import { de } from '../../src/i18n/strings/de'
 import { it as italian } from '../../src/i18n/strings/it'
-import { ALL_KEYS, translate } from '../../src/i18n/translate'
+import { ALL_KEYS, ENGLISH_ONLY_KEYS, translate } from '../../src/i18n/translate'
 
 test('15 languages are offered', () => {
   expect(LANGUAGES).toHaveLength(15)
@@ -11,10 +11,16 @@ test('15 languages are offered', () => {
 
 for (const [name, table] of [['German', de], ['Italian', italian]] as const) {
   test(`${name} translates every key`, () => {
-    const missing = ALL_KEYS.filter((key) => !(key in table))
+    const missing = ALL_KEYS.filter((key) => !ENGLISH_ONLY_KEYS.has(key) && !(key in table))
     expect(missing).toEqual([])
   })
 }
+
+test('the bell screen title stays English; the rest of the bell screen is translated', () => {
+  expect(translate('de', 'intro.title')).toBe('Ring to\ncheck in')
+  expect(translate('it', 'intro.title')).toBe('Ring to\ncheck in')
+  expect(translate('de', 'intro.press')).toBe('Drücken')
+})
 
 test('Japanese, Korean and Chinese show English for now', () => {
   for (const language of ['ja', 'ko', 'zh'] satisfies Language[]) {
