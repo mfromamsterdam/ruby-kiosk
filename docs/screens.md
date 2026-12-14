@@ -20,7 +20,7 @@ Status: **placeholder** → **built** (matches Figma) → **reviewed** (Mark che
 | Payment overview | `features/payment-overview/PaymentOverviewScreen.tsx` | `9772:6468` | built (receipt fixed to the bottom, rises + fades in) |
 | Payment | `features/payment/PaymentScreen.tsx` | `9780:7135`, `9780:7168`; help `9775:6971` | built (demo: tap the terminal to pay; wave turns slowly) |
 | Room key | `features/room-key/RoomKeyScreen.tsx` | `9772:6742` | built (demo: tap the tray; after encoding it moves on. No loading/failure states yet: happy flow first) |
-| End | `features/placeholders/PlaceholderScreens.tsx` | — | placeholder (auto-return works) |
+| End | `features/placeholders/PlaceholderScreens.tsx` | — | placeholder ("Still with us?" countdown after 60 s) |
 | Idle warning "Still with us?" | `features/shared/IdleWarning.tsx` + `FlipCounter.tsx` | `9800:11260` | built |
 
 | Bell lab: hybrid bell (default) | `features/intro/bell3d/HybridBell.tsx` + `TileSpinner.ts` | the Intro bell images | experiment: drawing as is, only the tiles turn |

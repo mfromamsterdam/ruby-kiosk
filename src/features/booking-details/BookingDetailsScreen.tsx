@@ -39,9 +39,6 @@ export function BookingDetailsScreen() {
       testId="screen-booking-details"
       footer={
         <>
-          <Button onPress={advance} testId="booking-continue">
-            {t('booking.continue')}
-          </Button>
           <Button
             variant="secondary"
             onPress={() => {
@@ -51,6 +48,10 @@ export function BookingDetailsScreen() {
             testId="booking-not-mine"
           >
             {t('booking.notMine')}
+          </Button>
+          {/* Primary on the right (Mark, 2026-12-14). */}
+          <Button onPress={advance} testId="booking-continue">
+            {t('booking.continue')}
           </Button>
         </>
       }

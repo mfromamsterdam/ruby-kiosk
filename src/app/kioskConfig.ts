@@ -4,8 +4,6 @@ export const KIOSK_CONFIG = {
   idleTimeout: 60_000,
   /** The countdown on the warning: 15 … 0, then the screensaver. */
   idleWarningDuration: 15_000,
-  /** The End screen returns to the screensaver after this long. */
-  endScreenDuration: 10_000,
 } as const
 
 /** The design canvas: iPad Air 11" in portrait, in CSS pixels. Every screen is designed at this size. */

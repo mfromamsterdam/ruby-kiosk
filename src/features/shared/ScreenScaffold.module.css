@@ -129,7 +129,8 @@
 .progressTrack {
   flex-basis: 0;
   background: var(--neutral-0);
-  transition: flex-grow var(--duration-screen) var(--ease-out);
+  /* Fills up once the new screen has faded in. */
+  transition: flex-grow var(--progress-fill-duration) var(--ease-out) var(--progress-fill-delay);
 }
 
 .progressTrack {

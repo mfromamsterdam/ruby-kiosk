@@ -25,7 +25,7 @@ Screensaver → Intro (bell) → Find booking → Booking details → Billing �
 | Payment overview | Room key | Amount due = €0 |
 | Payment | Room key | Payment approved |
 | Room key | End | Key card(s) encoded |
-| End | Screensaver | After 10 s or "Done" (session wiped, language back to English) |
+| End | Screensaver | "Done", or the "Still with us?" countdown after 60 s (session wiped, language back to English) |
 
 **Amount due** = room total + city tax − already paid. Later: + extras (breakfast), − credits (green option).
 
@@ -65,10 +65,10 @@ Screensaver → Intro (bell) → Find booking → Booking details → Billing �
 
 | Event | Result |
 |---|---|
-| 60 s without touch during a check-in (not while hardware busy) | "Still with us?" with a flip-card countdown 15 → 0; any touch dismisses it |
+| 60 s without touch during a check-in or on End (not while hardware busy) | "Still with us?" with a flip-card countdown 15 → 0; any touch dismisses it |
 | One second after 0 | Session wiped, back to the screensaver in English |
 | 60 s without touch on the bell screen | Quietly back to the screensaver (no warning; nothing started yet) |
-| Screensaver, End | No idle timer (End returns by itself) |
+| Screensaver | No idle timer |
 | Payment declined / cancelled | Stays on Payment with the message under the terminal; tapping the terminal again retries |
 | Key encoding fails | Stays on Room key with message and "Try again" |
 

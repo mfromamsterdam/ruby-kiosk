@@ -1,5 +1,3 @@
-import { useEffect } from 'react'
-import { KIOSK_CONFIG } from '../../app/kioskConfig'
 import { Button, PlaceholderNote } from '../../design-system/components'
 import { useT } from '../../i18n/useT'
 import { useJourney } from '../../journey/journeyStore'
@@ -17,11 +15,6 @@ export function EndScreen() {
   const t = useT()
   const restart = useJourney((s) => s.restart)
   const reservation = useSession((s) => s.reservation)
-
-  useEffect(() => {
-    const timer = window.setTimeout(restart, KIOSK_CONFIG.endScreenDuration)
-    return () => window.clearTimeout(timer)
-  }, [restart])
 
   return (
     <ScreenScaffold testId="screen-end" footer={<Button onPress={restart} testId="end-done">{t('common.done')}</Button>}>

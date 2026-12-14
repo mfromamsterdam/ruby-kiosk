@@ -1,7 +1,7 @@
 /*
  * Figma: Forms → Input fields.
  * States: empty · filled · hint · optional · focused · error · disabled.
- * Hover states (white 20% box) only apply on devices with a mouse — the future website.
+ * The hover look (white 20 % box) doubles as the pressed state: the box lights up under your finger.
  */
 .field {
   display: flex;
@@ -45,6 +45,11 @@
 .disabled .box {
   background: var(--color-field-fill-strong);
   cursor: default;
+}
+
+/* Pressed (touch) and hover (mouse): Figma's hover fill */
+.field:not(.disabled) .box:active {
+  background: var(--color-field-fill-strong);
 }
 
 @media (hover: hover) {

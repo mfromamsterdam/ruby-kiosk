@@ -88,7 +88,7 @@
   --color-option-border: var(--neutral-500);
   --color-option-muted: var(--neutral-500); /* unselected rows / upcoming steps */
   --color-list: var(--neutral-1000); /* dropdown list */
-  --color-list-pressed: var(--neutral-700);
+  --color-list-pressed: var(--neutral-800); /* Figma: Dark paper, hovered/pressed row */
   --color-signature-pad: var(--neutral-800);
   --color-pad-control: rgb(255 255 255 / 0.1);
 
@@ -139,6 +139,7 @@
   --section-gap: 20px; /* section title → first field */
   --list-row-height: 50px;
   --list-padding: 4px;
+  --list-gap: 5px; /* between a dropdown field and its list (Figma 9771:6288) */
   --option-height: 64px;
   --stepper-dot: 36px;
   --stepper-inner-dot: 22px;
@@ -152,6 +153,8 @@
   --duration-quick: 150ms;
   --duration-screen: 350ms;
   --duration-wiggle: 320ms; /* field shakes once when it gets an error */
+  --progress-fill-duration: 700ms; /* top-bar progress line filling up after a step */
+  --progress-fill-delay: 250ms;
   --payment-wave-turn: 144s; /* wavy shape behind the terminal: 15° every 6 s */
   --screensaver-turn: 144s; /* scalloped button: one slow turn */
   --screensaver-fade: 2.8s; /* illustrations and button colour cross-fade */

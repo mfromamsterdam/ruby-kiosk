@@ -7,6 +7,7 @@ import { App } from './app/App'
 import { installCanvasMeasuring } from './app/canvasStore'
 import { installIdleMonitor } from './app/idleStore'
 import { installKioskBehaviour } from './app/installKioskBehaviour'
+import { preloadAssets } from './app/preloadAssets'
 
 installKioskBehaviour()
 installCanvasMeasuring()
@@ -20,3 +21,6 @@ createRoot(root).render(
     <App />
   </StrictMode>,
 )
+
+// Pictures and fonts of every later screen, loaded in the background.
+preloadAssets()

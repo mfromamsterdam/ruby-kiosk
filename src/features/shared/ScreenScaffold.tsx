@@ -1,11 +1,11 @@
 import { motion } from 'motion/react'
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { IconButton } from '../../design-system/components'
 import { useLanguage } from '../../i18n/languageStore'
 import { shortCode } from '../../i18n/languages'
 import { useT } from '../../i18n/useT'
 import { useCanGoBack, useJourney } from '../../journey/journeyStore'
-import { topBarItems, topBarProgress } from '../../journey/steps'
+import { journeyProgress, topBarItems, topBarProgress, type Step } from '../../journey/steps'
 import styles from './ScreenScaffold.module.css'
 
 /** Easing from the Figma prototype "Scroll up and down". */
@@ -62,6 +62,7 @@ function TopBar({ scroll }: { scroll?: TopBarScrollState }) {
   const openMenu = useLanguage((s) => s.openMenu)
   const items = topBarItems(step)
   const progress = topBarProgress(step)
+  const shownProgress = useProgressFill(step, progress)
 
   if (items.length === 0) return null
 
@@ -86,8 +87,8 @@ function TopBar({ scroll }: { scroll?: TopBarScrollState }) {
           animate={{ y: condensed ? -24 : 0 }}
           transition={transition}
         >
-          <span className={styles.progressFill} style={{ flexGrow: progress }} />
-          <span className={styles.progressTrack} style={{ flexGrow: 1 - progress }} />
+          <span className={styles.progressFill} style={{ flexGrow: shownProgress }} />
+          <span className={styles.progressTrack} style={{ flexGrow: 1 - shownProgress }} />
         </motion.div>
       )}
       {scroll?.subtitle && (
@@ -152,4 +153,22 @@ function ProgressiveBlur() {
       <span />
     </div>
   )
+}
+
+/** Where the progress line stood on the previous screen, so the next one can fill up from there. */
+let lastProgress = 0
+
+/**
+ * The progress line starts where the previous screen left it and then fills up
+ * (or shrinks, going back) to this screen's value, so the guest sees the step they made.
+ */
+function useProgressFill(step: Step, progress: number | null): number {
+  const target = progress ?? journeyProgress(step)
+  const [shown, setShown] = useState(lastProgress)
+  useEffect(() => {
+    lastProgress = target
+    const frame = requestAnimationFrame(() => setShown(target))
+    return () => cancelAnimationFrame(frame)
+  }, [target])
+  return shown
 }

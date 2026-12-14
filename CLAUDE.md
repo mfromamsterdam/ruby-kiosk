@@ -36,7 +36,7 @@ Future native wrapper: Capacitor (keep code free of server-only assumptions; `ba
 
 ```
 src/
-  main.tsx                 boot: CSS, kiosk behaviour, canvas measuring, idle monitor, <App/>
+  main.tsx                 boot: CSS, kiosk behaviour, canvas measuring, idle monitor, <App/>, preloadAssets
   app/                     App (screen per step + overlays), KioskCanvas (820×1180, scaled), canvasStore
                            (scale + keyboard overlap), idleStore, kioskConfig, installKioskBehaviour (no zoom etc.)
   design-system/
@@ -83,7 +83,7 @@ tests/e2e                  walkthroughs in WebKit at 820 × 1180
 - Text styles: Figma names (`display`, `headline`, `sheetTitle`, `title`, `body`, `bodyStrong`, `button`, `label`).
 - Test ids: `data-testid="screen-element"` (kebab-case).
 - Buttons: pressed state = colour change (Figma `9823:11828`): yellow → yellow-700; outlines lighten on dark, darken on paper.
-- Form fields: autocomplete off (shared kiosk). Shared field CSS lives in `TextField.module.css`; wrap roots carry `data-field`.
+- Form fields: autocomplete off (shared kiosk). Pressed = Figma's hover fill. Dropdown list sits 5 px below the field. Shared field CSS lives in `TextField.module.css`; wrap roots carry `data-field`.
 - Languages: EN, DE, IT translated (drafts). JA/KO/ZH show English for now. Others fall back to English per key.
 - Automated browsers (`navigator.webdriver`) get fast mode and no idle timeout.
 

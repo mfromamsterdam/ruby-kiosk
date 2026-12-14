@@ -1,7 +1,8 @@
 /*
  * Figma: Forms → Dropdown (9771:6157).
  * Closed: like an input field with a chevron. Open: white underline,
- * chevron flips, black list below (4 px padding, 50 px rows).
+ * chevron flips, black list 5 px below the field (4 px padding, 50 px rows).
+ * Pressed / hovered row: dark paper with white text (Figma 9771:6299).
  * Rows: white text; once something is chosen the others turn grey and the
  * chosen one is red.
  */
@@ -31,7 +32,7 @@
 
 .list {
   position: absolute;
-  top: 100%;
+  top: calc(100% + var(--list-gap));
   left: 0;
   right: 0;
   z-index: 15;

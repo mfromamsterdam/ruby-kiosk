@@ -23,4 +23,7 @@ export function installKioskBehaviour(): void {
 
   // Double-tap zoom.
   document.addEventListener('dblclick', block)
+
+  // iPad Safari only shows CSS :active (pressed states) when the page listens for touches.
+  document.addEventListener('touchstart', () => undefined, { passive: true })
 }

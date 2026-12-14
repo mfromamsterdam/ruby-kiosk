@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { canGoBack, nextStep } from '../../src/journey/rules'
-import { idleBehaviour, type Step } from '../../src/journey/steps'
+import { idleBehaviour, journeyProgress, type Step } from '../../src/journey/steps'
 import type { Reservation } from '../../src/models/reservation'
 import { SAMPLE_BOOKINGS, toReservation } from '../../src/services/mocks/sampleBookings'
 import { emptyGuest, type GuestDetails } from '../../src/models/guest'
@@ -117,11 +117,18 @@ test('a tap on the screensaver opens the bell screen', () => {
   expect(nextStep('screensaver', emptySession)).toBe('intro')
 })
 
-test('walking away: warning during a check-in, quietly back from the bell, nothing on screensaver or End', () => {
+test('walking away: warning during a check-in and on End, quietly back from the bell, nothing on the screensaver', () => {
   expect(idleBehaviour('screensaver')).toBe('none')
-  expect(idleBehaviour('end')).toBe('none')
   expect(idleBehaviour('intro')).toBe('quiet')
-  for (const step of ['findBooking', 'bookingDetails', 'billing', 'aboutYou', 'greenOption', 'paymentOverview', 'payment', 'roomKey'] as const) {
+  for (const step of ['findBooking', 'bookingDetails', 'billing', 'aboutYou', 'greenOption', 'paymentOverview', 'payment', 'roomKey', 'end'] as const) {
     expect(idleBehaviour(step)).toBe('warn')
   }
+})
+
+test('the progress line fills up screen by screen', () => {
+  const steps = ['findBooking', 'bookingDetails', 'billing', 'aboutYou', 'greenOption', 'paymentOverview', 'payment', 'roomKey', 'end'] as const
+  const values = steps.map(journeyProgress)
+  for (let i = 1; i < values.length; i++) expect(values[i]!).toBeGreaterThan(values[i - 1]!)
+  expect(journeyProgress('end')).toBe(1)
+  expect(journeyProgress('intro')).toBe(0)
 })
