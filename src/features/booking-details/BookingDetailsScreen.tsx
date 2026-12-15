@@ -26,6 +26,9 @@ const COLLAGE = [
   { src: lamp, className: styles.lamp },
 ]
 
+/** The header objects float half as far as on the screensaver (Mark, 2026-12-15). */
+const COLLAGE_FLOAT = 0.5
+
 /**
  * This screen's headline (the guest's name) sits below the collage and "Booked by", so it
  * waits for them: it starts together with the 5th part (parts start 0.15 s in, 0.09 s apart).
@@ -73,7 +76,7 @@ export function BookingDetailsScreen() {
       <div className={styles.collage} aria-hidden="true">
         {COLLAGE.map(({ src, className }, i) => (
           <Reveal key={src} as="span" className={className}>
-            <Float index={i}>
+            <Float index={i} amount={COLLAGE_FLOAT}>
               <img src={src} alt="" draggable={false} />
             </Float>
           </Reveal>
