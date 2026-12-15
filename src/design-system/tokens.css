@@ -162,8 +162,6 @@
   --screensaver-fade: 2.8s; /* illustrations and button colour cross-fade */
   --screensaver-drift: 3.4s;
   --screensaver-ease: cubic-bezier(0.45, 0, 0.25, 1);
-  /* Key ready: the paw pushes the key card up, holds it, then lets go (Mark, 2026-12-15) */
-  --key-card-shadow: 0 48.66px 70.779px rgb(0 0 0 / 0.35);
-  --key-card-number-blur: 22px; /* "Need another room key?": the number is hidden */
+  --key-card-number-blur: 44px; /* "Need another room key?": hides the number. A text-shadow blur of 44 = Figma's layer blur 22 */
   --flip-duration: 640ms; /* one flip of the "Still with us?" countdown card */
 }

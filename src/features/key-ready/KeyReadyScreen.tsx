@@ -19,7 +19,7 @@ import styles from './KeyReadyScreen.module.css'
  * 9845:12780), turning into "Your stay, in your pocket" (9790:10742).
  *
  * The little film (Mark, 2026-12-15):
- *  1. push     the cat's paw pushes the key card up into view and holds it there (2.5 s)
+ *  1. push     the cat's paw pushes the key card up into view and holds it there (1.5 s)
  *  2. release  the paw drops away, the title rises out behind its mask, and the card
  *              glides up to its place at the top
  *  3. done     the rest staggers in like on every screen: "Your stay, in your pocket",
@@ -32,7 +32,7 @@ const FILM = {
   enterFrom: 980, // px below its place: the card starts just under the screen
   pushDelay: 0.2,
   push: 1.2,
-  hold: 2.5, // the paw holds the card up (Mark: "about 2.5 seconds")
+  hold: 1.5, // the paw holds the card up (Mark, 2026-12-15: 1.5 s)
   pawAway: 1200, // px the paw drops: fully off the screen
   pawDrop: 0.9,
   glideDelay: 0.15, // the card waits a moment for the paw to let go

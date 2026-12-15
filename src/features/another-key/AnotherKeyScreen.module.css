@@ -10,6 +10,13 @@
   color: var(--color-text-primary);
 }
 
+/* The card and its dashed spot, revealed together; fills the canvas so both keep canvas coordinates */
+.cards {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 /* Dashed spot for a second card: 635 × 388 at (60, 534); the drawing sits inset in its box */
 .slot {
   position: absolute;

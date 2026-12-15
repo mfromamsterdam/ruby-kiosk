@@ -39,12 +39,14 @@ export function AnotherKeyScreen() {
     >
       <RevealHeadline className={styles.headline}>{t('anotherKey.title')}</RevealHeadline>
 
-      <Reveal as="span" className={styles.slot} aria-hidden="true">
-        <img src={slot} alt="" draggable={false} />
-      </Reveal>
-
-      <Reveal className={styles.card}>
-        <KeyCard room={reservation?.roomNumber ?? ''} pose="tilted" blurred testId="another-key-card" />
+      {/* Card and dashed spot come in as one piece: fading them separately let the spot show through the card. */}
+      <Reveal className={styles.cards}>
+        <span className={styles.slot} aria-hidden="true">
+          <img src={slot} alt="" draggable={false} />
+        </span>
+        <span className={styles.card}>
+          <KeyCard room={reservation?.roomNumber ?? ''} pose="tilted" blurred testId="another-key-card" />
+        </span>
       </Reveal>
     </ScreenScaffold>
   )

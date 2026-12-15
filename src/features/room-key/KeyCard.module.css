@@ -1,6 +1,8 @@
 /*
  * The key card, rebuilt from Figma's layers (no perspective: Figma's 3D transforms
  * render flat, exactly as in the design). Sizes and angles are Figma's numbers.
+ * Everything is flattened (no preserve-3d) and there are no CSS filters: both made the
+ * card stutter and draw stray edges on the iPad while it moves (Mark, 2026-12-15).
  *   .card     the group's bounding box (what screens place)
  *   .frame    the rotated frame, centred in the box
  *   .surface  Figma's inner matrix (rotation + offset) that the picture and text share
@@ -18,7 +20,6 @@
   flex: none;
   width: 729.143px;
   height: 516.142px;
-  transform-style: preserve-3d;
 }
 
 .surface {
@@ -28,10 +29,10 @@
   width: 729.143px;
   height: 516.142px;
   transform-origin: 0 0;
-  transform-style: preserve-3d;
 }
 
-/* The rendered card (mirrored and turned, as in Figma). Its shadow follows the card shape. */
+/* The rendered card (mirrored and turned, as in Figma). Its Figma shadow (0 48.66 70.78, 35 %) is
+   baked into the picture, which has 162.94 px of room for it on every side. */
 .picture {
   position: absolute;
   display: flex;
@@ -42,16 +43,19 @@
 .picture > span {
   display: block;
   flex: none;
+  position: relative;
   width: 695.23px;
   height: 463.374px;
-  filter: drop-shadow(var(--key-card-shadow));
 }
 
 .picture img {
+  position: absolute;
+  left: -162.94px;
+  top: -162.94px;
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: calc(100% + 325.88px);
+  height: calc(100% + 325.88px);
+  max-width: none;
 }
 
 /* Room number and label: a wrapper turns them flat, the text itself carries Figma's 3D tilt. */
@@ -61,14 +65,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transform-style: preserve-3d;
 }
 
 .number > span,
 .label > span {
   display: block;
   flex: none;
-  transform-style: preserve-3d;
 }
 
 .numberText,
@@ -85,9 +87,11 @@
   transform: translateZ(120px) rotateX(11.916deg) rotateY(32.727deg) rotateZ(-10.116deg);
 }
 
-/* On the flat wrapper, not the tilted text: a blur on a 3D-tilted element gets cut off at its edge. */
-.number[data-blurred] {
-  filter: blur(var(--key-card-number-blur));
+/* Hidden number: the letters are see-through and only their soft shadow shows, so the blur is
+   never cut off at an edge (a CSS blur filter on tilted text is). */
+.number[data-blurred] .numberText {
+  color: transparent;
+  text-shadow: 0 0 var(--key-card-number-blur) var(--color-key-card-ink);
 }
 
 .labelText {
