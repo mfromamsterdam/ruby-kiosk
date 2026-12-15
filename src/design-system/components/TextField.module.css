@@ -29,8 +29,8 @@
 }
 
 /*
- * The underline: rises up from the bottom edge when the field gets focus (or an error), and
- * sinks back when it lets go (Mark, 2026-12-15). White when focused, red with an error.
+ * The underline: fades in slowly (rising from the bottom edge) when the field gets focus (or an
+ * error), and fades out when it lets go (Mark, 2026-12-15). White when focused, red with an error.
  */
 .box::after {
   content: '';
@@ -40,22 +40,26 @@
   bottom: 0;
   height: var(--field-underline);
   background: var(--neutral-0);
+  opacity: 0;
   transform: scaleY(0);
   transform-origin: bottom;
   transition:
-    transform var(--field-underline-duration) var(--ease-out),
+    opacity var(--field-underline-duration) var(--ease-in-out),
+    transform var(--field-underline-duration) var(--ease-in-out),
     background-color var(--duration-quick) var(--ease-out);
   pointer-events: none;
 }
 
 /* Focused: white underline */
 .box:focus-within::after {
+  opacity: 1;
   transform: none;
 }
 
 /* Error: red underline (wins over focus) */
 .error .box::after {
   background: var(--color-danger);
+  opacity: 1;
   transform: none;
 }
 

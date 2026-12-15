@@ -6,14 +6,14 @@ import field from './TextField.module.css'
 import styles from './ComboBox.module.css'
 
 /**
- * The list fades in slowly enough to see it happen, settling the last few pixels into place,
- * and fades out a little quicker (seconds and px; Motion needs numbers). Mark, 2026-12-15.
+ * The list only fades (no slide), slowly and evenly so you see it happen; an ease-out curve
+ * reached almost full opacity in the first few frames and felt instant (Mark, 2026-12-15).
+ * Seconds; Motion needs numbers.
  */
 const LIST_MOTION = {
-  fadeIn: 0.4,
-  fadeOut: 0.2,
-  rise: 8,
-  ease: [0.22, 1, 0.36, 1] as const, // = --ease-out
+  fadeIn: 0.45,
+  fadeOut: 0.25,
+  ease: [0.45, 0, 0.55, 1] as const, // = --ease-in-out
 }
 
 interface ComboBoxProps {
@@ -141,9 +141,9 @@ export function ComboBox({ label, options, value, onChange, hint, error, noResul
         <AnimatePresence>
           {isOpen && (
             <motion.ul
-              initial={{ opacity: 0, y: -LIST_MOTION.rise }}
-              animate={{ opacity: 1, y: 0, transition: { duration: LIST_MOTION.fadeIn, ease: LIST_MOTION.ease } }}
-              exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: LIST_MOTION.fadeOut, ease: 'easeIn' } }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { duration: LIST_MOTION.fadeIn, ease: LIST_MOTION.ease } }}
+              exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: LIST_MOTION.fadeOut, ease: LIST_MOTION.ease } }}
               id={`${id}-list`}
               role="listbox"
               aria-label={label}

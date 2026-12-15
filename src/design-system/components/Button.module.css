@@ -28,31 +28,34 @@
   mask-repeat: no-repeat;
 }
 
-/* Primary: yellow tape, black text. */
-.primary .label {
+/*
+ * Primary: yellow tape, black text. The tape is ONE yellow shape (the button itself), cut out
+ * by a mask made of: left rough edge + solid middle + right rough edge. Painting the edges and
+ * the middle as separate pieces left a hairline seam between them wherever the button landed
+ * between two pixels (Mark, 2026-12-15). The solid middle reaches into the solid inner half of
+ * each edge, so the pieces of the mask join without a gap; nothing is painted twice.
+ */
+.primary {
+  --edge: var(--button-edge-width);
   background: var(--color-accent);
+  -webkit-mask:
+    url('../../assets/images/shapes/button-edge-left.svg') left / var(--edge) 100% no-repeat,
+    linear-gradient(#000, #000) center / calc(100% - var(--edge)) 100% no-repeat,
+    url('../../assets/images/shapes/button-edge-right.svg') right / var(--edge) 100% no-repeat;
+  mask:
+    url('../../assets/images/shapes/button-edge-left.svg') left / var(--edge) 100% no-repeat,
+    linear-gradient(#000, #000) center / calc(100% - var(--edge)) 100% no-repeat,
+    url('../../assets/images/shapes/button-edge-right.svg') right / var(--edge) 100% no-repeat;
+}
+.primary .label {
   color: var(--color-text-on-accent);
-  /* The edges are 3.84 px wide, so they never end on a whole pixel and a hairline seam showed
-     between edge and middle. The middle now runs 1 px under both edges (same size overall). */
-  margin: 0 calc(-1 * var(--button-seam-overlap));
-  padding: 0 calc(var(--button-padding-x) + var(--button-seam-overlap));
 }
 .primary .edge {
-  width: var(--button-edge-width);
-  background: var(--color-accent);
-}
-.primary .edgeLeft {
-  -webkit-mask-image: url('../../assets/images/shapes/button-edge-left.svg');
-  mask-image: url('../../assets/images/shapes/button-edge-left.svg');
-}
-.primary .edgeRight {
-  -webkit-mask-image: url('../../assets/images/shapes/button-edge-right.svg');
-  mask-image: url('../../assets/images/shapes/button-edge-right.svg');
+  width: var(--button-edge-width); /* keeps the room for the rough edges */
 }
 
 /* Pressed: darker yellow */
-.primary[data-pressed] .label,
-.primary[data-pressed] .edge {
+.primary[data-pressed] {
   background: var(--color-accent-pressed);
 }
 

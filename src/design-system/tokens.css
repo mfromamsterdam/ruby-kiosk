@@ -132,9 +132,8 @@
   /* ── Components ── */
   --button-height: 64px;
   --button-padding-x: 24px;
-  --button-edge-width: 3.84px;
-  --button-seam-overlap: 1px; /* yellow middle tucks under the rough edges: no hairline seam */
-  --button-outline-edge-width: 4.63px;
+  --button-edge-width: 4px; /* Figma 3.84, rounded to whole pixels so no hairline seam shows (Mark, 2026-12-15) */
+  --button-outline-edge-width: 5px; /* Figma 4.63, rounded for the same reason */
   --field-width: 578px;
   --field-height: 64px;
   --field-padding-x: 20px;
@@ -155,7 +154,8 @@
   /* ── Motion ── */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-quick: 150ms;
-  --field-underline-duration: 300ms; /* a field's underline growing out from the middle on focus */
+  --field-underline-duration: 500ms; /* a field's underline fading in (rising slightly) on focus */
+  --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1); /* even fades: visible from start to end */
   --duration-screen: 350ms;
   --duration-wiggle: 320ms; /* field shakes once when it gets an error */
   --progress-fill-duration: 700ms; /* top-bar progress line filling up after a step */
