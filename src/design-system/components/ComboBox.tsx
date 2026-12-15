@@ -5,8 +5,16 @@ import { ChevronIcon } from './icons'
 import field from './TextField.module.css'
 import styles from './ComboBox.module.css'
 
-/** Seconds the list takes to fade out (Motion needs a number; the fade-in is --list-fade-in). */
-const LIST_FADE_OUT = 0.12
+/**
+ * The list fades in slowly enough to see it happen, settling the last few pixels into place,
+ * and fades out a little quicker (seconds and px; Motion needs numbers). Mark, 2026-12-15.
+ */
+const LIST_MOTION = {
+  fadeIn: 0.4,
+  fadeOut: 0.2,
+  rise: 8,
+  ease: [0.22, 1, 0.36, 1] as const, // = --ease-out
+}
 
 interface ComboBoxProps {
   label: string
@@ -38,6 +46,8 @@ export function ComboBox({ label, options, value, onChange, hint, error, noResul
   const [query, setQuery] = useState('')
   /** Set when a row was just chosen, so closing doesn't second-guess it. */
   const justChose = useRef(false)
+  /** The chevron was tapped to close the list: its click must not open it again. */
+  const closedByChevron = useRef(false)
 
   const selected = options.find((option) => option.value === value) ?? null
   const matches = useMemo(() => filterOptions(options, query), [options, query])
@@ -107,16 +117,33 @@ export function ComboBox({ label, options, value, onChange, hint, error, noResul
             enterKeyHint="next"
             data-testid={testId}
           />
-          <span className={styles.chevron} aria-hidden="true">
+          {/* Tapping the arrow while the list is open closes it, like tapping outside the field. */}
+          <span
+            className={styles.chevron}
+            aria-hidden="true"
+            onPointerDown={(event) => {
+              if (!isOpen) return
+              event.preventDefault()
+              closedByChevron.current = true
+              inputRef.current?.blur()
+            }}
+            onClick={(event) => {
+              if (!closedByChevron.current) return
+              event.stopPropagation()
+              closedByChevron.current = false
+            }}
+          >
             <ChevronIcon />
           </span>
         </div>
 
-        {/* Fades in (CSS, see .list) and quickly out; while fading out it can't be tapped. */}
+        {/* Fades in and out (LIST_MOTION); while fading out it can't be tapped. */}
         <AnimatePresence>
           {isOpen && (
             <motion.ul
-              exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: LIST_FADE_OUT, ease: 'easeIn' } }}
+              initial={{ opacity: 0, y: -LIST_MOTION.rise }}
+              animate={{ opacity: 1, y: 0, transition: { duration: LIST_MOTION.fadeIn, ease: LIST_MOTION.ease } }}
+              exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: LIST_MOTION.fadeOut, ease: 'easeIn' } }}
               id={`${id}-list`}
               role="listbox"
               aria-label={label}

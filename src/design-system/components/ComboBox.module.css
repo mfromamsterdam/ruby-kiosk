@@ -15,15 +15,24 @@
 }
 
 .open .box::after {
-  transform: scaleX(1);
+  transform: none;
 }
 
 .chevron {
+  position: relative;
   flex: none;
   display: flex;
+  cursor: pointer;
   margin-left: var(--space-12);
   color: var(--neutral-0);
   transition: transform var(--duration-quick) var(--ease-out);
+}
+
+/* A finger-sized target around the small arrow */
+.chevron::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-16));
 }
 
 .open .chevron {
@@ -40,15 +49,6 @@
   padding: var(--list-padding);
   background: var(--color-list);
   list-style: none;
-  animation: list-in var(--list-fade-in) var(--ease-out);
-}
-
-/* Opening: a quick fade while the list settles the last few pixels into place. */
-@keyframes list-in {
-  from {
-    opacity: 0;
-    transform: translateY(calc(-1 * var(--list-rise)));
-  }
 }
 
 

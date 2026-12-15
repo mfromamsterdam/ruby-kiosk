@@ -32,6 +32,10 @@
 .primary .label {
   background: var(--color-accent);
   color: var(--color-text-on-accent);
+  /* The edges are 3.84 px wide, so they never end on a whole pixel and a hairline seam showed
+     between edge and middle. The middle now runs 1 px under both edges (same size overall). */
+  margin: 0 calc(-1 * var(--button-seam-overlap));
+  padding: 0 calc(var(--button-padding-x) + var(--button-seam-overlap));
 }
 .primary .edge {
   width: var(--button-edge-width);
