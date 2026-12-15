@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Button } from './Button'
+import { Reveal, RevealGroup, RevealHeadline } from './Reveal'
 import styles from './ConfirmDialog.module.css'
 
 interface ConfirmDialogProps {
@@ -45,16 +46,22 @@ export function ConfirmDialog({ open, title, message, cancelLabel, confirmLabel,
           >
             <span className={`${styles.edge} ${styles.edgeTop}`} aria-hidden="true" />
             <div className={styles.body}>
-              <h2 className={styles.title}>{title}</h2>
-              <p className={styles.message}>{message}</p>
-              <div className={styles.actions}>
-                <Button variant="secondaryLight" onPress={onCancel} testId={testId ? `${testId}-cancel` : undefined}>
+              <RevealGroup>
+                <RevealHeadline as="h2" className={styles.title}>
+                  {title}
+                </RevealHeadline>
+                <Reveal as="p" className={styles.message}>
+                  {message}
+                </Reveal>
+                <Reveal className={styles.actions}>
+                  <Button variant="secondaryLight" onPress={onCancel} testId={testId ? `${testId}-cancel` : undefined}>
                   {cancelLabel}
                 </Button>
                 <Button onPress={onConfirm} testId={testId ? `${testId}-confirm` : undefined}>
                   {confirmLabel}
                 </Button>
-              </div>
+                </Reveal>
+              </RevealGroup>
             </div>
             <span className={`${styles.edge} ${styles.edgeBottom}`} aria-hidden="true" />
           </motion.div>

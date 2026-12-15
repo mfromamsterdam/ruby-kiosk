@@ -45,7 +45,7 @@ src/
     fonts.css, global.css  @font-face; iPad rules (no page scroll/zoom/selection/callouts)
     components/            Button, IconButton, Flag, LanguageOption, TextField, ComboBox, DateField,
                            SegmentedControl, Stepper, ConfirmDialog, SignaturePad, InfoSheet, BreakdownCard,
-                           TextLink, ScrollIndicator, icons, PlaceholderNote
+                           TextLink, ScrollIndicator, Reveal (stagger reveal), icons, PlaceholderNote
   features/<screen>/       one folder per screen; data-collection = FormScreen, Billing, AboutYou, SignatureSheet;
                            features/shared = ScreenScaffold+TopBar, LanguagePickers, IdleWarning
   journey/                 steps.ts (all screens), rules.ts (ALL branching, pure), journeyStore (advance/back/restart)
@@ -80,6 +80,8 @@ tests/e2e                  walkthroughs in WebKit at 820 × 1180
 
 ## Conventions
 
+- Stagger reveal on every check-in screen and overlay: headline = `RevealHeadline`, other parts = `Reveal`,
+  inside a `RevealGroup` (ScreenScaffold already has one; footer buttons come last). New screens: use them too.
 - Text styles: Figma names (`display`, `headline`, `sheetTitle`, `title`, `body`, `bodyStrong`, `button`, `label`).
 - Test ids: `data-testid="screen-element"` (kebab-case).
 - Buttons: pressed state = colour change (Figma `9823:11828`): yellow → yellow-700; outlines lighten on dark, darken on paper.

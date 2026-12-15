@@ -6,7 +6,7 @@ import handRock from '../../assets/images/payment/hand-rock.webp'
 import terminal from '../../assets/images/payment/terminal.webp'
 import waveGreen from '../../assets/images/payment/wave-green.svg'
 import wavePurple from '../../assets/images/payment/wave-purple.svg'
-import { Button, TextLink } from '../../design-system/components'
+import { Button, Reveal, RevealHeadline, TextLink } from '../../design-system/components'
 import { useT } from '../../i18n/useT'
 import { useJourney } from '../../journey/journeyStore'
 import { services } from '../../services'
@@ -57,7 +57,7 @@ export function PaymentScreen() {
   return (
     <ScreenScaffold testId="screen-payment">
       <img className={styles.wave} src={isPaid ? waveGreen : wavePurple} alt="" draggable={false} />
-      <h1 className={styles.headline}>{t('payment.title')}</h1>
+      <RevealHeadline className={styles.headline}>{t('payment.title')}</RevealHeadline>
 
       {/* The whole illustration is the demo "card tap". */}
       <button
@@ -69,10 +69,11 @@ export function PaymentScreen() {
         data-testid="payment-simulate"
         data-state={payment.kind}
       >
-        <span className={styles.shadow} />
-        <img className={styles.terminal} src={terminal} alt="" draggable={false} />
-        <span className={`${styles.screen} ${isPaid ? styles.screenSuccess : ''}`} />
-        <AnimatePresence initial={false} mode="popLayout">
+        <Reveal as="span" className={styles.art}>
+          <span className={styles.shadow} />
+          <img className={styles.terminal} src={terminal} alt="" draggable={false} />
+          <span className={`${styles.screen} ${isPaid ? styles.screenSuccess : ''}`} />
+          <AnimatePresence initial={false} mode="popLayout">
           {isPaid ? (
             <motion.span key="success" className={styles.layer} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={SWAP}>
               <span className={`${styles.screenLabel} ${styles.screenLabelSuccess}`}>{t('payment.approved')}</span>
@@ -92,25 +93,26 @@ export function PaymentScreen() {
               </span>
             </motion.span>
           )}
-        </AnimatePresence>
+          </AnimatePresence>
+        </Reveal>
       </button>
 
       {isPaid ? (
-        <div className={styles.footer}>
+        <Reveal className={styles.footer}>
           <Button onPress={advance} testId="payment-continue">
             {t('common.continue')}
           </Button>
-        </div>
+        </Reveal>
       ) : (
         <>
-          <p className={styles.instruction} role="status" data-testid="payment-instruction">
+          <Reveal as="p" className={styles.instruction} role="status" testId="payment-instruction">
             {instruction}
-          </p>
-          <div className={styles.footer}>
+          </Reveal>
+          <Reveal className={styles.footer}>
             <TextLink size="sm" onPress={() => setHelpOpen(true)} testId="payment-help">
               {t('help.link')}
             </TextLink>
-          </div>
+          </Reveal>
         </>
       )}
 

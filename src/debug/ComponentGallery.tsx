@@ -10,6 +10,9 @@ import {
   IconButton,
   InfoSheet,
   LanguageOption,
+  Reveal,
+  RevealGroup,
+  RevealHeadline,
   ScrollIndicator,
   SegmentedControl,
   SignaturePad,
@@ -77,6 +80,11 @@ export function ComponentGallery({ onClose }: { onClose: () => void }) {
               </div>
             ))}
           </div>
+        </section>
+
+        <section className={styles.gallerySection}>
+          <h3>Stagger reveal</h3>
+          <GalleryReveal />
         </section>
 
         <section className={styles.gallerySection}>
@@ -233,4 +241,32 @@ function GalleryFlipCounter() {
     return () => window.clearInterval(timer)
   }, [])
   return <FlipCounter value={value} />
+}
+
+/** Headline lines rise from their masks, then the parts follow. Replay restarts it. */
+function GalleryReveal() {
+  const [run, setRun] = useState(0)
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
+      <div key={run} style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 420 }}>
+        <RevealGroup>
+          <RevealHeadline as="h2" className={type.headline}>
+            {'What name is your booking under?'}
+          </RevealHeadline>
+          <Reveal as="p" className={type.body}>
+            First part
+          </Reveal>
+          <Reveal as="p" className={type.body}>
+            Second part
+          </Reveal>
+          <Reveal>
+            <Button onPress={() => undefined}>Last: the button</Button>
+          </Reveal>
+        </RevealGroup>
+      </div>
+      <Button variant="secondary" onPress={() => setRun((n) => n + 1)}>
+        Replay
+      </Button>
+    </div>
+  )
 }

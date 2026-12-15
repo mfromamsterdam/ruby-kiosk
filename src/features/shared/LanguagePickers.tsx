@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { CircleIcon, IconButton, LanguageOption } from '../../design-system/components'
+import { CircleIcon, IconButton, LanguageOption, Reveal, RevealGroup } from '../../design-system/components'
 import { useLanguage } from '../../i18n/languageStore'
 import { LANGUAGES, quickPicks } from '../../i18n/languages'
 import { useT } from '../../i18n/useT'
@@ -43,21 +43,26 @@ export function LanguagePickers() {
         >
           <div className={styles.menuEdge} />
           <div className={styles.menuBody}>
-            {quickPicks(language).map((option) => (
-              <LanguageOption
-                key={option}
-                language={option}
-                selected={option === language}
-                onSelect={() => select(option)}
-                highlight={false}
-                height={70}
-                inset={27}
-              />
-            ))}
-            <button type="button" className={styles.other} onClick={showAll} data-testid="language-menu-other">
-              <CircleIcon icon="plus" />
-              <span className={styles.otherLabel}>{t('language.other')}</span>
-            </button>
+            <RevealGroup stagger={0.05} delay={0.05}>
+              {quickPicks(language).map((option) => (
+                <Reveal key={option}>
+                  <LanguageOption
+                    language={option}
+                    selected={option === language}
+                    onSelect={() => select(option)}
+                    highlight={false}
+                    height={70}
+                    inset={27}
+                  />
+                </Reveal>
+              ))}
+              <Reveal>
+                <button type="button" className={styles.other} onClick={showAll} data-testid="language-menu-other">
+                  <CircleIcon icon="plus" />
+                  <span className={styles.otherLabel}>{t('language.other')}</span>
+                </button>
+              </Reveal>
+            </RevealGroup>
           </div>
           <div className={styles.menuEdgeBottom} />
         </motion.div>
@@ -78,9 +83,14 @@ export function LanguagePickers() {
           <div className={styles.sheetEdge} />
           <div className={styles.sheetBody}>
             <div className={styles.grid}>
-              {LANGUAGES.map((option) => (
-                <LanguageOption key={option} language={option} selected={option === language} onSelect={() => select(option)} />
-              ))}
+              {/* 15 languages: a quicker stagger, so the last one isn't kept waiting. */}
+              <RevealGroup stagger={0.035} delay={0.2}>
+                {LANGUAGES.map((option) => (
+                  <Reveal key={option}>
+                    <LanguageOption language={option} selected={option === language} onSelect={() => select(option)} />
+                  </Reveal>
+                ))}
+              </RevealGroup>
             </div>
             <IconButton icon="close" tone="darkSubtle" label={t('common.close')} onPress={dismiss} className={styles.sheetClose} />
           </div>

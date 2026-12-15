@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { Button } from './Button'
 import { IconButton } from './IconButton'
+import { Reveal, RevealGroup, RevealHeadline } from './Reveal'
 import styles from './InfoSheet.module.css'
 
 interface InfoSheetProps {
@@ -52,14 +53,20 @@ export function InfoSheet({ open, title, message, buttonLabel, closeLabel, onClo
             <div className={styles.edge} />
             <div className={styles.body}>
               <IconButton icon="close" tone="light" label={closeLabel} onPress={onClose} className={styles.close} testId="info-sheet-close" />
-              <h2 className={styles.title}>{title}</h2>
-              <p className={styles.message}>{message}</p>
-              {children && <div className={styles.extra}>{children}</div>}
-              <div className={styles.action}>
-                <Button onPress={onClose} testId="info-sheet-ok">
-                  {buttonLabel}
-                </Button>
-              </div>
+              <RevealGroup>
+                <RevealHeadline as="h2" className={styles.title}>
+                  {title}
+                </RevealHeadline>
+                <Reveal as="p" className={styles.message}>
+                  {message}
+                </Reveal>
+                {children && <Reveal className={styles.extra}>{children}</Reveal>}
+                <Reveal className={styles.action}>
+                  <Button onPress={onClose} testId="info-sheet-ok">
+                    {buttonLabel}
+                  </Button>
+                </Reveal>
+              </RevealGroup>
             </div>
           </motion.div>
         </>

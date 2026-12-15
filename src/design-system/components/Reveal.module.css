@@ -1,0 +1,40 @@
+/* Stagger reveal: see Reveal.tsx */
+
+/* The group adds no box, so absolutely placed parts keep their Figma positions. */
+.group {
+  display: contents;
+}
+
+/* Parts rise with `translate`, which adds to (not replaces) their own `transform`. */
+.item {
+  translate: 0 var(--reveal-y, 0px);
+}
+
+.item[data-revealed] {
+  translate: none;
+}
+
+/*
+ * One headline line in its mask. The display fonts draw far outside their tight
+ * line height, so the mask reaches 0.25 em further up and down (and the negative
+ * margins keep the layout as before).
+ */
+.mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.25em 0.1em;
+  margin: -0.25em -0.1em;
+}
+
+.line {
+  display: block;
+  white-space: nowrap;
+}
+
+.measure {
+  display: inline;
+}
+
+.word {
+  display: inline;
+}

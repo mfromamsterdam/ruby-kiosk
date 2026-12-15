@@ -138,3 +138,10 @@
   display: flex;
   justify-content: center;
 }
+
+/* The tray picture inside the tray button (it rises in with the stagger reveal). */
+.trayArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

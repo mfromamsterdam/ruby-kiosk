@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useCanvas } from '../../app/canvasStore'
-import { Button, TextField } from '../../design-system/components'
+import { Button, Reveal, RevealHeadline, TextField } from '../../design-system/components'
 import { wiggleInvalidFields } from '../../design-system/wiggle'
 import { useT } from '../../i18n/useT'
 import { useJourney } from '../../journey/journeyStore'
@@ -69,9 +69,9 @@ export function FindBookingScreen() {
       {/* Tapping outside the field closes the keyboard. */}
       <div className={styles.background} onPointerDown={() => inputRef.current?.blur()} />
 
-      <h1 className={styles.headline}>{t('findBooking.title')}</h1>
+      <RevealHeadline className={styles.headline}>{t('findBooking.title')}</RevealHeadline>
 
-      <div className={styles.form}>
+      <Reveal className={styles.form}>
         <TextField
           label={t('findBooking.lastName')}
           value={lastName}
@@ -98,7 +98,7 @@ export function FindBookingScreen() {
             ))}
           </div>
         )}
-      </div>
+      </Reveal>
     </ScreenScaffold>
   )
 }

@@ -1,4 +1,4 @@
-import { Button, PlaceholderNote } from '../../design-system/components'
+import { Button, PlaceholderNote, Reveal, RevealHeadline } from '../../design-system/components'
 import { useT } from '../../i18n/useT'
 import { useJourney } from '../../journey/journeyStore'
 import { useSession } from '../../session/sessionStore'
@@ -20,8 +20,12 @@ export function EndScreen() {
     <ScreenScaffold testId="screen-end" footer={<Button onPress={restart} testId="end-done">{t('common.done')}</Button>}>
       <div className={styles.content}>
         <PlaceholderNote>design in Phase 6</PlaceholderNote>
-        <h1 className={styles.heading}>{t('end.title', { name: reservation?.bookerFirstName ?? '' })}</h1>
-        {reservation && <p className={styles.accent}>{t('roomKey.room', { room: reservation.roomNumber })}</p>}
+        <RevealHeadline className={styles.heading}>{t('end.title', { name: reservation?.bookerFirstName ?? '' })}</RevealHeadline>
+        {reservation && (
+          <Reveal as="p" className={styles.accent}>
+            {t('roomKey.room', { room: reservation.roomNumber })}
+          </Reveal>
+        )}
       </div>
     </ScreenScaffold>
   )

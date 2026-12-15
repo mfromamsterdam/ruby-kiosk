@@ -1,6 +1,6 @@
 import { motion } from 'motion/react'
 import receipt from '../../assets/images/shapes/receipt.svg'
-import { Button } from '../../design-system/components'
+import { Button, RevealHeadline } from '../../design-system/components'
 import { useLocale, useT } from '../../i18n/useT'
 import { useJourney } from '../../journey/journeyStore'
 import { formatMoney, type Cents } from '../../models/money'
@@ -27,7 +27,7 @@ export function PaymentOverviewScreen() {
 
   return (
     <ScreenScaffold testId="screen-payment-overview">
-      <h1 className={styles.headline}>{t('paymentOverview.title')}</h1>
+      <RevealHeadline className={styles.headline}>{t('paymentOverview.title')}</RevealHeadline>
 
       <motion.div
         className={styles.receipt}

@@ -3,7 +3,7 @@ import { useIdle } from '../../app/idleStore'
 import arrowPlace from '../../assets/images/room-key/arrow-place.svg'
 import arrowTake from '../../assets/images/room-key/arrow-take.svg'
 import tray from '../../assets/images/room-key/key-tray.webp'
-import { TextLink } from '../../design-system/components'
+import { Reveal, RevealHeadline, TextLink } from '../../design-system/components'
 import { useT } from '../../i18n/useT'
 import { useJourney } from '../../journey/journeyStore'
 import { services } from '../../services'
@@ -50,7 +50,7 @@ export function RoomKeyScreen() {
 
   return (
     <ScreenScaffold testId="screen-room-key">
-      <h1 className={styles.headline}>{t('roomKey.title')}</h1>
+      <RevealHeadline className={styles.headline}>{t('roomKey.title')}</RevealHeadline>
 
       {/* The tray is the demo "card placed on the encoder". */}
       <button
@@ -62,30 +62,32 @@ export function RoomKeyScreen() {
         data-testid="room-key-encode"
         data-state={keyCard.kind}
       >
-        <img src={tray} alt="" draggable={false} />
+        <Reveal as="span" className={styles.trayArt}>
+          <img src={tray} alt="" draggable={false} />
+        </Reveal>
       </button>
 
-      <span className={`${styles.badge} ${styles.badgeTake}`} aria-hidden="true">1</span>
-      <p className={`${styles.step} ${styles.stepTake}`}>{t('roomKey.take')}</p>
-      <span className={styles.arrowTake} aria-hidden="true">
+      <Reveal as="span" className={`${styles.badge} ${styles.badgeTake}`} aria-hidden="true">1</Reveal>
+      <Reveal as="p" className={`${styles.step} ${styles.stepTake}`}>{t('roomKey.take')}</Reveal>
+      <Reveal as="span" className={styles.arrowTake} aria-hidden="true">
         <span>
           <img src={arrowTake} alt="" draggable={false} />
         </span>
-      </span>
+      </Reveal>
 
-      <span className={`${styles.badge} ${styles.badgePlace}`} aria-hidden="true">2</span>
-      <p className={`${styles.step} ${styles.stepPlace}`}>{t('roomKey.place')}</p>
-      <span className={styles.arrowPlace} aria-hidden="true">
+      <Reveal as="span" className={`${styles.badge} ${styles.badgePlace}`} aria-hidden="true">2</Reveal>
+      <Reveal as="p" className={`${styles.step} ${styles.stepPlace}`}>{t('roomKey.place')}</Reveal>
+      <Reveal as="span" className={styles.arrowPlace} aria-hidden="true">
         <span>
           <img src={arrowPlace} alt="" draggable={false} />
         </span>
-      </span>
+      </Reveal>
 
-      <div className={styles.help}>
+      <Reveal className={styles.help}>
         <TextLink tone="muted" onPress={() => setHelpOpen(true)} testId="room-key-help">
           {t('help.link')}
         </TextLink>
-      </div>
+      </Reveal>
 
       <HelpSheet open={isHelpOpen} onClose={() => setHelpOpen(false)} />
     </ScreenScaffold>

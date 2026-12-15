@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
+import { Children, useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { useCanvas } from '../../app/canvasStore'
-import { ScrollIndicator, Stepper } from '../../design-system/components'
+import { Reveal, RevealHeadline, ScrollIndicator, Stepper } from '../../design-system/components'
 import { wiggleInvalidFields } from '../../design-system/wiggle'
 import { useT } from '../../i18n/useT'
 import { ScreenScaffold } from '../shared/ScreenScaffold'
@@ -107,15 +107,24 @@ export function FormScreen({ title, step, children, action, overlay, testId }: F
         data-testid={`${testId}-scroller`}
       >
         <div ref={pageRef} className={styles.page} style={{ paddingBottom: `calc(var(--inset-bottom) + ${keyboardOverlap}px)` }}>
-          <h1 className={styles.headline}>{title}</h1>
+          <RevealHeadline className={styles.headline}>{title}</RevealHeadline>
           <div ref={stepperRef} className={styles.stepper}>
-            <Stepper steps={steps} current={step} />
+            <Reveal>
+              <Stepper steps={steps} current={step} />
+            </Reveal>
           </div>
-          <div className={styles.form}>{children}</div>
+          {/* Each section of the form rises in on its own turn. */}
+          <div className={styles.form}>
+            {Children.toArray(children).map((child, i) => (
+              <Reveal key={i}>{child}</Reveal>
+            ))}
+          </div>
           <div className={styles.action}>
-            <div ref={actionRef} className={styles.actionRow}>
-              {action}
-            </div>
+            <Reveal>
+              <div ref={actionRef} className={styles.actionRow}>
+                {action}
+              </div>
+            </Reveal>
           </div>
         </div>
       </div>

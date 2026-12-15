@@ -1,6 +1,6 @@
 import { motion } from 'motion/react'
 import { useEffect, useState, type ReactNode } from 'react'
-import { IconButton } from '../../design-system/components'
+import { IconButton, Reveal, RevealGroup } from '../../design-system/components'
 import { useLanguage } from '../../i18n/languageStore'
 import { shortCode } from '../../i18n/languages'
 import { useT } from '../../i18n/useT'
@@ -35,17 +35,20 @@ interface ScreenScaffoldProps {
 /**
  * The shared layout of a kiosk screen, like a Figma screen template:
  * full-canvas content, a floating top bar (controls depend on the step)
- * and a centred bottom button row.
+ * and a centred bottom button row. The content and buttons stagger in
+ * (see design-system/components/Reveal); the top bar is there straight away.
  */
 export function ScreenScaffold({ children, footer, footerBottom = 50, topBar, testId }: ScreenScaffoldProps) {
   return (
     <section className={styles.screen} data-testid={testId}>
-      {children}
-      {footer && (
-        <div className={styles.footer} style={{ bottom: footerBottom }}>
-          {footer}
-        </div>
-      )}
+      <RevealGroup>
+        {children}
+        {footer && (
+          <Reveal className={styles.footer} style={{ bottom: footerBottom }}>
+            {footer}
+          </Reveal>
+        )}
+      </RevealGroup>
       <TopBar scroll={topBar} />
     </section>
   )

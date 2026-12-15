@@ -3,7 +3,7 @@ import flare from '../../assets/images/collage/flare.webp'
 import glass from '../../assets/images/collage/glass.webp'
 import lamp from '../../assets/images/collage/lamp.webp'
 import speaker from '../../assets/images/collage/speaker.webp'
-import { BreakdownCard, Button, InfoIcon, InfoSheet, type BreakdownRow } from '../../design-system/components'
+import { BreakdownCard, Button, InfoIcon, InfoSheet, Reveal, RevealHeadline, type BreakdownRow } from '../../design-system/components'
 import { formatDayMonth, formatHour } from '../../i18n/format'
 import { useLanguage } from '../../i18n/languageStore'
 import { useLocale, useT } from '../../i18n/useT'
@@ -56,21 +56,23 @@ export function BookingDetailsScreen() {
         </>
       }
     >
-      <div className={styles.collage} aria-hidden="true">
+      <Reveal className={styles.collage} aria-hidden="true">
         <img className={styles.speaker} src={speaker} alt="" draggable={false} />
         <img className={styles.glass} src={glass} alt="" draggable={false} />
         <img className={styles.lamp} src={lamp} alt="" draggable={false} />
         <img className={styles.flare} src={flare} alt="" draggable={false} />
-      </div>
+      </Reveal>
 
       {reservation && (
         <div className={styles.summary}>
-          <p className={styles.bookedBy}>{t('booking.bookedBy')}</p>
-          <h1 className={styles.name} data-testid="booking-name">
+          <Reveal as="p" className={styles.bookedBy}>
+            {t('booking.bookedBy')}
+          </Reveal>
+          <RevealHeadline className={styles.name} testId="booking-name">
             {fullName(reservation)}
-          </h1>
+          </RevealHeadline>
 
-          <p className={styles.stats}>
+          <Reveal as="p" className={styles.stats}>
             <span>{t('booking.nights', { count: nights(reservation) })}</span>
             <span>·</span>
             <span>{t('booking.rooms', { count: reservation.rooms })}</span>
@@ -82,9 +84,9 @@ export function BookingDetailsScreen() {
                 <span>{t('booking.dogs', { count: reservation.pets })}</span>
               </>
             )}
-          </p>
+          </Reveal>
 
-          <div className={styles.dates}>
+          <Reveal className={styles.dates}>
             <div className={styles.dateColumn}>
               <span className={styles.dateLabel}>{t('booking.checkIn')}</span>
               <span className={styles.dateValue}>{date(reservation.checkIn)}</span>
@@ -95,9 +97,9 @@ export function BookingDetailsScreen() {
               <span className={styles.dateValue}>{date(reservation.checkOut)}</span>
               <span className={styles.dateLabel}>{t('booking.until', { time: time(reservation.checkOut) })}</span>
             </div>
-          </div>
+          </Reveal>
 
-          <div className={styles.info}>
+          <Reveal className={styles.info}>
             {outstandingCents(reservation) > 0 && (
               <>
                 <span className={styles.infoGroup}>
@@ -114,7 +116,7 @@ export function BookingDetailsScreen() {
                 <InfoDot label={t('dialog.breakfast.title')} onPress={() => setDialog('breakfast')} testId="booking-info-breakfast" />
               )}
             </span>
-          </div>
+          </Reveal>
         </div>
       )}
 

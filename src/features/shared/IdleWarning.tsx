@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useIdle } from '../../app/idleStore'
-import { Button } from '../../design-system/components'
+import { Button, Reveal, RevealGroup, RevealHeadline } from '../../design-system/components'
 import { useT } from '../../i18n/useT'
 import { FlipCounter } from './FlipCounter'
 import styles from './IdleWarning.module.css'
@@ -36,16 +36,27 @@ export function IdleWarning() {
           >
             <span className={styles.edgeTop} />
             <div className={styles.body}>
-              <FlipCounter value={secondsRemaining} testId="idle-count" />
-              <div className={styles.content}>
-                <div className={styles.text}>
-                  <h2 className={styles.title}>{t('idle.title')}</h2>
-                  <p className={styles.message}>{t('idle.message')}</p>
+              {/* The card sits above the title, so the parts start early enough to come first. */}
+              <RevealGroup delay={0.1}>
+                <Reveal>
+                  <FlipCounter value={secondsRemaining} testId="idle-count" />
+                </Reveal>
+                <div className={styles.content}>
+                  <div className={styles.text}>
+                    <RevealHeadline as="h2" className={styles.title}>
+                      {t('idle.title')}
+                    </RevealHeadline>
+                    <Reveal as="p" className={styles.message}>
+                      {t('idle.message')}
+                    </Reveal>
+                  </div>
+                  <Reveal>
+                    <Button onPress={registerActivity} testId="idle-stay">
+                      {t('idle.stay')}
+                    </Button>
+                  </Reveal>
                 </div>
-                <Button onPress={registerActivity} testId="idle-stay">
-                  {t('idle.stay')}
-                </Button>
-              </div>
+              </RevealGroup>
             </div>
             <span className={styles.edgeBottom} />
           </motion.div>

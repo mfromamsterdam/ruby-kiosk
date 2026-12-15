@@ -1,5 +1,5 @@
 import glove from '../../assets/images/green-option/glove-drink.webp'
-import { Button, TextLink } from '../../design-system/components'
+import { Button, Reveal, RevealHeadline, TextLink } from '../../design-system/components'
 import { useT } from '../../i18n/useT'
 import { useJourney } from '../../journey/journeyStore'
 import { useSession } from '../../session/sessionStore'
@@ -22,20 +22,20 @@ export function GreenOptionScreen() {
 
   return (
     <ScreenScaffold testId="screen-green-option">
-      <div className={styles.illustration} aria-hidden="true">
+      <RevealHeadline className={styles.headline}>{t('greenOption.title')}</RevealHeadline>
+      <Reveal className={styles.illustration} aria-hidden="true">
         <img src={glove} alt="" draggable={false} />
-      </div>
-      <h1 className={styles.headline}>{t('greenOption.title')}</h1>
-      <div className={styles.primary}>
+      </Reveal>
+      <Reveal className={styles.primary}>
         <Button onPress={() => choose(true)} testId="green-yes">
           {t('greenOption.yes')}
         </Button>
-      </div>
-      <div className={styles.secondary}>
+      </Reveal>
+      <Reveal className={styles.secondary}>
         <TextLink onPress={() => choose(false)} testId="green-no">
           {t('greenOption.no')}
         </TextLink>
-      </div>
+      </Reveal>
     </ScreenScaffold>
   )
 }

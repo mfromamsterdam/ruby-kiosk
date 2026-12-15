@@ -182,3 +182,10 @@
   display: flex;
   justify-content: center;
 }
+
+/* Everything inside the terminal button, as one part of the stagger reveal. Same box as the button. */
+.art {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
