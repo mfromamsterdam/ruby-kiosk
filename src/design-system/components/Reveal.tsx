@@ -31,17 +31,35 @@ const TIMING = {
   lineFade: 0.5, // the line fades in during the first part of its rise
   // A long, soft landing ("expo out"): quick start, then gliding into place.
   ease: [0.16, 1, 0.3, 1] as const,
+  // Leaving (the reverse): lines rise out behind their mask, the top line first.
+  lineOut: 0.6,
+  lineOutStagger: 0.07,
+  lineEnd: '-110%',
+  easeOut: [0.7, 0, 0.84, 0] as const, // "expo in": slow start, then away
 }
 
-/** Each line gets its own start time (custom = seconds), so lines that mount late still wait their turn. */
+/** Start times of one headline line (seconds), so lines that mount late still wait their turn. */
+interface LineTiming {
+  in: number
+  out: number
+}
+
 const line: Variants = {
   hidden: { y: TIMING.lineStart, opacity: 0 },
-  shown: (delay: number) => ({
+  shown: (timing: LineTiming) => ({
     y: '0%',
     opacity: 1,
     transition: {
-      default: { duration: TIMING.line, ease: TIMING.ease, delay },
-      opacity: { duration: TIMING.lineFade, ease: 'easeOut', delay },
+      default: { duration: TIMING.line, ease: TIMING.ease, delay: timing.in },
+      opacity: { duration: TIMING.lineFade, ease: 'easeOut', delay: timing.in },
+    },
+  }),
+  gone: (timing: LineTiming) => ({
+    y: TIMING.lineEnd,
+    opacity: 0,
+    transition: {
+      default: { duration: TIMING.lineOut, ease: TIMING.easeOut, delay: timing.out },
+      opacity: { duration: TIMING.lineOut, ease: 'easeIn', delay: timing.out },
     },
   }),
 }
@@ -130,6 +148,8 @@ interface RevealHeadlineProps {
   className?: string
   /** Seconds before the first line rises. Later when parts sit above the headline. */
   delay?: number
+  /** Let the headline go: its lines rise out behind their masks (the reveal in reverse). */
+  leaving?: boolean
   testId?: string
 }
 
@@ -138,7 +158,14 @@ interface RevealHeadlineProps {
  * measured once it is laid out (and again when it changes, e.g. another language),
  * so the lines match exactly how the text wraps.
  */
-export function RevealHeadline({ children: text, as = 'h1', className, delay = TIMING.start, testId }: RevealHeadlineProps) {
+export function RevealHeadline({
+  children: text,
+  as = 'h1',
+  className,
+  delay = TIMING.start,
+  leaving = false,
+  testId,
+}: RevealHeadlineProps) {
   const Component = TAGS[as]
   const measureRef = useRef<HTMLSpanElement>(null)
   const [lines, setLines] = useState<{ text: string; words: string[] } | null>(null)
@@ -171,7 +198,9 @@ export function RevealHeadline({ children: text, as = 'h1', className, delay = T
     <Component
       className={className}
       initial="hidden"
-      animate={measured ? 'shown' : 'hidden'}
+      animate={leaving ? 'gone' : measured ? 'shown' : 'hidden'}
+      data-leaving={leaving || undefined}
+      aria-hidden={leaving || undefined}
       aria-label={text}
       data-testid={testId}
     >
@@ -180,7 +209,7 @@ export function RevealHeadline({ children: text, as = 'h1', className, delay = T
           <Fragment key={`${text}-${i}`}>
             {/* A space between lines keeps the text readable as one sentence (copy, tests). */}
             {i > 0 && ' '}
-            <HeadlineLine delay={delay + i * TIMING.lineStagger}>{words}</HeadlineLine>
+            <HeadlineLine timing={{ in: delay + i * TIMING.lineStagger, out: i * TIMING.lineOutStagger }}>{words}</HeadlineLine>
           </Fragment>
         ))
       ) : (
@@ -209,14 +238,14 @@ export function RevealHeadline({ children: text, as = 'h1', className, delay = T
  * tight at the bottom of the line, so the line needs little travel. Once it has landed the
  * mask lets go, so letters that reach outside the line height are never cut off.
  */
-function HeadlineLine({ children, delay }: { children: string; delay: number }) {
+function HeadlineLine({ children, timing }: { children: string; timing: LineTiming }) {
   const [hasLanded, setLanded] = useState(false)
   return (
     <span className={styles.mask} data-landed={hasLanded ? '' : undefined} aria-hidden="true">
       <motion.span
         className={styles.line}
         variants={line}
-        custom={delay}
+        custom={timing}
         onAnimationComplete={(definition) => {
           if (definition === 'shown') setLanded(true)
         }}

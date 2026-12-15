@@ -29,6 +29,12 @@
   clip-path: none;
 }
 
+/* Leaving: the mirror image, open below and tight at the top, so the line rises out of view. */
+[data-leaving] .mask,
+[data-leaving] .mask[data-landed] {
+  clip-path: inset(-0.15em -0.5em -0.5em -0.5em);
+}
+
 .line {
   display: block;
   white-space: nowrap;

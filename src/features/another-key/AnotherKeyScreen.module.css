@@ -1,0 +1,38 @@
+/* Figma: "Need another room key?" (9830:12220). Absolute positions from the frame. */
+.headline {
+  composes: headline from '../../design-system/typography.module.css';
+  position: absolute;
+  top: 171px;
+  left: 60px;
+  width: 700px;
+  text-align: center;
+  white-space: pre-line;
+  color: var(--color-text-primary);
+}
+
+/* Dashed spot for a second card: 635 × 388 at (60, 534); the drawing sits inset in its box */
+.slot {
+  position: absolute;
+  left: 60px;
+  top: 534px;
+  width: 635px;
+  height: 388px;
+  pointer-events: none;
+}
+
+.slot img {
+  position: absolute;
+  top: 0.19%;
+  left: 1.06%;
+  display: block;
+  width: 97.77%; /* 100 − 1.06 − 1.17 */
+  height: 99.24%; /* 100 − 0.19 − 0.57 */
+  max-width: none;
+}
+
+/* The card, number blurred: Figma group at (74.36, 344.27) */
+.card {
+  position: absolute;
+  left: 74.36px;
+  top: 344.27px;
+}

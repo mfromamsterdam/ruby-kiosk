@@ -14,7 +14,8 @@ import styles from './RoomKeyScreen.module.css'
 
 /**
  * Room key: take a card from the tray and place it on the encoder.
- * Figma: "04 Choose Guest" (9772:6742).
+ * Figma: "04 Choose Guest" (9772:6742). One card per round; the second round
+ * (after "I need another key") is titled "You know the drill by now" (9845:12887).
  *
  * Demo: the encoder is simulated, so tapping the illustration stands in for placing
  * the card. No loading or failure states yet (happy flow first): once the card is
@@ -26,6 +27,10 @@ export function RoomKeyScreen() {
   const reservation = useSession((s) => s.reservation)
   const keyCard = useSession((s) => s.keyCard)
   const setKeyCard = useSession((s) => s.setKeyCard)
+  const keysMade = useSession((s) => s.keysMade)
+  const addKeyMade = useSession((s) => s.addKeyMade)
+  // Second round = a card was made before this one (the count already includes this card once it's done).
+  const isSecondRound = keysMade - (keyCard.kind === 'done' ? 1 : 0) > 0
   const setSuspended = useIdle((s) => s.setSuspended)
   const [isHelpOpen, setHelpOpen] = useState(false)
 
@@ -35,12 +40,13 @@ export function RoomKeyScreen() {
     if (!reservation || !canEncode) return
     setSuspended(true)
     setKeyCard({ kind: 'encoding', progress: 0 })
-    const result = await services.keyCards.encode(reservation.roomNumber, Math.min(reservation.guests, 2), (progress) =>
+    const result = await services.keyCards.encode(reservation.roomNumber, 1, (progress) =>
       setKeyCard({ kind: 'encoding', progress }),
     )
     setSuspended(false)
     if (result.kind === 'success') {
       setKeyCard({ kind: 'done', cards: result.cards })
+      addKeyMade()
       advance()
     } else {
       // Failure states follow later; for now the guest can simply place the card again.
@@ -50,7 +56,7 @@ export function RoomKeyScreen() {
 
   return (
     <ScreenScaffold testId="screen-room-key">
-      <RevealHeadline className={styles.headline}>{t('roomKey.title')}</RevealHeadline>
+      <RevealHeadline className={styles.headline}>{t(isSecondRound ? 'roomKey.titleAgain' : 'roomKey.title')}</RevealHeadline>
 
       {/* The tray is the demo "card placed on the encoder". */}
       <button

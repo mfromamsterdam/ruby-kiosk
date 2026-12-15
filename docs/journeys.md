@@ -6,8 +6,10 @@ Source of truth in code: `src/journey/rules.ts` (tested in `tests/unit/journey.s
 
 ```
 Screensaver → Intro (bell) → Find booking → Booking details → Billing → About you (+ signature) → Green option
-                            → Total payment overview ─┬─ money due ──→ Payment ─→ Room key → End screen
+                            → Total payment overview ─┬─ money due ──→ Payment ─→ Room key
                                 └─ nothing due ─────────────→ Room key
+Room key → Need another room key? ─┬─ "One card is enough" ─────────────────────────→ Your key is ready (End)
+                                   └─ "I need another key" → Room key ("You know the drill by now") → Your keys are ready (End)
 ```
 
 ## When can the guest move on?
@@ -24,8 +26,16 @@ Screensaver → Intro (bell) → Find booking → Booking details → Billing �
 | Payment overview | Payment | Amount due > €0 |
 | Payment overview | Room key | Amount due = €0 |
 | Payment | Room key | Payment approved |
-| Room key | End | Key card(s) encoded |
-| End | Screensaver | "Done", or the "Still with us?" countdown after 60 s (session wiped, language back to English) |
+| Room key | Need another room key? | First key card encoded |
+| Room key (second round) | End | Second key card encoded (at most 2 cards; no second question) |
+| Need another room key? | Room key | "I need another key" (title: "You know the drill by now") |
+| Need another room key? | End | "One card is enough" |
+| End | Intro (bell) | "Finalize check-in" (session wiped, language back to English) |
+| End | Screensaver | The "Still with us?" countdown after 60 s |
+
+**End ("Your key is ready")**: the paw pushes the card up and holds it 2.5 s, then drops away; the title rises out,
+the card glides to the top and "Your stay, in your pocket" with the QR box and "Finalize check-in" come in.
+Two cards → "Your keys are ready".
 
 **Amount due** = room total + city tax − already paid. Later: + extras (breakfast), − credits (green option).
 
@@ -55,11 +65,11 @@ Screensaver → Intro (bell) → Find booking → Booking details → Billing �
 
 | On | Back | Close (✕) |
 |---|---|---|
-| Screensaver, Intro, End | — | — |
+| Screensaver, Intro | — | — |
 | Find booking, Billing, About you, Green option, Payment overview | Previous screen (details stay filled in) | Back to the bell screen (session wiped, English) |
 | Booking details | Back arrow: Find booking; "Not my booking" also clears the booking | Bell screen |
 | Payment | Only before paying, not while processing | Bell screen |
-| Room key | No | Bell screen |
+| Room key, Need another room key?, End | No | Bell screen |
 
 ## Interruptions
 

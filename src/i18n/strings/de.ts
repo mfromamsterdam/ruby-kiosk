@@ -143,9 +143,24 @@ export const de: Partial<Record<StringKey, Entry>> = {
   'roomKey.take': 'Nehmen Sie eine Schlüsselkarte',
   'roomKey.place': 'Legen Sie sie hier ab',
   'roomKey.failed': 'Mit der Schlüsselkarte ist etwas schiefgelaufen. Bitte legen Sie sie erneut ab.',
+  'roomKey.titleAgain': 'Sie wissen\nja schon, wie’s geht',
   'roomKey.room': 'Zimmer {room}',
 
-  'end.title': 'Schönen Aufenthalt,\n{name}',
+  'keyCard.roomNumber': 'Zimmernummer',
+
+  'anotherKey.title': 'Noch eine\nSchlüsselkarte?',
+  'anotherKey.yes': 'Ja, noch eine Karte',
+  'anotherKey.no': 'Eine Karte reicht',
+
+  'keyReady.title': 'Ihr Schlüssel ist bereit',
+  'keyReady.titlePlural': 'Ihre Schlüssel sind bereit',
+  'keyReady.pocket': 'Ihr Aufenthalt in der Tasche',
+  'keyReady.roomDetails': 'Zimmerdetails ansehen',
+  'keyReady.breakfast': 'Frühstückszeiten prüfen',
+  'keyReady.explore': 'Das Hotel entdecken',
+  'keyReady.emailed': 'Den Link haben wir Ihnen auch per E-Mail geschickt',
+  'keyReady.qr': 'QR-Code mit Zimmerdetails, Frühstückszeiten und Hotelinfos',
+  'keyReady.finalize': 'Check-in abschließen',
 
   'idle.title': 'Noch da?',
   'idle.message': 'Es sieht so aus, als wären Sie weggegangen.\nZum Schutz Ihrer Daten beenden wir diesen Check-in gleich.',

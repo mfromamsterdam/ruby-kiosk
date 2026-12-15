@@ -28,6 +28,13 @@
   font-display: block;
 }
 
+/* Room number on the key card (Mark's font). Subset: digits and capitals only. */
+@font-face {
+  font-family: 'Agatha Bergman';
+  src: url('../assets/fonts/AgathaBergman.woff2') format('woff2');
+  font-display: block;
+}
+
 /* Receipt text on Payment overview. Courier Prime: SIL Open Font License (free, incl. web). */
 @font-face {
   font-family: 'Courier Prime';

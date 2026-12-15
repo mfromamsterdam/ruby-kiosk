@@ -9,7 +9,8 @@ import { IntroScreen } from '../features/intro/IntroScreen'
 import { GreenOptionScreen } from '../features/green-option/GreenOptionScreen'
 import { PaymentOverviewScreen } from '../features/payment-overview/PaymentOverviewScreen'
 import { PaymentScreen } from '../features/payment/PaymentScreen'
-import { EndScreen } from '../features/placeholders/PlaceholderScreens'
+import { AnotherKeyScreen } from '../features/another-key/AnotherKeyScreen'
+import { KeyReadyScreen } from '../features/key-ready/KeyReadyScreen'
 import { RoomKeyScreen } from '../features/room-key/RoomKeyScreen'
 import { ScreensaverScreen } from '../features/screensaver/ScreensaverScreen'
 import { IdleWarning } from '../features/shared/IdleWarning'
@@ -31,7 +32,8 @@ const SCREENS: Record<Step, () => JSX.Element> = {
   paymentOverview: PaymentOverviewScreen,
   payment: PaymentScreen,
   roomKey: RoomKeyScreen,
-  end: EndScreen,
+  anotherKey: AnotherKeyScreen,
+  end: KeyReadyScreen,
 }
 
 /**

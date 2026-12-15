@@ -177,3 +177,35 @@
   line-height: 1.3;
   letter-spacing: -26.386px;
 }
+
+/* "Your stay, in your pocket" on the key screen — Figma: sub-backlash/base, Backlash Small Caps 55 / 80% */
+.subHeadline {
+  font-family: var(--font-headline);
+  font-weight: 400;
+  font-size: 55px;
+  line-height: 0.8;
+}
+
+/* Links next to the QR code — Open Sans Regular 20 / 100% */
+.listItem {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* Room number on the key card — Agatha Bergman 330 / 70% */
+.keyCardNumber {
+  font-family: var(--font-key-card);
+  font-weight: 400;
+  font-size: 330px;
+  line-height: 0.7;
+}
+
+/* "Room number" on the key card — Open Sans Bold 26.54 / 160% */
+.keyCardLabel {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 26.542px;
+  line-height: 1.6;
+}

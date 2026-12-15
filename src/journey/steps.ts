@@ -13,6 +13,7 @@ export const STEPS = [
   'paymentOverview',
   'payment',
   'roomKey',
+  'anotherKey',
   'end',
 ] as const
 
@@ -30,7 +31,8 @@ export const STEP_NAMES: Record<Step, string> = {
   paymentOverview: 'Total payment overview',
   payment: 'Payment',
   roomKey: 'Room key',
-  end: 'End screen',
+  anotherKey: 'Need another room key?',
+  end: 'Your key is ready (end)',
 }
 
 export type TopBarItem = 'back' | 'language' | 'close'
@@ -40,9 +42,10 @@ export function topBarItems(step: Step): readonly TopBarItem[] {
   switch (step) {
     case 'screensaver':
     case 'intro':
-    case 'end':
       return []
     case 'roomKey':
+    case 'anotherKey':
+    case 'end':
       // Figma 04: no back — once a key is being made, the check-in is committed.
       return ['language', 'close']
     default:
@@ -69,7 +72,8 @@ const CHECK_IN_STEPS: readonly Step[] = [
  * Figma's 60/197 and 178/198. Prepaid guests skip Payment, so their line jumps one step.
  */
 export function journeyProgress(step: Step): number {
-  const index = CHECK_IN_STEPS.indexOf(step)
+  // "Need another room key?" (and the second key) belong to the Room key step: same progress.
+  const index = CHECK_IN_STEPS.indexOf(step === 'anotherKey' ? 'roomKey' : step)
   return index < 0 ? 0 : (index + 1) / CHECK_IN_STEPS.length
 }
 
@@ -82,6 +86,7 @@ export function topBarProgress(step: Step): number | null {
     case 'paymentOverview':
     case 'payment':
     case 'roomKey':
+    case 'anotherKey':
       return journeyProgress(step)
     default:
       return null

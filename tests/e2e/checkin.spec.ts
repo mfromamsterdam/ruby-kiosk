@@ -83,11 +83,37 @@ test('happy path: Mark Toonen from bell to room key', async ({ page }) => {
   await expect(page.getByTestId('payment-simulate')).toHaveAttribute('data-state', 'paid')
   await page.getByTestId('payment-continue').click()
   await page.getByTestId('room-key-encode').click()
-  await expect(page.getByTestId('screen-end')).toBeVisible()
 
-  // Done (or waiting) after a finished check-in: back to the screensaver for the next guest.
-  await page.getByTestId('end-done').click()
-  await expect(page.getByTestId('screen-screensaver')).toBeVisible()
+  // One card is enough → the paw holds up the key, then the rest comes in.
+  await expect(page.getByTestId('screen-another-key')).toBeVisible()
+  await page.getByTestId('another-key-no').click()
+  await expect(page.getByTestId('screen-end')).toBeVisible()
+  await expect(page.getByTestId('key-ready-title')).toHaveAccessibleName('Your key is ready')
+  await expect(page.getByTestId('key-ready-qr')).toBeVisible({ timeout: 8000 })
+
+  // Finalize ends the check-in and goes back to the bell, ready for the next guest.
+  await page.getByTestId('key-ready-finalize').click()
+  await expect(page.getByTestId('screen-intro')).toBeVisible()
+})
+
+test('a second key: the encoder once more, then "Your keys are ready"', async ({ page }) => {
+  await startCheckIn(page)
+  await findBooking(page, 'Rossi')
+  await page.getByTestId('booking-continue').click()
+  await fillDataCollection(page)
+  await page.getByTestId('green-yes').click()
+  await page.getByTestId('overview-continue').click()
+  await expect(page.getByRole('heading', { name: 'Let’s get your room key' })).toBeVisible()
+  await page.getByTestId('room-key-encode').click()
+
+  await expect(page.getByTestId('screen-another-key')).toBeVisible()
+  await expect(page.getByTestId('screen-another-key').getByTestId('top-bar-back')).toHaveCount(0)
+  await page.getByTestId('another-key-yes').click()
+
+  await expect(page.getByRole('heading', { name: 'You know the drill by now' })).toBeVisible()
+  await page.getByTestId('room-key-encode').click()
+  await expect(page.getByTestId('screen-end')).toBeVisible()
+  await expect(page.getByTestId('key-ready-title')).toHaveAccessibleName('Your keys are ready')
 })
 
 test('prepaid guest skips Payment', async ({ page }) => {
@@ -432,7 +458,7 @@ test('payment overview, help sheet, success and room key', async ({ page }) => {
   await expect(page.getByTestId('help-sheet')).toBeVisible()
   await page.getByTestId('info-sheet-close').click()
   await page.getByTestId('room-key-encode').click()
-  await expect(page.getByTestId('screen-end')).toBeVisible()
+  await expect(page.getByTestId('screen-another-key')).toBeVisible()
 })
 
 test('Intro flags: British first; a language from the sheet replaces the third flag, also in the menu', async ({ page }) => {

@@ -4,7 +4,7 @@ import { idleBehaviour, journeyProgress, topBarItems, type Step } from '../../sr
 import type { Reservation } from '../../src/models/reservation'
 import { SAMPLE_BOOKINGS, toReservation } from '../../src/services/mocks/sampleBookings'
 import { emptyGuest, type GuestDetails } from '../../src/models/guest'
-import { emptySession, type SessionSnapshot } from '../../src/session/sessionStore'
+import { emptySession, MAX_KEY_CARDS, type SessionSnapshot } from '../../src/session/sessionStore'
 
 /** A guest who filled in Billing and About you, and signed. */
 const completeGuest: GuestDetails = {
@@ -35,7 +35,7 @@ function sample(lastName: string): Reservation {
 }
 
 /** Walk a guest through the flow, doing what each screen would do. */
-function walk(reservation: Reservation): Step[] {
+function walk(reservation: Reservation, { anotherKey = false } = {}): Step[] {
   let session: SessionSnapshot = { ...emptySession }
   let step: Step = 'screensaver'
   const visited: Step[] = [step]
@@ -44,7 +44,11 @@ function walk(reservation: Reservation): Step[] {
     if (step === 'billing' || step === 'aboutYou') session = { ...session, guest: completeGuest }
     if (step === 'greenOption') session = { ...session, greenOptionChosen: false }
     if (step === 'payment') session = { ...session, payment: { kind: 'paid', transactionId: 'TEST' } }
-    if (step === 'roomKey') session = { ...session, keyCard: { kind: 'done', cards: 1 } }
+    if (step === 'roomKey') session = { ...session, keyCard: { kind: 'done', cards: 1 }, keysMade: session.keysMade + 1 }
+    if (step === 'anotherKey')
+      session = anotherKey
+        ? { ...session, wantsAnotherKey: true, keyCard: { kind: 'notStarted' } }
+        : { ...session, wantsAnotherKey: false }
     const next = nextStep(step, session)
     if (!next) break
     step = next
@@ -55,7 +59,7 @@ function walk(reservation: Reservation): Step[] {
 
 test('city tax due (Toonen) goes through Payment', () => {
   expect(walk(sample('Toonen'))).toEqual([
-    'screensaver', 'intro', 'findBooking', 'bookingDetails', 'billing', 'aboutYou', 'greenOption', 'paymentOverview', 'payment', 'roomKey', 'end',
+    'screensaver', 'intro', 'findBooking', 'bookingDetails', 'billing', 'aboutYou', 'greenOption', 'paymentOverview', 'payment', 'roomKey', 'anotherKey', 'end',
   ])
 })
 
@@ -65,7 +69,7 @@ test('balance due (Murphy) goes through Payment', () => {
 
 test('prepaid (Rossi) skips Payment', () => {
   expect(walk(sample('Rossi'))).toEqual([
-    'screensaver', 'intro', 'findBooking', 'bookingDetails', 'billing', 'aboutYou', 'greenOption', 'paymentOverview', 'roomKey', 'end',
+    'screensaver', 'intro', 'findBooking', 'bookingDetails', 'billing', 'aboutYou', 'greenOption', 'paymentOverview', 'roomKey', 'anotherKey', 'end',
   ])
 })
 
@@ -136,4 +140,26 @@ test('the progress line fills up screen by screen', () => {
 test('Booking details has back, language and close, like Find booking', () => {
   expect(topBarItems('bookingDetails')).toEqual(['back', 'language', 'close'])
   expect(topBarItems('findBooking')).toEqual(['back', 'language', 'close'])
+})
+
+test('room key: after the first card the guest may ask for one more, then straight to the key screen', () => {
+  expect(walk(sample('Rossi'), { anotherKey: true }).slice(-5)).toEqual(['paymentOverview', 'roomKey', 'anotherKey', 'roomKey', 'end'])
+})
+
+test('Need another room key? must be answered, and there are never more than two cards', () => {
+  const oneKey = { ...emptySession, keyCard: { kind: 'done', cards: 1 }, keysMade: 1 } as const
+  expect(nextStep('roomKey', { ...emptySession, keyCard: { kind: 'encoding', progress: 0.5 } })).toBeNull()
+  expect(nextStep('roomKey', oneKey)).toBe('anotherKey')
+  expect(nextStep('anotherKey', oneKey)).toBeNull()
+  expect(nextStep('anotherKey', { ...oneKey, wantsAnotherKey: false })).toBe('end')
+  expect(nextStep('anotherKey', { ...oneKey, wantsAnotherKey: true })).toBe('roomKey')
+  expect(nextStep('roomKey', { ...oneKey, keysMade: MAX_KEY_CARDS })).toBe('end')
+  expect(nextStep('anotherKey', { ...oneKey, keysMade: MAX_KEY_CARDS, wantsAnotherKey: true })).toBe('end')
+})
+
+test('no back on Need another room key?; the key screens keep language and close', () => {
+  expect(canGoBack('anotherKey', emptySession)).toBe(false)
+  expect(topBarItems('anotherKey')).toEqual(['language', 'close'])
+  expect(topBarItems('end')).toEqual(['language', 'close'])
+  expect(journeyProgress('anotherKey')).toBe(journeyProgress('roomKey'))
 })

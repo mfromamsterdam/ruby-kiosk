@@ -15,7 +15,7 @@ const IMAGES = import.meta.glob<string>('../assets/images/**/*.{webp,png,jpg,svg
 })
 
 /** Folders in the order a guest meets them. */
-const ORDER = ['screensaver', 'intro', 'flags', 'collage', 'shapes', 'green-option', 'payment', 'room-key']
+const ORDER = ['screensaver', 'intro', 'flags', 'collage', 'shapes', 'green-option', 'payment', 'room-key', 'key-ready']
 
 /** Only used by the Bell lab page, not by the check-in. */
 const LAB_ONLY = /bell-dome-/

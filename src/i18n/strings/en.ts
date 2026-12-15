@@ -150,9 +150,24 @@ export const en = {
   'roomKey.take': 'Take a key card',
   'roomKey.place': 'Place it here',
   'roomKey.failed': 'Something went wrong with the key card. Please place it again.',
+  'roomKey.titleAgain': 'You know the drill\nby now',
   'roomKey.room': 'Room {room}',
 
-  'end.title': 'Enjoy your stay,\n{name}',
+  'keyCard.roomNumber': 'Room number',
+
+  'anotherKey.title': 'Need another\nroom key?',
+  'anotherKey.yes': 'I need another key',
+  'anotherKey.no': 'One card is enough',
+
+  'keyReady.title': 'Your key is ready',
+  'keyReady.titlePlural': 'Your keys are ready',
+  'keyReady.pocket': 'Your stay, in your pocket',
+  'keyReady.roomDetails': 'View room details',
+  'keyReady.breakfast': 'Check breakfast times',
+  'keyReady.explore': 'Explore the hotel',
+  'keyReady.emailed': 'We’ve also sent the link to your email',
+  'keyReady.qr': 'QR code with your room details, breakfast times and hotel guide',
+  'keyReady.finalize': 'Finalize check-in',
 
   'idle.title': 'Still with us?',
   'idle.message': 'It looks like you’ve stepped away.\nFor your privacy, we’ll end this check-in shortly.',

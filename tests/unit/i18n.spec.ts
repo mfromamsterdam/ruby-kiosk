@@ -36,7 +36,7 @@ test('plurals and placeholders', () => {
   expect(translate('en', 'booking.nights', { count: 1 })).toBe('1 night')
   expect(translate('en', 'booking.nights', { count: 2 })).toBe('2 nights')
   expect(translate('de', 'booking.guests', { count: 2 })).toBe('2 Gäste')
-  expect(translate('en', 'end.title', { name: 'Mark' })).toBe('Enjoy your stay,\nMark')
+  expect(translate('en', 'roomKey.room', { room: '204' })).toBe('Room 204')
 })
 
 test('dates and times in the style of the designs', () => {

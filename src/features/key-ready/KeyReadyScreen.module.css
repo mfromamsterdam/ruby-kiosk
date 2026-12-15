@@ -1,0 +1,175 @@
+/* Figma: "Your key is ready" (9790:11020) → "Your stay, in your pocket" (9790:10742). Canvas coordinates. */
+
+/* The card while the paw holds it (Figma top 220.5); it glides up 180 px to its final place (40.5). */
+.card {
+  position: absolute;
+  left: 17.97px;
+  top: 220.5px;
+}
+
+/* The cat's paw, from below (Figma: 1180 × 590 picture turned 90°, here stored upright) */
+.paw {
+  position: absolute;
+  left: 132px;
+  top: 10px;
+  width: 590px;
+  height: 1180px;
+  pointer-events: none;
+}
+
+.paw img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.headline {
+  composes: headline from '../../design-system/typography.module.css';
+  position: absolute;
+  top: 171px;
+  left: 60px;
+  width: 700px;
+  margin: 0;
+  text-align: center;
+  white-space: pre-line;
+  color: var(--color-text-primary);
+}
+
+/* "Your stay, in your pocket" — Backlash 55, full width */
+.pocket {
+  composes: subHeadline from '../../design-system/typography.module.css';
+  position: absolute;
+  top: 607px;
+  left: 0;
+  width: 820px;
+  margin: 0;
+  text-align: center;
+  color: var(--color-text-primary);
+}
+
+/* The QR box: 640 × 243 at (90, 691), with hand-cut left and right edges (5 px each) */
+.box {
+  position: absolute;
+  left: 90px;
+  top: 691px;
+  width: 640px;
+  height: 243px;
+  background: var(--color-pocket-box);
+}
+
+/* The edge drawing is 243 × 5 and lies on its side; each copy is turned upright (Figma's rotations). */
+.edge {
+  position: absolute;
+  top: 119px; /* (243 − 5) / 2: centred on the box's side */
+  width: 243px;
+  height: 5px;
+}
+
+.edge img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.edgeLeft {
+  left: -124px; /* its 5 px column sits at x 85 */
+  transform: rotate(90deg) scaleY(-1);
+}
+
+.edgeRight {
+  left: 521px; /* its 5 px column sits at x 730 */
+  transform: rotate(-90deg) scaleY(-1);
+}
+
+.qr {
+  position: absolute;
+  left: 30px; /* canvas (120, 719) */
+  top: 28px;
+  width: 185px;
+  height: 185px;
+}
+
+/* One link line next to the QR code: icon on the left, text at x 389 */
+.row {
+  composes: listItem from '../../design-system/typography.module.css';
+  position: absolute;
+  left: 332px;
+  width: 400px;
+  height: 27px;
+  color: var(--color-text-primary);
+}
+
+.row img,
+.row span {
+  position: absolute;
+  display: block;
+}
+
+.row span {
+  left: 57px;
+  white-space: nowrap;
+}
+
+.rowRoom {
+  top: 743px;
+}
+
+.rowRoom img {
+  left: 2px;
+  width: 32.054px;
+  height: 26.55px;
+}
+
+.rowRoom span {
+  top: 3px;
+}
+
+.rowBreakfast {
+  top: 803px;
+}
+
+.rowBreakfast img {
+  left: 0;
+  width: 32.028px;
+  height: 20.1px;
+}
+
+.rowBreakfast span {
+  top: 0;
+}
+
+.rowExplore {
+  top: 855px;
+}
+
+.rowExplore img {
+  left: 2px;
+  width: 32.009px;
+  height: 26.46px;
+}
+
+.rowExplore span {
+  top: 2px;
+}
+
+.emailed {
+  composes: body from '../../design-system/typography.module.css';
+  position: absolute;
+  top: 974px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+/* "Finalize check-in": like every screen's footer, 50 px from the bottom */
+.footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 50px;
+  display: flex;
+  justify-content: center;
+}

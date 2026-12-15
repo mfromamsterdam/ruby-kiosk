@@ -22,6 +22,7 @@ import {
   TextLink,
 } from '../design-system/components'
 import { countryOptions } from '../i18n/countries'
+import { KeyCard } from '../features/room-key/KeyCard'
 import { FlipCounter } from '../features/shared/FlipCounter'
 import type from '../design-system/typography.module.css'
 import { INTRO_PICKS } from '../i18n/languages'
@@ -95,6 +96,18 @@ export function ComponentGallery({ onClose }: { onClose: () => void }) {
         <section className={styles.gallerySection}>
           <h3>Stagger reveal</h3>
           <GalleryReveal />
+        </section>
+
+        <section className={styles.gallerySection}>
+          <h3>Key card (held, and tilted with the number blurred)</h3>
+          <div className={styles.inline} style={{ height: 300, overflow: 'hidden' }}>
+            <span style={{ zoom: 0.5 }}>
+              <KeyCard room="204" pose="held" />
+            </span>
+            <span style={{ zoom: 0.5 }}>
+              <KeyCard room="204" pose="tilted" blurred />
+            </span>
+          </div>
         </section>
 
         <section className={styles.gallerySection}>

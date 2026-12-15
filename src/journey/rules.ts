@@ -1,5 +1,5 @@
 import { billingProblems, hasSignature, personalProblems } from '../models/guest'
-import { isPaymentRequired, type SessionSnapshot } from '../session/sessionStore'
+import { isPaymentRequired, MAX_KEY_CARDS, type SessionSnapshot } from '../session/sessionStore'
 import type { Step } from './steps'
 
 /**
@@ -35,7 +35,12 @@ export function nextStep(step: Step, session: SessionSnapshot): Step | null {
     case 'payment':
       return session.payment.kind === 'paid' ? 'roomKey' : null
     case 'roomKey':
-      return session.keyCard.kind === 'done' ? 'end' : null
+      // After the first card: "Need another room key?". After the second: straight to the key screen.
+      if (session.keyCard.kind !== 'done') return null
+      return session.keysMade >= MAX_KEY_CARDS ? 'end' : 'anotherKey'
+    case 'anotherKey':
+      if (session.wantsAnotherKey === null) return null
+      return session.wantsAnotherKey && session.keysMade < MAX_KEY_CARDS ? 'roomKey' : 'end'
     case 'end':
       return null
   }
@@ -48,6 +53,7 @@ export function canGoBack(step: Step, session: SessionSnapshot): boolean {
     case 'intro':
     case 'end':
     case 'roomKey': // once a key is being made, the check-in is committed
+    case 'anotherKey':
       return false
     case 'payment':
       return session.payment.kind !== 'processing' && session.payment.kind !== 'paid'
