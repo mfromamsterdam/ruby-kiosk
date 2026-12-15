@@ -88,6 +88,7 @@
   --color-option-muted: var(--neutral-500); /* unselected rows / upcoming steps */
   --color-list: var(--neutral-1000); /* dropdown list */
   --color-list-pressed: var(--neutral-800); /* Figma: Dark paper, hovered/pressed row */
+  --color-thickness-selected: var(--neutral-800); /* chosen line thickness in the signature pad menu */
   --color-signature-pad: var(--neutral-800);
   --color-key-card-ink: var(--neutral-900); /* room number printed on the card */
   --color-pocket-box: var(--neutral-700); /* QR box on the key screen */

@@ -176,6 +176,7 @@ export function SignaturePad({ value, onChange, placeholder, error, labels, test
                       type="button"
                       role="option"
                       aria-selected={width === value.width}
+                      aria-label={`${width} px`}
                       className={`${styles.menuRow} ${width === value.width ? styles.menuSelected : ''}`}
                       onClick={() => {
                         onChange({ ...value, width })
@@ -184,7 +185,6 @@ export function SignaturePad({ value, onChange, placeholder, error, labels, test
                       data-testid={testId ? `${testId}-width-${width}` : undefined}
                     >
                       <span className={styles.sample} style={{ height: width }} aria-hidden="true" />
-                      <span>{width}px</span>
                     </button>
                   </li>
                 ))}

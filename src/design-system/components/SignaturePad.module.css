@@ -64,25 +64,27 @@
   position: relative;
 }
 
-/* Thickness menu: Forms dropdown style, opening upwards */
+/*
+ * Thickness menu (Figma 9774:6881): a narrow black column of three 50 × 50 squares, each showing
+ * its line (1, 4 or 8 px, 30 px long). 4 px padding, so the squares line up with the round button;
+ * 10 px above it. The chosen thickness sits on a neutral-800 square.
+ */
 .menu {
   position: absolute;
-  left: 0;
-  bottom: calc(100% + var(--space-8));
-  width: 160px;
+  left: calc(-1 * var(--list-padding));
+  bottom: calc(100% + 10px);
+  width: calc(var(--list-row-height) + 2 * var(--list-padding));
   padding: var(--list-padding);
   list-style: none;
   background: var(--color-list);
 }
 
 .menuRow {
-  composes: option from '../typography.module.css';
   display: flex;
   align-items: center;
-  gap: var(--space-16);
-  width: 100%;
+  justify-content: center;
+  width: var(--list-row-height);
   height: var(--list-row-height);
-  padding: 0 var(--space-16);
   color: var(--neutral-0);
 }
 
@@ -91,13 +93,12 @@
 }
 
 .menuSelected {
-  background: var(--color-selected);
+  background: var(--color-thickness-selected);
 }
 
 .sample {
   flex: none;
-  width: 40px;
-  border-radius: 4px;
+  width: 30px;
   background: currentColor;
 }
 

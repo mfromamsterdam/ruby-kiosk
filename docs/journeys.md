@@ -33,7 +33,7 @@ Room key → Need another room key? ─┬─ "One card is enough" ────�
 | End | Intro (bell) | "Finalize check-in" (session wiped, language back to English) |
 | End | Screensaver | The "Still with us?" countdown after 60 s |
 
-**End ("Your key is ready")**: the paw pushes the card up and holds it 1.5 s, then drops away; the title rises out,
+**End ("Your key is ready")**: the paw pushes the card up and holds it 1 s, then drops away; the title rises out,
 the card glides to the top and "Your stay, in your pocket" with the QR box and "Finalize check-in" come in.
 Two cards → "Your keys are ready".
 

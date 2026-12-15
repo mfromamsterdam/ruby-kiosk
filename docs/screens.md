@@ -21,7 +21,7 @@ Status: **placeholder** → **built** (matches Figma) → **reviewed** (Mark che
 | Payment | `features/payment/PaymentScreen.tsx` | `9780:7135`, `9780:7168`; help `9775:6971` | built (demo: tap the terminal to pay; wave turns slowly) |
 | Room key | `features/room-key/RoomKeyScreen.tsx` | `9772:6742`; second round `9845:12887` | built (demo: tap the tray; one card per round. No loading/failure states yet: happy flow first) |
 | Need another room key? | `features/another-key/AnotherKeyScreen.tsx` + `room-key/KeyCard.tsx` | `9830:12220` | built (number blurred) |
-| End: Your key(s) is/are ready | `features/key-ready/KeyReadyScreen.tsx` | `9790:11020`, `9845:12780` → `9790:10742` | built (paw holds the card 1.5 s, then the QR box; Finalize → bell) |
+| End: Your key(s) is/are ready | `features/key-ready/KeyReadyScreen.tsx` | `9790:11020`, `9845:12780` → `9790:10742` | built (paw holds the card 1 s, then the QR box; Finalize → bell) |
 | Idle warning "Still with us?" | `features/shared/IdleWarning.tsx` + `FlipCounter.tsx` | `9838:12545` (dark) | built |
 
 | Bell lab: hybrid bell (default) | `features/intro/bell3d/HybridBell.tsx` + `TileSpinner.ts` | the Intro bell images | experiment: drawing as is, only the tiles turn |
