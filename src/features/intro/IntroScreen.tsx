@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import bellBase from '../../assets/images/intro/bell-base.webp'
 import bellPlunger from '../../assets/images/intro/bell-plunger.webp'
 import rubyLogo from '../../assets/images/intro/ruby-logo.svg'
-import { Flag, IconButton } from '../../design-system/components'
+import { Flag, IconButton, RevealHeadline } from '../../design-system/components'
 import { useLanguage } from '../../i18n/languageStore'
 import { NATIVE_NAMES, quickPicks } from '../../i18n/languages'
 import { useT } from '../../i18n/useT'
@@ -46,7 +46,8 @@ export function IntroScreen() {
         <div className={styles.logo}>
           <img src={rubyLogo} alt="" draggable={false} />
         </div>
-        <h1 className={styles.title}>{t('intro.title')}</h1>
+        {/* Only the title staggers in here; the bell and flags are there straight away (Mark, 2026-12-15). */}
+        <RevealHeadline className={styles.title}>{t('intro.title')}</RevealHeadline>
 
         <motion.div className={styles.plunger} animate={isRinging ? { y: [0, 50, 0] } : { y: 0 }} transition={BELL_PRESS}>
           <motion.div animate={isRinging ? { y: 0 } : { y: BELL_LOOP_Y }} transition={isRinging ? { duration: 0 } : BELL_LOOP}>
