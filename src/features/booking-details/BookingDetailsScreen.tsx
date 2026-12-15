@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import flare from '../../assets/images/collage/flare.webp'
 import glass from '../../assets/images/collage/glass.webp'
 import lamp from '../../assets/images/collage/lamp.webp'
 import speaker from '../../assets/images/collage/speaker.webp'
-import { BreakdownCard, Button, InfoIcon, InfoSheet, Reveal, RevealHeadline, type BreakdownRow } from '../../design-system/components'
+import { BreakdownCard, Button, Float, InfoIcon, InfoSheet, Reveal, RevealHeadline, type BreakdownRow } from '../../design-system/components'
 import { formatDayMonth, formatHour } from '../../i18n/format'
 import { useLanguage } from '../../i18n/languageStore'
 import { useLocale, useT } from '../../i18n/useT'
@@ -20,6 +19,19 @@ type Dialog = 'openBalance' | 'breakfast' | null
  * Booking overview, with the info dialogs "Open balance" (Figma 07) and
  * "Breakfast" (Figma 10) behind the (i) buttons.
  */
+/** Header collage, back to front (Figma). The sparkle on the lamp was removed (Mark, 2026-12-15). */
+const COLLAGE = [
+  { src: speaker, className: styles.speaker },
+  { src: glass, className: styles.glass },
+  { src: lamp, className: styles.lamp },
+]
+
+/**
+ * This screen's headline (the guest's name) sits below the collage and "Booked by", so it
+ * waits for them: it starts together with the 5th part (parts start 0.15 s in, 0.09 s apart).
+ */
+const NAME_DELAY = 0.15 + 4 * 0.09
+
 export function BookingDetailsScreen() {
   const t = useT()
   const locale = useLocale()
@@ -37,6 +49,7 @@ export function BookingDetailsScreen() {
   return (
     <ScreenScaffold
       testId="screen-booking-details"
+      revealDelay={0.15}
       footer={
         <>
           <Button
@@ -56,19 +69,23 @@ export function BookingDetailsScreen() {
         </>
       }
     >
-      <Reveal className={styles.collage} aria-hidden="true">
-        <img className={styles.speaker} src={speaker} alt="" draggable={false} />
-        <img className={styles.glass} src={glass} alt="" draggable={false} />
-        <img className={styles.lamp} src={lamp} alt="" draggable={false} />
-        <img className={styles.flare} src={flare} alt="" draggable={false} />
-      </Reveal>
+      {/* The header collage: each object comes in on its own and then floats, like on the screensaver. */}
+      <div className={styles.collage} aria-hidden="true">
+        {COLLAGE.map(({ src, className }, i) => (
+          <Reveal key={src} as="span" className={className}>
+            <Float index={i}>
+              <img src={src} alt="" draggable={false} />
+            </Float>
+          </Reveal>
+        ))}
+      </div>
 
       {reservation && (
         <div className={styles.summary}>
           <Reveal as="p" className={styles.bookedBy}>
             {t('booking.bookedBy')}
           </Reveal>
-          <RevealHeadline className={styles.name} testId="booking-name">
+          <RevealHeadline className={styles.name} delay={NAME_DELAY} testId="booking-name">
             {fullName(reservation)}
           </RevealHeadline>
 

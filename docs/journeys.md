@@ -57,7 +57,7 @@ Screensaver → Intro (bell) → Find booking → Booking details → Billing �
 |---|---|---|
 | Screensaver, Intro, End | — | — |
 | Find booking, Billing, About you, Green option, Payment overview | Previous screen (details stay filled in) | Back to the bell screen (session wiped, English) |
-| Booking details | "Not my booking" (clears booking) | Bell screen |
+| Booking details | Back arrow: Find booking; "Not my booking" also clears the booking | Bell screen |
 | Payment | Only before paying, not while processing | Bell screen |
 | Room key | No | Bell screen |
 

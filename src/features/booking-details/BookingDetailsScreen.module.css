@@ -5,8 +5,15 @@
   pointer-events: none;
 }
 
-.collage img {
+/* Each object: positioned and turned span (rises in), floating inner span, picture filling it. */
+.collage > span {
   position: absolute;
+}
+
+.collage img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
@@ -31,13 +38,6 @@
   top: -227px;
   width: 447px;
   height: 670px;
-}
-
-.flare {
-  left: 79px;
-  top: 266px;
-  width: 182.773px;
-  height: 182.773px;
 }
 
 /* Summary block starts at y 511 */

@@ -29,6 +29,8 @@ interface ScreenScaffoldProps {
   footerBottom?: number
   /** Scrolling screens (data collection) pass their scroll state to the top bar. */
   topBar?: TopBarScrollState
+  /** Seconds before the first part comes in; earlier when parts sit above the headline. */
+  revealDelay?: number
   testId?: string
 }
 
@@ -38,10 +40,10 @@ interface ScreenScaffoldProps {
  * and a centred bottom button row. The content and buttons stagger in
  * (see design-system/components/Reveal); the top bar is there straight away.
  */
-export function ScreenScaffold({ children, footer, footerBottom = 50, topBar, testId }: ScreenScaffoldProps) {
+export function ScreenScaffold({ children, footer, footerBottom = 50, topBar, revealDelay, testId }: ScreenScaffoldProps) {
   return (
     <section className={styles.screen} data-testid={testId}>
-      <RevealGroup>
+      <RevealGroup delay={revealDelay}>
         {children}
         {footer && (
           <Reveal className={styles.footer} style={{ bottom: footerBottom }}>

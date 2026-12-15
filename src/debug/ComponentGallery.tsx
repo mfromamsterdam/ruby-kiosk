@@ -9,6 +9,7 @@ import {
   Flag,
   IconButton,
   InfoSheet,
+  Float,
   LanguageOption,
   Reveal,
   RevealGroup,
@@ -80,6 +81,15 @@ export function ComponentGallery({ onClose }: { onClose: () => void }) {
               </div>
             ))}
           </div>
+        </section>
+
+        <section className={styles.gallerySection}>
+          <h3>Float (screensaver, booking header)</h3>
+          <span style={{ display: 'inline-block', width: 120, height: 120 }}>
+            <Float>
+              <span style={{ display: 'block', width: '100%', height: '100%', borderRadius: '50%', background: 'var(--yellow-500)' }} />
+            </Float>
+          </span>
         </section>
 
         <section className={styles.gallerySection}>

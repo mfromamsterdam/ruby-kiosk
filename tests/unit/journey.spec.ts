@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { canGoBack, nextStep } from '../../src/journey/rules'
-import { idleBehaviour, journeyProgress, type Step } from '../../src/journey/steps'
+import { idleBehaviour, journeyProgress, topBarItems, type Step } from '../../src/journey/steps'
 import type { Reservation } from '../../src/models/reservation'
 import { SAMPLE_BOOKINGS, toReservation } from '../../src/services/mocks/sampleBookings'
 import { emptyGuest, type GuestDetails } from '../../src/models/guest'
@@ -131,4 +131,9 @@ test('the progress line fills up screen by screen', () => {
   for (let i = 1; i < values.length; i++) expect(values[i]!).toBeGreaterThan(values[i - 1]!)
   expect(journeyProgress('end')).toBe(1)
   expect(journeyProgress('intro')).toBe(0)
+})
+
+test('Booking details has back, language and close, like Find booking', () => {
+  expect(topBarItems('bookingDetails')).toEqual(['back', 'language', 'close'])
+  expect(topBarItems('findBooking')).toEqual(['back', 'language', 'close'])
 })

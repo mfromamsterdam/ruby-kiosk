@@ -31,14 +31,10 @@ const TIMING = {
   ease: [0.16, 1, 0.3, 1] as const,
 }
 
-const headline: Variants = {
-  hidden: {},
-  shown: { transition: { delayChildren: TIMING.start, staggerChildren: TIMING.lineStagger } },
-}
-
+/** Each line gets its own start time (custom = seconds), so lines that mount late still wait their turn. */
 const line: Variants = {
   hidden: { y: '170%' },
-  shown: { y: '0%', transition: { duration: TIMING.line, ease: TIMING.ease } },
+  shown: (delay: number) => ({ y: '0%', transition: { duration: TIMING.line, ease: TIMING.ease, delay } }),
 }
 
 const item: Variants = {
@@ -123,6 +119,8 @@ interface RevealHeadlineProps {
   children: string
   as?: Tag
   className?: string
+  /** Seconds before the first line rises. Later when parts sit above the headline. */
+  delay?: number
   testId?: string
 }
 
@@ -131,7 +129,7 @@ interface RevealHeadlineProps {
  * measured once it is laid out (and again when it changes, e.g. another language),
  * so the lines match exactly how the text wraps.
  */
-export function RevealHeadline({ children: text, as = 'h1', className, testId }: RevealHeadlineProps) {
+export function RevealHeadline({ children: text, as = 'h1', className, delay = TIMING.start, testId }: RevealHeadlineProps) {
   const Component = TAGS[as]
   const measureRef = useRef<HTMLSpanElement>(null)
   const [lines, setLines] = useState<{ text: string; words: string[] } | null>(null)
@@ -163,7 +161,6 @@ export function RevealHeadline({ children: text, as = 'h1', className, testId }:
     // The headline runs its own timeline: its lines only exist once measured, so it starts then.
     <Component
       className={className}
-      variants={headline}
       initial="hidden"
       animate={measured ? 'shown' : 'hidden'}
       aria-label={text}
@@ -175,7 +172,7 @@ export function RevealHeadline({ children: text, as = 'h1', className, testId }:
             {/* A space between lines keeps the text readable as one sentence (copy, tests). */}
             {i > 0 && ' '}
             <span className={styles.mask} aria-hidden="true">
-              <motion.span className={styles.line} variants={line}>
+              <motion.span className={styles.line} variants={line} custom={delay + i * TIMING.lineStagger}>
                 {words}
               </motion.span>
             </span>

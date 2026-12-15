@@ -3,6 +3,7 @@ import astronaut from '../../assets/images/screensaver/astronaut.webp'
 import disco from '../../assets/images/screensaver/disco.webp'
 import lamp from '../../assets/images/screensaver/lamp.webp'
 import radio from '../../assets/images/screensaver/radio.webp'
+import { floatTransform } from '../../design-system/components'
 import { useT } from '../../i18n/useT'
 import { useJourney } from '../../journey/journeyStore'
 import { LogoPen } from './handwriting'
@@ -122,13 +123,7 @@ export function ScreensaverScreen() {
     const t0 = performance.now()
     function float(now: number) {
       const s = (now - t0) / 1000
-      for (const { float, phase: p } of items) {
-        const x = Math.sin(s * 0.42 + p) * 20 + Math.sin(s * 0.17 + p * 1.9) * 10
-        const y = Math.cos(s * 0.36 + p * 1.3) * 22 + Math.sin(s * 0.13 + p * 0.7) * 10
-        const r = Math.sin(s * 0.29 + p * 1.7) * 3 + Math.sin(s * 0.11 + p) * 1.2
-        const k = 1 + Math.sin(s * 0.21 + p * 0.5) * 0.02
-        float.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${r.toFixed(3)}deg) scale(${k.toFixed(4)})`
-      }
+      for (const { float, phase } of items) float.style.transform = floatTransform(s, phase)
       frame = requestAnimationFrame(float)
     }
 

@@ -35,15 +35,13 @@ export const STEP_NAMES: Record<Step, string> = {
 
 export type TopBarItem = 'back' | 'language' | 'close'
 
-/** Which controls the top bar shows per step. Figma: Find booking has all three, Booking overview only close. */
+/** Which controls the top bar shows per step. Booking overview got back + language too (Mark, 2026-12-15). */
 export function topBarItems(step: Step): readonly TopBarItem[] {
   switch (step) {
     case 'screensaver':
     case 'intro':
     case 'end':
       return []
-    case 'bookingDetails':
-      return ['close']
     case 'roomKey':
       // Figma 04: no back — once a key is being made, the check-in is committed.
       return ['language', 'close']
