@@ -1,4 +1,4 @@
-/* "Still with us?" — Figma 9800:11260: a 700 wide paper panel with rough 10 px edges, centred on a 60 % black scrim. */
+/* "Still with us?" — Figma 9838:12545: a 700 wide dark panel with rough 10 px edges, centred on a 60 % black scrim. */
 .scrim {
   position: absolute;
   inset: 0;
@@ -19,7 +19,7 @@
 .edgeBottom {
   display: block;
   height: var(--dialog-edge);
-  background: var(--color-paper);
+  background: var(--color-background);
   -webkit-mask: url('../../assets/images/shapes/dialog-edge.svg') center / 100% 100% no-repeat;
   mask: url('../../assets/images/shapes/dialog-edge.svg') center / 100% 100% no-repeat;
 }
@@ -39,7 +39,7 @@
   align-items: center;
   gap: var(--space-50);
   padding: var(--space-60) 0;
-  background: var(--color-paper);
+  background: var(--color-background);
 }
 
 .content {
@@ -59,11 +59,11 @@
 
 .title {
   composes: sheetTitle from '../../design-system/typography.module.css';
-  color: var(--color-text-on-paper);
+  color: var(--color-text-primary);
 }
 
 .message {
   composes: body from '../../design-system/typography.module.css';
-  color: var(--color-text-on-paper-secondary);
+  color: var(--color-text-muted);
   white-space: pre-line;
 }

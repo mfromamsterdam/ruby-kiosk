@@ -2,8 +2,8 @@ import { useRef } from 'react'
 import styles from './FlipCounter.module.css'
 
 /**
- * A split-flap number card (Figma: "Still with us?", 9800:11260). When the value changes,
- * the top half of the old number falls forward around the hinge and the bottom half of
+ * A split-flap number card (Figma: "Still with us?", 9838:12545). When the value changes,
+ * the top half of the old number falls forward around the middle and the bottom half of
  * the new number lands, with a small bounce.
  */
 export function FlipCounter({ value, testId }: { value: number; testId?: string }) {
@@ -29,7 +29,6 @@ export function FlipCounter({ value, testId }: { value: number; testId?: string 
             <Half part="bottom" digits={value} extra={styles.land} />
           </span>
         )}
-        <div className={styles.hinge} />
       </div>
     </div>
   )

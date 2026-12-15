@@ -1,6 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import ace from '../../assets/images/collage/ace.webp'
+import cup from '../../assets/images/collage/cup.webp'
+import disco from '../../assets/images/collage/disco.webp'
 import glass from '../../assets/images/collage/glass.webp'
+import guitar from '../../assets/images/collage/guitar.webp'
 import lamp from '../../assets/images/collage/lamp.webp'
+import olive1 from '../../assets/images/collage/olive-1.webp'
+import olive2 from '../../assets/images/collage/olive-2.webp'
+import record from '../../assets/images/collage/record.webp'
 import speaker from '../../assets/images/collage/speaker.webp'
 import { BreakdownCard, Button, Float, InfoIcon, InfoSheet, Reveal, RevealHeadline, type BreakdownRow } from '../../design-system/components'
 import { formatDayMonth, formatHour } from '../../i18n/format'
@@ -19,21 +26,55 @@ type Dialog = 'openBalance' | 'breakfast' | null
  * Booking overview, with the info dialogs "Open balance" (Figma 07) and
  * "Breakfast" (Figma 10) behind the (i) buttons.
  */
-/** Header collage, back to front (Figma). The sparkle on the lamp was removed (Mark, 2026-12-15). */
-const COLLAGE = [
-  { src: speaker, className: styles.speaker },
-  { src: glass, className: styles.glass },
-  { src: lamp, className: styles.lamp },
+/**
+ * The header visuals (Figma "Header image 1–4"), each object back to front. Every time this
+ * screen opens it shows the next one, also for the next guest (Mark, 2026-12-15). No sparkles.
+ */
+const COLLAGES = [
+  [
+    { src: speaker, className: styles.v1Speaker },
+    { src: glass, className: styles.v1Glass },
+    { src: lamp, className: styles.v1Lamp },
+  ],
+  [
+    { src: speaker, className: styles.v2Speaker },
+    { src: record, className: styles.v2Record },
+    { src: ace, className: styles.v2Ace },
+  ],
+  [
+    { src: lamp, className: styles.v3Lamp },
+    { src: speaker, className: styles.v3Speaker },
+    { src: cup, className: styles.v3Cup },
+  ],
+  [
+    { src: disco, className: styles.v4Disco },
+    { src: guitar, className: styles.v4Guitar },
+    { src: olive1, className: styles.v4Olive1 },
+    { src: olive2, className: styles.v4Olive2 },
+  ],
 ]
+
+/** How many times this screen has opened since the app started (memory only, not guest data). */
+let visits = 0
+
+/** The visual for this visit; the counter moves on once the screen has opened. */
+function useCollage() {
+  const [collage] = useState(() => COLLAGES[visits % COLLAGES.length]!)
+  const counted = useRef(false)
+  useEffect(() => {
+    if (counted.current) return
+    counted.current = true
+    visits += 1
+  }, [])
+  return collage
+}
 
 /** The header objects float half as far as on the screensaver (Mark, 2026-12-15). */
 const COLLAGE_FLOAT = 0.5
 
-/**
- * This screen's headline (the guest's name) sits below the collage and "Booked by", so it
- * waits for them: it starts together with the 5th part (parts start 0.15 s in, 0.09 s apart).
- */
-const NAME_DELAY = 0.15 + 4 * 0.09
+/** Parts start 0.15 s in, 0.09 s apart. */
+const PART_START = 0.15
+const PART_STAGGER = 0.09
 
 export function BookingDetailsScreen() {
   const t = useT()
@@ -42,6 +83,9 @@ export function BookingDetailsScreen() {
   const goBack = useJourney((s) => s.goBack)
   const reservation = useSession((s) => s.reservation)
   const setReservation = useSession((s) => s.setReservation)
+  const collage = useCollage()
+  // The name sits below the collage and "Booked by", so it waits for them (3 or 4 objects + 1).
+  const nameDelay = PART_START + (collage.length + 1) * PART_STAGGER
   const [dialog, setDialog] = useState<Dialog>(null)
 
   const money = (cents: number) => formatMoney(cents, locale)
@@ -74,8 +118,8 @@ export function BookingDetailsScreen() {
     >
       {/* The header collage: each object comes in on its own and then floats, like on the screensaver. */}
       <div className={styles.collage} aria-hidden="true">
-        {COLLAGE.map(({ src, className }, i) => (
-          <Reveal key={src} as="span" className={className}>
+        {collage.map(({ src, className }, i) => (
+          <Reveal key={className} as="span" className={className}>
             <Float index={i} amount={COLLAGE_FLOAT}>
               <img src={src} alt="" draggable={false} />
             </Float>
@@ -88,7 +132,7 @@ export function BookingDetailsScreen() {
           <Reveal as="p" className={styles.bookedBy}>
             {t('booking.bookedBy')}
           </Reveal>
-          <RevealHeadline className={styles.name} delay={NAME_DELAY} testId="booking-name">
+          <RevealHeadline className={styles.name} delay={nameDelay} testId="booking-name">
             {fullName(reservation)}
           </RevealHeadline>
 

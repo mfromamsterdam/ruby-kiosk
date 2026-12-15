@@ -17,7 +17,13 @@
   object-fit: cover;
 }
 
-.speaker {
+/*
+ * Header visuals, one per visit in turn (Figma "Header image 1–4", 9785:7656).
+ * Each object: Figma's size and turn, placed by its centre (left/top = centre − half size).
+ */
+
+/* Version 1: speaker, glass, lamp */
+.v1Speaker {
   left: 355.97px;
   top: -98.22px;
   width: 892.262px;
@@ -25,7 +31,7 @@
   transform: rotate(15.4deg);
 }
 
-.glass {
+.v1Glass {
   left: 200.64px;
   top: 9.51px;
   width: 432.763px;
@@ -33,11 +39,92 @@
   transform: rotate(-16.31deg);
 }
 
-.lamp {
+.v1Lamp {
   left: -85px;
   top: -227px;
   width: 447px;
   height: 670px;
+}
+
+/* Version 2: speaker, melting record, ace of hearts */
+.v2Speaker {
+  left: -341.1px;
+  top: -134.15px;
+  width: 735.498px;
+  height: 490.332px;
+  transform: rotate(15.4deg);
+}
+
+.v2Record {
+  left: 378px;
+  top: -224px;
+  width: 713px;
+  height: 713px;
+}
+
+.v2Ace {
+  left: 170.83px;
+  top: 13.07px;
+  width: 444.524px;
+  height: 444.524px;
+  transform: rotate(-11.89deg);
+}
+
+/* Version 3: lamp, speaker, coffee cup */
+.v3Lamp {
+  left: 442.3px;
+  top: -223.9px;
+  width: 447px;
+  height: 670px;
+  transform: rotate(-45.84deg);
+}
+
+.v3Speaker {
+  left: -446.19px;
+  top: -119.32px;
+  width: 795.181px;
+  height: 530.121px;
+  transform: rotate(15.4deg);
+}
+
+.v3Cup {
+  left: 228.99px;
+  top: 14.39px;
+  width: 452.463px;
+  height: 452.463px;
+  transform: rotate(12.46deg);
+}
+
+/* Version 4: disco ball, guitar, two olives */
+.v4Disco {
+  left: 491px;
+  top: -81px;
+  width: 535px;
+  height: 535px;
+}
+
+.v4Guitar {
+  left: -72.54px;
+  top: -359.84px;
+  width: 578.549px;
+  height: 867.824px;
+  transform: rotate(52.36deg);
+}
+
+.v4Olive1 {
+  left: 312.36px;
+  top: 134.4px;
+  width: 317.57px;
+  height: 211.713px;
+  transform: rotate(29.02deg);
+}
+
+.v4Olive2 {
+  left: 200.39px;
+  top: 268.23px;
+  width: 273.47px;
+  height: 182.313px;
+  transform: rotate(-17.74deg);
 }
 
 /* Summary block starts at y 511 */

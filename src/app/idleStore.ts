@@ -4,7 +4,7 @@ import { useJourney } from '../journey/journeyStore'
 import { useDemo } from '../services/mocks/demoStore'
 import { KIOSK_CONFIG } from './kioskConfig'
 
-/** How often the idle clock is checked. Under a second, so the countdown never skips a number. */
+/** How often the idle clock is checked (only to notice that the minute is up). */
 const TICK_MS = 200
 
 interface IdleState {
@@ -21,6 +21,43 @@ interface IdleState {
 
 const WARNING_SECONDS = Math.round(KIOSK_CONFIG.idleWarningDuration / 1000)
 
+/** The running countdown, if any. */
+let countdown: { startedAt: number; timer: number } | null = null
+
+function stopCountdown(): void {
+  if (countdown) window.clearTimeout(countdown.timer)
+  countdown = null
+}
+
+/**
+ * The countdown runs on its own clock, anchored to the moment the warning appears:
+ * number n shows at exactly start + (15 − n) seconds. Each step is planned from that
+ * anchor (not from the previous step), so the flips stay exactly one second apart and
+ * small timer delays never add up. One second after 0 the check-in ends.
+ */
+function startCountdown(): void {
+  stopCountdown()
+  const startedAt = Date.now()
+  const schedule = (step: number) => {
+    const at = startedAt + step * 1000
+    const timer = window.setTimeout(() => {
+      if (!countdown || countdown.startedAt !== startedAt) return
+      const remaining = WARNING_SECONDS - step
+      if (remaining < 0) {
+        stopCountdown()
+        useIdle.setState({ isWarningVisible: false, lastActivity: Date.now() })
+        useJourney.getState().restart()
+        return
+      }
+      useIdle.setState({ secondsRemaining: remaining })
+      schedule(step + 1)
+    }, Math.max(0, at - Date.now()))
+    countdown = { startedAt, timer }
+  }
+  useIdle.setState({ isWarningVisible: true, secondsRemaining: WARNING_SECONDS })
+  schedule(1)
+}
+
 /**
  * Resets the kiosk when a guest walks away. During a check-in: after a minute without
  * a touch the "Still with us?" card counts down 15 … 0; one second after 0 the session
@@ -33,33 +70,33 @@ export const useIdle = create<IdleState>()((set, get) => ({
   isSuspended: false,
   lastActivity: Date.now(),
 
-  registerActivity: () => set({ lastActivity: Date.now(), isWarningVisible: false }),
-  setSuspended: (isSuspended) => set({ isSuspended, lastActivity: Date.now() }),
+  registerActivity: () => {
+    stopCountdown()
+    set({ lastActivity: Date.now(), isWarningVisible: false })
+  },
+  setSuspended: (isSuspended) => {
+    stopCountdown()
+    set({ isSuspended, lastActivity: Date.now(), isWarningVisible: false })
+  },
 
   tick: () => {
-    const { isSuspended, lastActivity, isWarningVisible, secondsRemaining } = get()
+    const { isSuspended, lastActivity } = get()
     const step = useJourney.getState().currentStep
     const behaviour = idleBehaviour(step)
     if (!useDemo.getState().idleTimeoutEnabled || isSuspended || behaviour === 'none') {
+      stopCountdown()
       set({ lastActivity: Date.now(), isWarningVisible: false })
       return
     }
-    const idleFor = Date.now() - lastActivity
-    if (idleFor < KIOSK_CONFIG.idleTimeout) return
+    if (countdown) return // already counting down
+    if (Date.now() - lastActivity < KIOSK_CONFIG.idleTimeout) return
 
     if (behaviour === 'quiet') {
       set({ lastActivity: Date.now() })
       useJourney.getState().restart()
       return
     }
-
-    const remaining = WARNING_SECONDS - Math.floor((idleFor - KIOSK_CONFIG.idleTimeout) / 1000)
-    if (remaining < 0) {
-      set({ isWarningVisible: false, lastActivity: Date.now() })
-      useJourney.getState().restart()
-    } else if (!isWarningVisible || remaining !== secondsRemaining) {
-      set({ isWarningVisible: true, secondsRemaining: remaining })
-    }
+    startCountdown()
   },
 }))
 
