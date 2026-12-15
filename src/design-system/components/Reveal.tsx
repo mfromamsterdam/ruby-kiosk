@@ -26,15 +26,24 @@ const TIMING = {
   lineStagger: 0.12,
   item: 1.0, // one part rising and fading in
   fade: 0.7, // the fade of a part is a bit shorter than its rise, so it never looks washed out
-  rise: 32, // px a part rises
+  rise: 20, // px a part rises
+  lineStart: '110%', // a title line starts just below its mask (≈ 80 px for screen titles, 62 px for sheets)
+  lineFade: 0.5, // the line fades in during the first part of its rise
   // A long, soft landing ("expo out"): quick start, then gliding into place.
   ease: [0.16, 1, 0.3, 1] as const,
 }
 
 /** Each line gets its own start time (custom = seconds), so lines that mount late still wait their turn. */
 const line: Variants = {
-  hidden: { y: '170%' },
-  shown: (delay: number) => ({ y: '0%', transition: { duration: TIMING.line, ease: TIMING.ease, delay } }),
+  hidden: { y: TIMING.lineStart, opacity: 0 },
+  shown: (delay: number) => ({
+    y: '0%',
+    opacity: 1,
+    transition: {
+      default: { duration: TIMING.line, ease: TIMING.ease, delay },
+      opacity: { duration: TIMING.lineFade, ease: 'easeOut', delay },
+    },
+  }),
 }
 
 const item: Variants = {
@@ -171,11 +180,7 @@ export function RevealHeadline({ children: text, as = 'h1', className, delay = T
           <Fragment key={`${text}-${i}`}>
             {/* A space between lines keeps the text readable as one sentence (copy, tests). */}
             {i > 0 && ' '}
-            <span className={styles.mask} aria-hidden="true">
-              <motion.span className={styles.line} variants={line} custom={delay + i * TIMING.lineStagger}>
-                {words}
-              </motion.span>
-            </span>
+            <HeadlineLine delay={delay + i * TIMING.lineStagger}>{words}</HeadlineLine>
           </Fragment>
         ))
       ) : (
@@ -196,5 +201,28 @@ export function RevealHeadline({ children: text, as = 'h1', className, delay = T
         </span>
       )}
     </Component>
+  )
+}
+
+/**
+ * One title line rising from behind its mask. The mask only clips while the line moves,
+ * tight at the bottom of the line, so the line needs little travel. Once it has landed the
+ * mask lets go, so letters that reach outside the line height are never cut off.
+ */
+function HeadlineLine({ children, delay }: { children: string; delay: number }) {
+  const [hasLanded, setLanded] = useState(false)
+  return (
+    <span className={styles.mask} data-landed={hasLanded ? '' : undefined} aria-hidden="true">
+      <motion.span
+        className={styles.line}
+        variants={line}
+        custom={delay}
+        onAnimationComplete={(definition) => {
+          if (definition === 'shown') setLanded(true)
+        }}
+      >
+        {children}
+      </motion.span>
+    </span>
   )
 }

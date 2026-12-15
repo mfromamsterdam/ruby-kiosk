@@ -16,12 +16,17 @@
 
 /*
  * One headline line in its mask, exactly one line high, so the line height stays as
- * designed. The display fonts draw outside their tight line height, so the clip
- * reaches 0.3 em further out on every side (clip-path, not padding: no layout change).
+ * designed (clip-path, not padding: no layout change). While the line rises, the clip is
+ * open above and to the sides but tight at the bottom (just below the line), so the line
+ * only travels a little more than its own height. Once landed, the clip is removed.
  */
 .mask {
   display: block;
-  clip-path: inset(-0.3em -0.3em -0.3em -0.3em);
+  clip-path: inset(-0.5em -0.5em -0.08em -0.5em);
+}
+
+.mask[data-landed] {
+  clip-path: none;
 }
 
 .line {
