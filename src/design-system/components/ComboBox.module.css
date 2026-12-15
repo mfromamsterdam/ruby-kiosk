@@ -14,8 +14,8 @@
   justify-content: space-between;
 }
 
-.open .box {
-  box-shadow: inset 0 calc(-1 * var(--field-underline)) 0 var(--neutral-0);
+.open .box::after {
+  transform: scaleX(1);
 }
 
 .chevron {
@@ -40,7 +40,17 @@
   padding: var(--list-padding);
   background: var(--color-list);
   list-style: none;
+  animation: list-in var(--list-fade-in) var(--ease-out);
 }
+
+/* Opening: a quick fade while the list settles the last few pixels into place. */
+@keyframes list-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--list-rise)));
+  }
+}
+
 
 .row,
 .empty {

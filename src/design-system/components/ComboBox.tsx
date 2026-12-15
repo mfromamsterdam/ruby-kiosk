@@ -1,8 +1,12 @@
+import { AnimatePresence, motion } from 'motion/react'
 import { useId, useMemo, useRef, useState } from 'react'
 import { filterOptions, type Option } from '../../i18n/countries'
 import { ChevronIcon } from './icons'
 import field from './TextField.module.css'
 import styles from './ComboBox.module.css'
+
+/** Seconds the list takes to fade out (Motion needs a number; the fade-in is --list-fade-in). */
+const LIST_FADE_OUT = 0.12
 
 interface ComboBoxProps {
   label: string
@@ -108,37 +112,41 @@ export function ComboBox({ label, options, value, onChange, hint, error, noResul
           </span>
         </div>
 
-        {isOpen && (
-          <ul
-            id={`${id}-list`}
-            role="listbox"
-            aria-label={label}
-            className={`${styles.list} scrollable`}
-            // Keep the keyboard open while the guest scrolls or taps the list.
-            onPointerDown={(event) => event.preventDefault()}
-            onMouseDown={(event) => event.preventDefault()}
-            data-testid={testId ? `${testId}-list` : undefined}
-          >
-            {matches.length === 0 && <li className={styles.empty}>{noResults}</li>}
-            {matches.map((option) => {
-              const isSelected = option.value === value
-              return (
-                <li
-                  key={option.value}
-                  role="option"
-                  aria-selected={isSelected}
-                  className={[styles.row, isSelected ? styles.selected : '', value && !isSelected ? styles.muted : ''].join(' ')}
-                  onClick={() => {
-                    choose(option)
-                    inputRef.current?.blur() // closes the keyboard
-                  }}
-                >
-                  {option.label}
-                </li>
-              )
-            })}
-          </ul>
-        )}
+        {/* Fades in (CSS, see .list) and quickly out; while fading out it can't be tapped. */}
+        <AnimatePresence>
+          {isOpen && (
+            <motion.ul
+              exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: LIST_FADE_OUT, ease: 'easeIn' } }}
+              id={`${id}-list`}
+              role="listbox"
+              aria-label={label}
+              className={`${styles.list} scrollable`}
+              // Keep the keyboard open while the guest scrolls or taps the list.
+              onPointerDown={(event) => event.preventDefault()}
+              onMouseDown={(event) => event.preventDefault()}
+              data-testid={testId ? `${testId}-list` : undefined}
+            >
+              {matches.length === 0 && <li className={styles.empty}>{noResults}</li>}
+              {matches.map((option) => {
+                const isSelected = option.value === value
+                return (
+                  <li
+                    key={option.value}
+                    role="option"
+                    aria-selected={isSelected}
+                    className={[styles.row, isSelected ? styles.selected : '', value && !isSelected ? styles.muted : ''].join(' ')}
+                    onClick={() => {
+                      choose(option)
+                      inputRef.current?.blur() // closes the keyboard
+                    }}
+                  >
+                    {option.label}
+                  </li>
+                )
+              })}
+            </motion.ul>
+          )}
+        </AnimatePresence>
       </div>
 
       {message && (
