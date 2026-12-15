@@ -17,16 +17,18 @@ import styles from './Reveal.module.css'
  * rotation) is left alone. The timings are below (Motion needs them as numbers).
  */
 
-/** Seconds, pixels and easing of the reveal: about 1 s from first line to last part. */
+/** Seconds, pixels and easing of the reveal: about 1.5 s from first line to last part has settled. */
 const TIMING = {
   start: 0.15, // headline: after the screen starts fading in
-  follow: 0.3, // first part after the headline starts
-  stagger: 0.08, // between parts
-  line: 0.7, // one headline line rising
-  lineStagger: 0.1,
-  item: 0.6, // one part rising and fading in
-  rise: 24, // px a part rises
-  ease: [0.22, 1, 0.36, 1] as const,
+  follow: 0.35, // first part after the headline starts
+  stagger: 0.09, // between parts
+  line: 1.1, // one headline line rising
+  lineStagger: 0.12,
+  item: 1.0, // one part rising and fading in
+  fade: 0.7, // the fade of a part is a bit shorter than its rise, so it never looks washed out
+  rise: 32, // px a part rises
+  // A long, soft landing ("expo out"): quick start, then gliding into place.
+  ease: [0.16, 1, 0.3, 1] as const,
 }
 
 const headline: Variants = {
@@ -41,7 +43,14 @@ const line: Variants = {
 
 const item: Variants = {
   hidden: { opacity: 0, '--reveal-y': `${TIMING.rise}px` },
-  shown: { opacity: 1, '--reveal-y': '0px', transition: { duration: TIMING.item, ease: TIMING.ease } },
+  shown: {
+    opacity: 1,
+    '--reveal-y': '0px',
+    transition: {
+      default: { duration: TIMING.item, ease: TIMING.ease },
+      opacity: { duration: TIMING.fade, ease: 'easeOut' },
+    },
+  },
 }
 
 /** The element types a Reveal can render as. */

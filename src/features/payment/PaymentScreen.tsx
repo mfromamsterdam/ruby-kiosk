@@ -56,7 +56,6 @@ export function PaymentScreen() {
 
   return (
     <ScreenScaffold testId="screen-payment">
-      <img className={styles.wave} src={isPaid ? waveGreen : wavePurple} alt="" draggable={false} />
       <RevealHeadline className={styles.headline}>{t('payment.title')}</RevealHeadline>
 
       {/* The whole illustration is the demo "card tap". */}
@@ -69,7 +68,9 @@ export function PaymentScreen() {
         data-testid="payment-simulate"
         data-state={payment.kind}
       >
+        {/* The turning wave, terminal and hand move in together, as one picture. */}
         <Reveal as="span" className={styles.art}>
+          <img className={styles.wave} src={isPaid ? waveGreen : wavePurple} alt="" draggable={false} />
           <span className={styles.shadow} />
           <img className={styles.terminal} src={terminal} alt="" draggable={false} />
           <span className={`${styles.screen} ${isPaid ? styles.screenSuccess : ''}`} />

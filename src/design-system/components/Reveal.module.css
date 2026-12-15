@@ -15,15 +15,13 @@
 }
 
 /*
- * One headline line in its mask. The display fonts draw far outside their tight
- * line height, so the mask reaches 0.25 em further up and down (and the negative
- * margins keep the layout as before).
+ * One headline line in its mask, exactly one line high, so the line height stays as
+ * designed. The display fonts draw outside their tight line height, so the clip
+ * reaches 0.3 em further out on every side (clip-path, not padding: no layout change).
  */
 .mask {
   display: block;
-  overflow: hidden;
-  padding: 0.25em 0.1em;
-  margin: -0.25em -0.1em;
+  clip-path: inset(-0.3em -0.3em -0.3em -0.3em);
 }
 
 .line {

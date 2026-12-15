@@ -22,10 +22,10 @@ export function GreenOptionScreen() {
 
   return (
     <ScreenScaffold testId="screen-green-option">
-      <RevealHeadline className={styles.headline}>{t('greenOption.title')}</RevealHeadline>
       <Reveal className={styles.illustration} aria-hidden="true">
         <img src={glove} alt="" draggable={false} />
       </Reveal>
+      <RevealHeadline className={styles.headline}>{t('greenOption.title')}</RevealHeadline>
       <Reveal className={styles.primary}>
         <Button onPress={() => choose(true)} testId="green-yes">
           {t('greenOption.yes')}
