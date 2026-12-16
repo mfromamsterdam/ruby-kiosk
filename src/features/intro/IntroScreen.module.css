@@ -19,12 +19,27 @@
   z-index: 1;
 }
 
+/* The previous still drawing of the bell: only the Bell lab uses it now. */
 .bellBase {
   position: absolute;
   left: 20px;
   top: 486px;
   width: 782px;
   height: 601px;
+}
+
+/*
+ * The animated bell (Mark, 2026-12-16), same size and place as the drawing it replaces: the GIF is
+ * shown at 99 %, and only the part below its knob is kept (580 × 540 of the 768 × 752 GIF,
+ * from x 88 / y 140). Above the knob's bottom only the stem is left, so the GIF's knob never
+ * shows when the plunger presses down.
+ */
+.bell {
+  position: absolute;
+  left: 119.12px;
+  top: 476.6px;
+  width: 574.2px;
+  height: 534.6px;
 }
 
 .logo {

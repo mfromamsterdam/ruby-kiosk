@@ -1,6 +1,6 @@
 import { motion, type Transition } from 'motion/react'
 import { useRef, useState } from 'react'
-import bellBase from '../../assets/images/intro/bell-base.webp'
+import bellDisco from '../../assets/images/intro/bell-disco.webp'
 import bellPlunger from '../../assets/images/intro/bell-plunger.webp'
 import rubyLogo from '../../assets/images/intro/ruby-logo.svg'
 import { Flag, IconButton, RevealHeadline } from '../../design-system/components'
@@ -42,7 +42,9 @@ export function IntroScreen() {
       <button type="button" className={styles.startArea} onClick={ring} aria-label={t('intro.hint')} data-testid="intro-start" />
 
       <div className={styles.decor}>
-        <img className={styles.bellBase} src={bellBase} alt="" draggable={false} />
+        {/* Mark's animated disco bell (GIF → animated WebP, 25 fps loop), cut off above the stem:
+            the bell's own knob is the separate plunger below, which still presses. */}
+        <img className={styles.bell} src={bellDisco} alt="" draggable={false} />
         <div className={styles.logo}>
           <img src={rubyLogo} alt="" draggable={false} />
         </div>
