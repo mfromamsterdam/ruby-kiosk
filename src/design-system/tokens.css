@@ -154,6 +154,7 @@
   /* ── Motion ── */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-quick: 150ms;
+  --bell-edge-fade: 36px; /* intro bell video: its edge fades into the page (inside its 39.6 px margin) */
   --field-underline-duration: 500ms; /* a field's underline fading in (rising slightly) on focus */
   --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1); /* even fades: visible from start to end */
   --duration-screen: 350ms;

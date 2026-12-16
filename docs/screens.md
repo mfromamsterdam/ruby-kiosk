@@ -5,7 +5,7 @@ Status: **placeholder** → **built** (matches Figma) → **reviewed** (Mark che
 | Step | File | Figma (Page 34) | Status |
 |---|---|---|---|
 | Screensaver | `features/screensaver/ScreensaverScreen.tsx` | Mark's "Ruby screensaver prototype" artifact | built (port of the prototype) |
-| Intro | `features/intro/IntroScreen.tsx` | `9765:572` | built (title stays English in every language; animated disco bell `intro/bell-disco.webp` from Mark's GIF, plunger on top) |
+| Intro | `features/intro/IntroScreen.tsx` | `9765:572` | built (title stays English in every language; disco bell = looping video `assets/video/bell-disco.mp4` (fully downloaded first, still first frame meanwhile, soft edges), plunger on top) |
 | Language sheet | `features/shared/LanguagePickers.tsx` | `9765:1143` | built |
 | Language menu (top bar) | `features/shared/LanguagePickers.tsx` | `9765:1105` | built |
 | Find booking | `features/find-booking/FindBookingScreen.tsx` | `9765:609`, `9765:635`; fields `9771:6065` | built (several-matches list is a stand-in) |

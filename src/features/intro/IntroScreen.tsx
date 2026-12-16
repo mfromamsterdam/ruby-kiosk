@@ -1,6 +1,5 @@
 import { motion, type Transition } from 'motion/react'
 import { useRef, useState } from 'react'
-import bellDisco from '../../assets/images/intro/bell-disco.webp'
 import bellPlunger from '../../assets/images/intro/bell-plunger.webp'
 import rubyLogo from '../../assets/images/intro/ruby-logo.svg'
 import { Flag, IconButton, RevealHeadline } from '../../design-system/components'
@@ -8,6 +7,7 @@ import { useLanguage } from '../../i18n/languageStore'
 import { NATIVE_NAMES, quickPicks } from '../../i18n/languages'
 import { useT } from '../../i18n/useT'
 import { useJourney } from '../../journey/journeyStore'
+import { DiscoBell } from './DiscoBell'
 import styles from './IntroScreen.module.css'
 
 /** Figma motion: the plunger dips 50 px and springs back, every 3 seconds. */
@@ -42,9 +42,9 @@ export function IntroScreen() {
       <button type="button" className={styles.startArea} onClick={ring} aria-label={t('intro.hint')} data-testid="intro-start" />
 
       <div className={styles.decor}>
-        {/* Mark's animated disco bell (GIF → animated WebP, 25 fps loop), cut off above the stem:
+        {/* Mark's animated disco bell (a looping video), cut off above the stem:
             the bell's own knob is the separate plunger below, which still presses. */}
-        <img className={styles.bell} src={bellDisco} alt="" draggable={false} />
+        <DiscoBell />
         <div className={styles.logo}>
           <img src={rubyLogo} alt="" draggable={false} />
         </div>

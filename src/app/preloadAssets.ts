@@ -7,6 +7,8 @@
  * guest meets them, so the screen that is showing never competes for bandwidth.
  */
 
+import { loadBellVideo } from './bellVideo'
+
 // Every image in the app, as URLs (Vite fills these in at build time).
 const IMAGES = import.meta.glob<string>('../assets/images/**/*.{webp,png,jpg,svg}', {
   eager: true,
@@ -55,6 +57,8 @@ export function preloadAssets(): void {
 
   const start = async () => {
     await preloadFonts()
+    // The bell video first: the bell screen comes right after the screensaver.
+    await loadBellVideo()
     for (const url of urls) await preloadImage(url)
   }
   // Let the first screen paint first.
