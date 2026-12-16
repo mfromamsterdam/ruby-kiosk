@@ -5,8 +5,7 @@ import { useLocale, useT } from '../../i18n/useT'
 import { useJourney } from '../../journey/journeyStore'
 import { hasSignature, personalProblems } from '../../models/guest'
 import { useSession } from '../../session/sessionStore'
-import { FormScreen, revealFirstError, SectionTitle } from './FormScreen'
-import styles from './FormScreen.module.css'
+import { FieldGroup, FormScreen, revealFirstError, SectionTitle } from './FormScreen'
 import { SignatureSheet } from './SignatureSheet'
 
 /**
@@ -80,7 +79,7 @@ export function AboutYouScreen() {
       }
     >
       <SectionTitle>{t('data.mainGuest')}</SectionTitle>
-      <div className={styles.group}>
+      <FieldGroup>
         <ComboBox
           label={t('aboutYou.nationality')}
           options={countries}
@@ -99,7 +98,7 @@ export function AboutYouScreen() {
           error={dateError}
           testId="about-you-dob"
         />
-      </div>
+      </FieldGroup>
     </FormScreen>
   )
 }

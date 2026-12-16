@@ -1,4 +1,4 @@
-import { Children, useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
+import { Children, Fragment, isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { useCanvas } from '../../app/canvasStore'
 import { Reveal, RevealHeadline, ScrollIndicator, Stepper } from '../../design-system/components'
 import { wiggleInvalidFields } from '../../design-system/wiggle'
@@ -113,11 +113,12 @@ export function FormScreen({ title, step, children, action, overlay, testId }: F
               <Stepper steps={steps} current={step} />
             </Reveal>
           </div>
-          {/* Each section of the form rises in on its own turn. */}
+          {/* Each part of the form rises in on its own turn; a FieldGroup lets each of its fields
+              take its own turn (Mark, 2026-12-16). */}
           <div className={styles.form}>
-            {Children.toArray(children).map((child, i) => (
-              <Reveal key={i}>{child}</Reveal>
-            ))}
+            {Children.toArray(children).map((child, i) =>
+              isValidElement(child) && child.type === FieldGroup ? child : <Reveal key={i}>{child}</Reveal>,
+            )}
           </div>
           <div className={styles.action}>
             <Reveal>
@@ -158,6 +159,28 @@ export function revealFirstError(screenTestId: string) {
       scroller.scrollTo({ top: scroller.scrollTop + offset - REVEAL_TOP - 40, behavior: 'smooth' })
     }
   })
+}
+
+/** Children as a flat list: fragments (`<>…</>`) are opened up, so each field is its own part. */
+function flatten(children: ReactNode): ReactNode[] {
+  return Children.toArray(children).flatMap((child) =>
+    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment ? flatten(child.props.children) : [child],
+  )
+}
+
+/**
+ * A stack of fields (or a title + control) whose parts each rise in on their own turn in the
+ * screen's stagger reveal, instead of the whole stack as one block. Use it as a direct child of
+ * FormScreen. Default look: the 30 px field stack (`.group`).
+ */
+export function FieldGroup({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={className ?? styles.group}>
+      {flatten(children).map((child, i) => (
+        <Reveal key={i}>{child}</Reveal>
+      ))}
+    </div>
+  )
 }
 
 /** "Main Guest", "Billing address"… */

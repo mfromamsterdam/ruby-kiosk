@@ -8,7 +8,7 @@ import { useLocale, useT } from '../../i18n/useT'
 import { useJourney } from '../../journey/journeyStore'
 import { billingProblems, type BillingField, type BillingProblem, type GuestDetails, type InvoiceFor } from '../../models/guest'
 import { useSession } from '../../session/sessionStore'
-import { FormScreen, revealFirstError, SectionTitle } from './FormScreen'
+import { FieldGroup, FormScreen, revealFirstError, SectionTitle } from './FormScreen'
 import styles from './FormScreen.module.css'
 
 const reveal = { initial: { opacity: 0, y: -8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0 }, transition: { duration: 0.25 } }
@@ -93,7 +93,7 @@ export function BillingScreen() {
       }
     >
       <SectionTitle>{t('data.mainGuest')}</SectionTitle>
-      <div className={styles.group}>
+      <FieldGroup>
         {guest.nameChanged ? (
           <>
             <TextField
@@ -146,9 +146,9 @@ export function BillingScreen() {
           enterKeyHint="next"
           testId="billing-email"
         />
-      </div>
+      </FieldGroup>
 
-      <div className={styles.section}>
+      <FieldGroup className={styles.section}>
         <SectionTitle>{t('billing.invoiceFor')}</SectionTitle>
         <SegmentedControl
           label={t('billing.invoiceFor')}
@@ -158,7 +158,7 @@ export function BillingScreen() {
           error={errorFor('invoiceFor')}
           testId="billing-invoice"
         />
-      </div>
+      </FieldGroup>
 
       <AnimatePresence initial={false}>
         {guest.invoiceFor === 'company' && (
